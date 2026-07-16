@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="oriyas table.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="i18n/i18n.js" defer></script>
 </head>
 <body>
     <!-- Navbar -->
@@ -14,30 +15,36 @@
         <div class="container nav-container">
             <a href="oriya table.html" class="logo" style="text-decoration: none; color: inherit;">Oriya's Table</a>
             <ul class="nav-links">
-                <li><a href="oriya table.html">Home</a></li>
-                <li><a href="oriya table.html?section=about-section">About Me</a></li>
-                <li><a href="oriya table.html?section=gallery-section">Gallery</a></li>
+                <li><a href="oriya table.html" data-i18n="nav.recipes">Home</a></li>
+                <li><a href="oriya table.html?section=about-section" data-i18n="nav.about">About Me</a></li>
+                <li><a href="oriya table.html?section=gallery-section" data-i18n="nav.gallery">Gallery</a></li>
             </ul>
         </div>
     </nav>
 
     <!-- Error State / Not Found (Hidden by default) -->
     <section id="error-view" class="content-section container section-padding" style="display: none; text-align: center;">
-        <h2 class="section-title">Recipe Not Found</h2>
-        <p style="margin-bottom: 30px; color: #666;">Oops! We couldn't find the recipe you're looking for.</p>
-        <a href="oriya table.html" class="filter-btn active" style="text-decoration: none; display: inline-block;">Back to Recipes</a>
+        <h2 class="section-title" data-i18n="recipe.notFound.title">Recipe Not Found</h2>
+        <p style="margin-bottom: 30px; color: #666;" data-i18n="recipe.notFound.desc">Oops! We couldn't find the recipe you're looking for.</p>
+        <a href="oriya table.html" class="filter-btn active" style="text-decoration: none; display: inline-block;" data-i18n="recipe.back">Back to Recipes</a>
     </section>
 
     <!-- Recipe Detail Section -->
     <section id="recipe-view" class="content-section container" style="padding-top: 40px;">
         <!-- Breadcrumbs / Back button -->
         <div style="margin-bottom: 30px;">
-            <a href="oriya table.html" class="view-btn" style="border-bottom-color: var(--accent-color); font-weight: 600;">&larr; Back to Recipes</a>
+            <a href="oriya table.html" class="view-btn" style="border-bottom-color: var(--accent-color); font-weight: 600;" data-i18n="recipe.back">&larr; Back to Recipes</a>
         </div>
 
         <div class="recipe-detail-header">
             <span id="detail-category" class="recipe-category">CATEGORY</span>
-            <h1 id="detail-title" class="recipe-title" style="font-size: 3rem; margin-bottom: 15px; line-height: 1.2;">Recipe Title</h1>
+            <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;">
+                <h1 id="detail-title" class="recipe-title" style="font-size: 3rem; margin-bottom: 15px; line-height: 1.2;">Recipe Title</h1>
+                <div>
+                    <button id="translate-btn" class="filter-btn" style="margin-left:12px;">Translate</button>
+                    <button id="view-original-btn" class="filter-btn" style="margin-left:6px;display:none;background:#ddd;color:#222;">Original</button>
+                </div>
+            </div>
             <p id="detail-description" class="tagline" style="text-align: left; margin-bottom: 35px; max-width: 800px;">A beautiful description of the delicious recipe will load here dynamically.</p>
         </div>
 
@@ -72,7 +79,7 @@
         <div class="recipe-columns">
             <!-- Left Side: Ingredients -->
             <div class="ingredients-column">
-                <h3 class="column-title">Ingredients</h3>
+                <h3 class="column-title" data-i18n="recipe.ingredientsTitle">Ingredients</h3>
                 <p style="font-size: 0.9rem; color: #888; margin-bottom: 20px;">Tick off ingredients as you prepare them:</p>
                 <ul id="ingredients-list" class="checklist">
                     <!-- Loaded dynamically -->
@@ -81,7 +88,7 @@
 
             <!-- Right Side: Instructions -->
             <div class="instructions-column">
-                <h3 class="column-title">Step-by-Step Instructions</h3>
+                <h3 class="column-title" data-i18n="recipe.instructionsTitle">Step-by-Step Instructions</h3>
                 <ol id="instructions-list" class="steps-list">
                     <!-- Loaded dynamically -->
                 </ol>
@@ -90,8 +97,8 @@
 
         <!-- Bottom Action -->
         <div style="text-align: center; margin-top: 60px; padding-top: 40px; border-top: 1px solid #eee;">
-            <p style="margin-bottom: 20px; font-weight: 600; font-family: var(--font-heading); font-size: 1.2rem;">How did it turn out?</p>
-            <a href="oriya table.html" class="filter-btn" style="text-decoration: none; display: inline-block;">Explore More Recipes</a>
+            <p style="margin-bottom: 20px; font-weight: 600; font-family: var(--font-heading); font-size: 1.2rem;" data-i18n="recipe.howDidIt">How did it turn out?</p>
+            <a href="oriya table.html" class="filter-btn" style="text-decoration: none; display: inline-block;" data-i18n="recipe.exploreMore">Explore More Recipes</a>
         </div>
     </section>
 

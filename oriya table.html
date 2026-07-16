@@ -7,15 +7,16 @@
     <link rel="stylesheet" href="oriyas table.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="i18n/i18n.js" defer></script>
 </head>
 <body>
     <nav class="navbar">
         <div class="container nav-container">
             <div class="logo">Oriya's Table</div>
             <ul class="nav-links">
-                <li><a href="#" data-section="recipes-section" class="active">Recipes</a></li>
-                <li><a href="#" data-section="about-section">About Me</a></li>
-                <li><a href="#" data-section="gallery-section">Gallery</a></li>
+                <li><a href="#" data-section="recipes-section" class="active" data-i18n="nav.recipes">Recipes</a></li>
+                <li><a href="#" data-section="about-section" data-i18n="nav.about">About Me</a></li>
+                <li><a href="#" data-section="gallery-section" data-i18n="nav.gallery">Gallery</a></li>
             </ul>
         </div>
     </nav>
@@ -24,39 +25,39 @@
     <section id="recipes-section" class="content-section">
         <header class="hero">
             <div class="container">
-                <h1>Explore the Flavors</h1>
-                <p class="tagline">Simple, Fresh, and Delicious Savory & Asian Inspired Cooking</p>
+                <h1 data-i18n="hero.title">Explore the Flavors</h1>
+                <p class="tagline" data-i18n="hero.tagline">Simple, Fresh, and Delicious Savory & Asian Inspired Cooking</p>
             </div>
         </header>
 
         <main class="container">
             <div class="search-container">
-                <input type="text" id="recipe-search" placeholder="Search recipes (e.g. Thai, Salmon, Tofu)...">
+                <input type="text" id="recipe-search" data-i18n-placeholder="search.placeholder" placeholder="Search recipes (e.g. Thai, Salmon, Tofu)...">
             </div>
 
             <section class="filters" aria-label="Recipe filters">
                 <div class="filter-group">
-                    <label class="filter-label" for="dietary-filter">Dietary</label>
+                    <label class="filter-label" for="dietary-filter" data-i18n="filters.dietary">Dietary</label>
                     <select id="dietary-filter" class="filter-select">
-                        <option value="all">All</option>
-                        <option value="dairy">Dairy</option>
-                        <option value="parve">Parve</option>
-                        <option value="meat">Meat</option>
+                            <option value="all" data-i18n="filters.options.all">All</option>
+                            <option value="dairy" data-i18n="filters.options.dairy">Dairy</option>
+                            <option value="parve" data-i18n="filters.options.parve">Parve</option>
+                            <option value="meat" data-i18n="filters.options.meat">Meat</option>
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label class="filter-label" for="cuisine-filter">Cuisine</label>
+                        <label class="filter-label" for="cuisine-filter" data-i18n="filters.cuisine">Cuisine</label>
                     <select id="cuisine-filter" class="filter-select">
-                        <option value="all">All</option>
-                        <option value="italian">Italian</option>
-                        <option value="asian">Asian</option>
-                        <option value="middle-eastern">Middle Eastern</option>
+                            <option value="all" data-i18n="filters.options.all">All</option>
+                            <option value="italian" data-i18n="filters.options.italian">Italian</option>
+                            <option value="asian" data-i18n="filters.options.asian">Asian</option>
+                            <option value="middle-eastern" data-i18n="filters.options.middle-eastern">Middle Eastern</option>
                     </select>
                 </div>
             </section>
 
             <section id="recipe-grid" class="recipe-grid">
-                <div class="loading">Loading delicious recipes...</div>
+                <div class="loading" data-i18n="loading">Loading delicious recipes...</div>
             </section>
         </main>
     </section>

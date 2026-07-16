@@ -1,0 +1,5 @@
+{
+  "apiUrl": "https://libretranslate.de/translate",
+  "apiKey": "",
+  "defaultSource": "auto"
+}

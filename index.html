@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oriya's Table</title>
-    <meta http-equiv="refresh" content="0; url=oriya table.html">
+    <!-- Removed automatic redirect so user can choose language on first visit -->
     <style>
         body {
             margin: 0;
@@ -32,10 +32,44 @@
     </style>
 </head>
 <body>
-    <div class="redirect-box">
+    <div class="redirect-box" id="chooser">
         <h1>Oriya's Table</h1>
-        <p>Loading the recipe site...</p>
-        <p>If the redirect does not happen automatically, <a href="oriya table.html">click here to go to the homepage</a>.</p>
+        <p>Please choose a language / אנא בחר שפה</p>
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;">
+            <button id="he-btn" style="padding:10px 18px;border-radius:8px;border:0;background:#4a8f7a;color:white;font-weight:700;">עברית</button>
+            <button id="en-btn" style="padding:10px 18px;border-radius:8px;border:0;background:#74a18e;color:white;font-weight:700;">English</button>
+        </div>
+        <p style="margin-top:14px;font-size:0.9rem;">If the site does not redirect, <a id="manual-link" href="oriya table.html">click here</a>.</p>
     </div>
+    <script>
+        (function(){
+            var target = 'oriya table.html';
+            // If user already chose a language and did not force the chooser, go straight to the site
+            function qs(name){ return new URLSearchParams(window.location.search).get(name); }
+            var forceChooser = qs('choose') === '1';
+            try{
+                var lang = localStorage.getItem('siteLang');
+                if(lang && !forceChooser){
+                    if(lang === 'he') document.documentElement.lang = 'he';
+                    else document.documentElement.lang = 'en';
+                    window.location.href = target;
+                    return;
+                }
+            }catch(e){/* ignore localStorage errors */}
+
+            function choose(l){
+                try{ localStorage.setItem('siteLang', l); }catch(e){}
+                if(l === 'he') document.documentElement.lang = 'he';
+                else document.documentElement.lang = 'en';
+                // redirect to main page
+                window.location.href = target;
+            }
+
+            document.getElementById('he-btn').addEventListener('click', function(){ choose('he'); });
+            document.getElementById('en-btn').addEventListener('click', function(){ choose('en'); });
+            // hook manual link so it saves current language if possible
+            document.getElementById('manual-link').addEventListener('click', function(){ try{ localStorage.setItem('siteLang','en') }catch(e){} });
+        })();
+    </script>
 </body>
 </html>

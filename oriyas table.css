@@ -639,3 +639,17 @@ footer {
         font-size: 2.2rem !important;
     }
 }
+
+/* RTL adjustments */
+[dir="rtl"] {
+    direction: rtl;
+}
+
+[dir="rtl"] .nav-links {
+    direction: rtl;
+}
+
+[dir="rtl"] .hero { text-align: right; }
+[dir="rtl"] .tagline { text-align: right; }
+[dir="rtl"] .about-text { padding-left: 0; padding-right: 24px; }
+[dir="rtl"] .view-btn { align-self: flex-end; }
