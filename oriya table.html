@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oriya's Table | Modern Recipes</title>
+    <link rel="stylesheet" href="oriyas table.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="logo">Oriya's Table</div>
+            <ul class="nav-links">
+                <li><a href="#" data-section="recipes-section" class="active">Recipes</a></li>
+                <li><a href="#" data-section="about-section">About Me</a></li>
+                <li><a href="#" data-section="gallery-section">Gallery</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- RECIPES SECTION -->
+    <section id="recipes-section" class="content-section">
+        <header class="hero">
+            <div class="container">
+                <h1>Explore the Flavors</h1>
+                <p class="tagline">Simple, Fresh, and Delicious Savory & Asian Inspired Cooking</p>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="search-container">
+                <input type="text" id="recipe-search" placeholder="Search recipes (e.g. Thai, Salmon, Tofu)...">
+            </div>
+
+            <section class="filters" aria-label="Recipe filters">
+                <div class="filter-group">
+                    <label class="filter-label" for="dietary-filter">Dietary</label>
+                    <select id="dietary-filter" class="filter-select">
+                        <option value="all">All</option>
+                        <option value="dairy">Dairy</option>
+                        <option value="parve">Parve</option>
+                        <option value="meat">Meat</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="cuisine-filter">Cuisine</label>
+                    <select id="cuisine-filter" class="filter-select">
+                        <option value="all">All</option>
+                        <option value="italian">Italian</option>
+                        <option value="asian">Asian</option>
+                        <option value="middle-eastern">Middle Eastern</option>
+                    </select>
+                </div>
+            </section>
+
+            <section id="recipe-grid" class="recipe-grid">
+                <div class="loading">Loading delicious recipes...</div>
+            </section>
+        </main>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about-section" class="content-section" style="display: none;">
+        <div class="container section-padding">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2 class="section-title">About Me</h2>
+                    <p>Welcome to Oriya's Table! I'm a passionate home cook with a love for bold flavors and fresh ingredients. This space is where I share my favorite recipes, specifically focused on savory main dishes and Asian-inspired cuisine.</p>
+                    <p>Cooking for me is an art and a way to bring people together. I hope these recipes inspire you to get into the kitchen and try something new!</p>
+                </div>
+                <div class="about-image">
+                    <img src="me.jpeg" alt="Oriya" class="about-photo">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY SECTION -->
+    <section id="gallery-section" class="content-section" style="display: none;">
+        <div class="container section-padding">
+            <h2 class="section-title">Food Gallery</h2>
+            <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Oriya's Table. Built with passion.</p>
+        </div>
+    </footer>
+
+    <script src="recipes.js"></script>
+    <script src="oriya table.js"></script>
+</body>
+</html>
