@@ -25,7 +25,7 @@ const recipeCategories = {
         { value: 'all', label: 'All' },
         { value: 'italian', label: 'Italian' },
         { value: 'asian', label: 'Asian' },
-        { value: 'middle-eastern', label: 'Middle Eastern' }
+        { value: 'Middle Eastern', label: 'Middle Eastern' }
     ]
 };
 
@@ -101,61 +101,83 @@ const recipes = [
     ]
     },
     {
-        id: 2,
-        title: "Teriyaki Glazed Salmon",
-        category: "Asian",
-        dietaryCategory: "meat",
-        cuisineCategory: "asian",
-        filterCategories: ["meat", "asian"],
-        tags: ["meat", "asian"],
-        image: "Teriyaki Salmon",
-        description: "Tender, flaky pan-seared salmon fillets glazed with a rich homemade teriyaki sauce.",
-        prepTime: "10 mins",
-        cookTime: "15 mins",
-        servings: 2,
-        difficulty: "Easy",
-        ingredients: [
-            "2 fresh salmon fillets",
-            "1/4 cup soy sauce",
-            "1/4 cup water",
-            "2 tbsp honey",
-            "1 clove garlic",
-            "1 tsp fresh ginger"
-        ],
-        instructions: [
-            "Mix the sauce ingredients.",
-            "Cook the glaze until thick.",
-            "Sear the salmon and coat with glaze."
-        ]
+    id: 2,
+    title: "Teriyaki Glazed Salmon",
+    category: "Asian",
+    dietaryCategory: "fish",
+    cuisineCategory: "asian",
+    filterCategories: ["fish", "asian"],
+    tags: ["fish", "salmon", "asian", "teriyaki"],
+    image: "Teriyaki Glazed Salmon.jpeg",
+    description: "A tender salmon fillet coated in a sweet and savory teriyaki glaze, creating a perfectly caramelized and flavorful dish.",
+    prepTime: "10 mins",
+    cookTime: "15 mins",
+    servings: 4,
+    difficulty: "Easy",
+    ingredients: [
+        "4 salmon fillets",
+        "1/3 cup soy sauce",
+        "2 tbsp honey",
+        "2 tbsp brown sugar",
+        "2 tbsp mirin or rice vinegar",
+        "2 cloves garlic, minced",
+        "1 tsp fresh ginger, grated",
+        "1 tbsp sesame oil",
+        "1 tbsp cornstarch mixed with 2 tbsp water",
+        "1 tbsp sesame seeds, for garnish",
+        "2 green onions, sliced, for garnish"
+    ],
+    instructions: [
+        "Pat the salmon fillets dry and season lightly with black pepper.",
+        "In a bowl, mix together soy sauce, honey, brown sugar, mirin, garlic, ginger, and sesame oil to create the teriyaki sauce.",
+        "Place the salmon in the sauce and marinate for 15-30 minutes if desired.",
+        "Heat a pan over medium-high heat and sear the salmon fillets for 3-4 minutes on each side until golden.",
+        "Pour the remaining teriyaki sauce into the pan and simmer until slightly reduced.",
+        "Add the cornstarch slurry and stir until the glaze becomes thick and glossy.",
+        "Coat the salmon with the teriyaki glaze and cook until the salmon is tender and flakes easily.",
+        "Garnish with sesame seeds and sliced green onions before serving."
+    ]
     },
     {
-        id: 3,
-        title: "Creamy Mushroom Risotto",
-        category: "Italian",
-        dietaryCategory: "dairy",
-        cuisineCategory: "italian",
-        filterCategories: ["dairy", "italian"],
-        tags: ["dairy", "italian"],
-        image: "Mushroom Risotto",
-        description: "A luxurious, comforting Italian classic with mushrooms, butter, and Parmesan.",
-        prepTime: "15 mins",
-        cookTime: "30 mins",
-        servings: 3,
-        difficulty: "Medium",
-        ingredients: [
-            "1.5 cups Arborio rice",
-            "300g mixed mushrooms",
-            "4 cups broth",
-            "1/2 cup white wine",
-            "1/2 cup Parmesan",
-            "2 tbsp butter"
-        ],
-        instructions: [
-            "Cook the mushrooms.",
-            "Toast the rice and add wine.",
-            "Slowly add broth until creamy.",
-            "Stir in Parmesan and serve."
-        ]
+    id: 3,
+    title: "Creamy Mushroom Risotto",
+    category: "Italian",
+    dietaryCategory: "dairy",
+    cuisineCategory: "italian",
+    filterCategories: ["dairy", "italian"],
+    tags: ["dairy", "italian", "risotto", "mushrooms"],
+    image: "mushroom risotto.jpeg",
+    description: "A rich and creamy Italian risotto made with a blend of mushrooms, white wine, Parmesan, and butter, creating a luxurious and comforting dish.",
+    prepTime: "10 mins",
+    cookTime: "35 mins",
+    servings: 4,
+    difficulty: "Medium",
+    ingredients: [
+        "500ml cooking cream",
+        "1/2 cup white wine",
+        "1/2 cup Grana Padano or Parmesan cheese, grated",
+        "2 packs mushrooms, thinly sliced (preferably a mix of champignon and portobello)",
+        "500g risotto rice",
+        "1 liter vegetable stock (warm) or water with 1 heaped tsp pareve chicken soup powder",
+        "100g cold butter, cut into cubes",
+        "4 cloves garlic, crushed",
+        "1/8 tsp nutmeg",
+        "Black pepper, to taste",
+        "Salt, to taste",
+        "Olive oil for cooking"
+    ],
+    instructions: [
+        "Heat a large pot over high heat with a little olive oil until the oil is slightly steaming.",
+        "Add the mushrooms and sauté until they reduce slightly, about 2 minutes.",
+        "Add the garlic and spices and stir well.",
+        "Pour in the white wine and cook until the mushrooms soften and the wine evaporates, about 30-60 seconds.",
+        "Add the risotto rice and stir continuously for about 2 minutes to lightly toast the grains.",
+        "Add enough warm stock to cover the rice, stir, cover the pot, and reduce the heat to medium.",
+        "Continue adding stock gradually each time the liquid is absorbed, stirring occasionally, until the rice is fully cooked and creamy.",
+        "When the stock is finished, add the Parmesan cheese, adjust seasoning, and then mix in the cooking cream.",
+        "Stir well until the risotto becomes rich, smooth, and creamy.",
+        "Remove from heat, add the cold butter and additional Parmesan cheese, and stir until the butter melts completely."
+    ]
     },
     {
     id: 4,
@@ -242,32 +264,43 @@ const recipes = [
     ]
     },
     {
-        id: 6,
-        title: "Honey Garlic Shrimp Noodles",
-        category: "Asian",
-        dietaryCategory: "meat",
-        cuisineCategory: "asian",
-        filterCategories: ["meat", "asian"],
-        tags: ["meat", "asian"],
-        image: "Shrimp Noodles",
-        description: "Stir-fried noodles with shrimp, vegetables, and a sweet garlic sauce.",
-        prepTime: "15 mins",
-        cookTime: "10 mins",
-        servings: 2,
-        difficulty: "Easy",
-        ingredients: [
-            "250g noodles",
-            "300g shrimp",
-            "1 cup snap peas",
-            "3 tbsp soy sauce",
-            "3 tbsp honey",
-            "4 cloves garlic"
-        ],
-        instructions: [
-            "Cook the noodles.",
-            "Sear the shrimp and vegetables.",
-            "Toss with sauce and noodles."
-        ]
+    id: 6,
+    title: "Tender Crispy Salmon",
+    category: "Seafood",
+    dietaryCategory: "fish",
+    cuisineCategory: "mediterranean",
+    filterCategories: ["fish", "mediterranean"],
+    tags: ["fish", "salmon", "crispy", "air fryer"],
+    image: "crispy air fried salmon.jpeg",
+    description: "A juicy and tender salmon schnitzel with a crispy golden coating, combining a flavorful teriyaki mustard marinade with a crunchy seasoned crust.",
+    prepTime: "5 mins",
+    cookTime: "15 mins",
+    servings: 4,
+    difficulty: "Easy",
+    ingredients: [
+        "1 egg",
+        "1/2 cup teriyaki sauce",
+        "1 tsp Dijon mustard",
+        "1 tsp whole grain mustard",
+        "1 tbsp mayonnaise",
+        "1/2 cup golden breadcrumbs",
+        "1/2 cup white breadcrumbs",
+        "2 tbsp cornstarch",
+        "1 tsp baking powder",
+        "1/2 tsp paprika",
+        "A pinch of salt",
+        "A pinch of black pepper",
+        "1/2 tsp garlic seasoning",
+        "1 tbsp sesame seeds",
+        "4 salmon fillet slices"
+    ],
+    instructions: [
+        "In a bowl, whisk the egg and gradually add the remaining wet coating ingredients while mixing until smooth and combined.",
+        "In a separate bowl, mix all the dry coating ingredients together.",
+        "Dip each salmon fillet slice into the wet coating, then coat thoroughly with the dry breadcrumb mixture.",
+        "Place the coated salmon in an air fryer and lightly spray both sides with oil to help the coating stick and crisp.",
+        "Cook in the air fryer for 12-15 minutes, flipping the salmon near the end of cooking until golden and cooked through."
+    ]
     },
     {
     id: 7,
@@ -356,8 +389,8 @@ const recipes = [
         title: 'Slow-Braised Beef with Root Vegetables and Red Wine',
         category: 'Middle Eastern',
         dietaryCategory: 'meat',
-        cuisineCategory: 'middle-eastern',
-        filterCategories: ['meat', 'middle-eastern'],
+        cuisineCategory: 'Middle Eastern',
+        filterCategories: ['meat', 'Middle Eastern'],
         image: 'asado in oven.jpeg',
         description: 'Tender braised beef with sweet root vegetables and a rich red wine sauce.',
         prepTime: '15 mins',
@@ -390,8 +423,8 @@ const recipes = [
         title: 'Cucumber Salad',
         category: 'Middle Eastern',
         dietaryCategory: 'parve',
-        cuisineCategory: 'middle-eastern',
-        filterCategories: ['parve', 'middle-eastern'],
+        cuisineCategory: 'Middle Eastern',
+        filterCategories: ['parve', 'Middle Eastern'],
         image: 'סלט מלפפון.jpeg',
         description: 'A crisp cucumber salad with garlic, dill, sesame, and a light soy dressing.',
         prepTime: '10 mins',
@@ -461,8 +494,8 @@ const recipes = [
         title: 'Beef Stew with Red Wine, Mushrooms and Chestnuts',
         category: 'Middle Eastern',
         dietaryCategory: 'meat',
-        cuisineCategory: 'middle-eastern',
-        filterCategories: ['meat', 'middle-eastern'],
+        cuisineCategory: 'Middle Eastern',
+        filterCategories: ['meat', 'Middle Eastern'],
         image: 'צלי בקר.jpeg',
         description: 'A slow-cooked beef stew with rich red wine, mushrooms, chestnuts, and tender vegetables.',
         prepTime: '20 mins',
@@ -573,5 +606,41 @@ const recipes = [
             'Add the tomato paste, pasta sauce, crushed tomatoes, and pasta water.',
             'Simmer over low heat for 1 hour and 30 minutes, stirring every 5 minutes, until the sauce is thick and rich.'
         ]
+    },
+    {
+    id: 15,
+    title: "Grilled Chicken Thighs",
+    category: "Israeli",
+    dietaryCategory: "meat",
+    cuisineCategory: "Middle Eastern",
+    filterCategories: ["meat", "Middle Eastern"],
+    tags: ["meat", "chicken", "grilled", "bbq", "israeli"],
+    image: "Grilled Chicken Thighs.jpeg",
+    description: "Juicy grilled chicken thighs marinated in a flavorful sweet and savory sauce with Szechuan sauce, plum sauce, teriyaki, and spices, perfect for a barbecue meal.",
+    prepTime: "1 hour 15 mins",
+    cookTime: "25 mins",
+    servings: 4,
+    difficulty: "Easy",
+    ingredients: [
+        "1 kg chicken thighs (boneless, skinless)",
+        "2 tbsp Szechuan sauce",
+        "2 tbsp plum sauce",
+        "1 tsp black pepper",
+        "1 tsp coarse salt",
+        "1 tsp paprika",
+        "1 tbsp chicken thigh seasoning blend",
+        "1 large onion, cut into wedges",
+        "2 tbsp ketchup",
+        "2 tbsp teriyaki sauce"
+    ],
+    instructions: [
+        "Mix all marinade ingredients together in a large bowl.",
+        "Add the chicken thighs to the marinade and mix well until fully coated.",
+        "Cover and refrigerate for at least 1-2 hours to allow the flavors to absorb.",
+        "Remove the chicken from the refrigerator and place on a hot grill.",
+        "Grill over medium heat until fully cooked and nicely charred.",
+        "For extra juicy results, cook slowly over lower heat or raise the grill rack to allow a longer cooking process.",
+        "Serve hot with your favorite side dishes."
+    ]
     }
 ];
