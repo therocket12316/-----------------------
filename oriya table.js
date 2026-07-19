@@ -22,7 +22,15 @@ const galleryImages = [
     'פסטה נקניקיות.jpeg',
     'צלי בקר.jpeg',
     'כנפיים על האש.jpeg',
-    'פרגיות על האש.jpeg'
+    'פרגיות על האש.jpeg',
+    'crispy air fried salmon.jpeg',
+    'french onion pasta.jpeg',
+    'garlic bread.jpeg',
+    'Grilled Chicken Thighs.jpeg',
+    'mushroom risotto.jpeg',
+    'orange soup.jpeg',
+    'original french onion pasta.jpeg',
+    'Teriyaki Glazed Salmon.jpeg'
 ];
 
 let activeDietaryFilter = 'all';
