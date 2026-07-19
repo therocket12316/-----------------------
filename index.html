@@ -65,7 +65,7 @@
                 window.location.href = target;
             }
 
-            document.getElementById('he-btn').addEventListener('click', function(){ choose('he'); });
+            document.getElementById('en-btn').addEventListener('click', function(){ choose('en'); });
             document.getElementById('en-btn').addEventListener('click', function(){ choose('en'); });
             // hook manual link so it saves current language if possible
             document.getElementById('manual-link').addEventListener('click', function(){ try{ localStorage.setItem('siteLang','en') }catch(e){} });
