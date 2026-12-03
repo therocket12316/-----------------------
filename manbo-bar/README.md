@@ -109,7 +109,7 @@ The bar owner can edit everything without touching code: **bar details, the welc
 - No server, no cookies, nothing sent anywhere. The draft lives only in the admin's own browser.
 - If the live site changed since a draft was saved, the admin page warns before overwriting it.
 - **Change the code:** run `printf '%s' 'NEW-CODE' | sha256sum` (Git Bash) and paste the result into `CODE_HASH` at the top of `js/admin.js`.
-- **Later upgrade (upsell):** connect a CMS login (e.g. Decap CMS + GitHub) so "Save" goes live by itself, with no file upload.
+- **Direct publishing** (no file upload): see "Direct publishing" below.
 
 ---
 
@@ -127,3 +127,23 @@ The bar owner can edit everything without touching code: **bar details, the welc
 - **Hidden automatically** when there are no photos.
 - The 6 neon pictures now there are **our own demo illustrations** (no people, no copyright issue). They show the bar where their photos will go — a natural lead-in to the photo-shoot upsell.
 - Every photo needs a description (alt text) in Hebrew and English — **required by the accessibility law**. The admin page warns if it's missing.
+
+---
+
+## 🚀 Direct publishing (the owner updates the site alone)
+
+Once set up, the owner presses **"🚀 פרסום לאתר"** in the admin page and the site updates by itself in ~1 minute. No files, no work from you. Every publish is saved as a commit in GitHub, so any change can be undone.
+
+**How it works:** admin page → saves to the site's GitHub repository → Netlify sees the change and puts it online.
+
+**One-time setup at launch (~15 min):**
+1. Put the site in **its own GitHub repository** (e.g. `manbo-site`), not this one: the token can then touch only the bar's site, never your recipe site.
+2. In Netlify: *Add new site → Import from Git* → pick that repository (base directory: empty, or `manbo-bar` if you keep the folder).
+3. In GitHub: *Settings → Developer settings → Fine-grained tokens → Generate*: only that repository, permission **Contents: Read and write**, expiry 1 year.
+4. On the owner's phone: admin page → **שמירה ופרסום → הגדרות פרסום ישיר**: fill in the repository (`owner/manbo-site`), branch (`main`), folder, paste the token → **בדיקת חיבור** should say ✓.
+5. Put a reminder in your calendar to renew the token before it expires.
+
+**Good to know**
+- The token is saved only on that device (never in the site files). "מחיקת הטוקן מהמכשיר" removes it.
+- Without the setup, the admin page still works the old way (download the file).
+- `_headers` already allows the connection to GitHub (`connect-src https://api.github.com`).

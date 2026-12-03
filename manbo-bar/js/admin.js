@@ -6,6 +6,12 @@
 (function () {
   "use strict";
 
+  /* Direct publishing: the admin page saves straight to the site's GitHub repository and
+     Netlify puts it online by itself (~1 minute). Fill this in once at launch (README → "Direct
+     publishing"). The token is NOT stored here: the admin types it once on their own device. */
+  const PUBLISH_DEFAULTS = { repo: "", branch: "main", dir: "" };
+  const PUBLISH_KEY = "manbo-admin-publish";
+
   /* SHA-256 of the admin code. To change the code, see README.md → "Admin page". */
   const CODE_HASH = "bec40e986450e43f9fa2bb2db67e6b7a8773bb83083e69faea5c8d0e1accb901";
   const DRAFT = "manbo-admin-draft";
@@ -22,8 +28,8 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const strHash = (s) => { let x = 0; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return String(x); };
 
-  const PUBLISHED = clone(window.MANBO);
-  const PUB_HASH = strHash(JSON.stringify(PUBLISHED));
+  let PUBLISHED = clone(window.MANBO);
+  let PUB_HASH = strHash(JSON.stringify(PUBLISHED));
   let S = clone(PUBLISHED);
   let draftIsOld = false;
   try {
@@ -178,6 +184,7 @@
 
   function render() {
     renderTabs();
+    renderHeaderBtn();
     const panel = $("#panel");
     panel.setAttribute("role", "tabpanel");
     panel.setAttribute("aria-labelledby", "tab-" + tab);
@@ -479,7 +486,7 @@
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
-  function exportFile() {
+  function buildExport() {
     const date = new Date().toISOString().slice(0, 10);
     const out = clone(S), files = [];
     const extract = (o) => {
@@ -497,6 +504,10 @@
       "   Prices INCLUDE VAT. Field guide: README.md (\"Common edits\").\n" +
       "   ===================================================================== */\n\n" +
       "window.MANBO = " + JSON.stringify(out, null, 2) + ";\n";
+    return { txt, files, out };
+  }
+  function exportFile() {
+    const { txt, files } = buildExport();
     if (!files.length) {
       download(new Blob([txt], { type: "text/javascript" }), "content.js");
       setStatus("✓ הקובץ content.js ירד למכשיר");
@@ -506,21 +517,124 @@
     }
   }
 
+  /* ---------- direct publishing (GitHub API → Netlify auto-deploy) ---------- */
+  function pubCfg() {
+    let c = {};
+    try { c = JSON.parse(local.get(PUBLISH_KEY) || "{}"); } catch (e) { c = {}; }
+    return Object.assign({}, PUBLISH_DEFAULTS, { token: "" }, c);
+  }
+  const savePubCfg = (c) => local.set(PUBLISH_KEY, JSON.stringify(c));
+  const canPublish = () => { const c = pubCfg(); return !!(c.repo && c.branch && c.token); };
+  const toB64 = (bytes) => { let bin = ""; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(bin); };
+
+  async function gh(c, path, method, body) {
+    let res;
+    try {
+      res = await fetch(`https://api.github.com/repos/${c.repo}${path}`, {
+        method: method || "GET",
+        headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (e) { throw new Error("אין חיבור לאינטרנט, נסו שוב"); }
+    if (!res.ok) {
+      const why = { 401: "קוד הגישה (טוקן) לא תקין או שפג תוקפו", 403: "לטוקן אין הרשאה לכתוב למאגר", 404: "המאגר, הענף או התיקייה לא נמצאו (או שלטוקן אין גישה)", 409: "מישהו עדכן את האתר באותו רגע, נסו שוב", 422: "מישהו עדכן את האתר באותו רגע, נסו שוב" }[res.status];
+      throw new Error(why || "שגיאה " + res.status);
+    }
+    return res.json();
+  }
+
+  let publishing = false;
+  async function publishNow() {
+    if (publishing) return;
+    const c = pubCfg();
+    if (!canPublish()) { tab = "publish"; render(); setStatus("קודם צריך להגדיר פרסום ישיר (פעם אחת)"); return; }
+    if (!isDirty()) { setStatus("אין שינויים לפרסם"); return; }
+    if (JSON.stringify(S.photos).includes('"altHe":""') || JSON.stringify(S.photos).includes('"altEn":""')) {
+      if (!confirm("יש תמונות בלי תיאור (חובה לפי חוק הנגישות). לפרסם בכל זאת?")) return;
+    }
+    if (!confirm("לפרסם את השינויים באתר עכשיו?")) return;
+    publishing = true; render();
+    setStatus("מפרסם… לא לסגור את הדף");
+    try {
+      const { txt, files, out } = buildExport();
+      const dir = c.dir ? c.dir.replace(/^\/+|\/+$/g, "") + "/" : "";
+      const ref = await gh(c, `/git/ref/heads/${encodeURIComponent(c.branch)}`);
+      const head = await gh(c, `/git/commits/${ref.object.sha}`);
+      const tree = [];
+      for (const [name, bytes] of [["js/content.js", new TextEncoder().encode(txt)], ...files]) {
+        const blob = await gh(c, "/git/blobs", "POST", { content: toB64(bytes), encoding: "base64" });
+        tree.push({ path: dir + name, mode: "100644", type: "blob", sha: blob.sha });
+      }
+      const newTree = await gh(c, "/git/trees", "POST", { base_tree: head.tree.sha, tree });
+      const when = new Date().toLocaleString("he-IL");
+      const commit = await gh(c, "/git/commits", "POST", { message: `עדכון מדף הניהול (${when})`, tree: newTree.sha, parents: [ref.object.sha] });
+      await gh(c, `/git/refs/heads/${encodeURIComponent(c.branch)}`, "PATCH", { sha: commit.sha });
+      S = out; PUBLISHED = clone(out); PUB_HASH = strHash(JSON.stringify(PUBLISHED));
+      local.del(DRAFT); draftIsOld = false; lastDeal = S.happyHour || lastDeal;
+      publishing = false; render();
+      setStatus("✓ פורסם! האתר יתעדכן תוך כדקה");
+    } catch (e) {
+      publishing = false; render();
+      setStatus("⚠️ הפרסום לא הצליח: " + e.message + ". השינויים נשמרו בטיוטה.");
+    }
+  }
+
+  function publishSettings() {
+    const c = pubCfg();
+    const upd = (k) => (v) => { const n = pubCfg(); n[k] = v.trim(); savePubCfg(n); renderHeaderBtn(); };
+    const result = h("p", { class: "status", role: "status" });
+    return details("pub-settings", h("h3", null, "⚙️ הגדרות פרסום ישיר (פעם אחת)"),
+      h("p", { class: "muted" }, "ממלאים פעם אחת בכל מכשיר. ההגדרות נשמרות רק במכשיר הזה."),
+      grid(
+        field("מאגר ב-GitHub", c.repo, upd("repo"), { dir: "ltr", ph: "username/manbo-site" }),
+        field("ענף", c.branch, upd("branch"), { dir: "ltr", ph: "main" }),
+        field("תיקיית האתר במאגר (ריק = הראשית)", c.dir, upd("dir"), { dir: "ltr", ph: "manbo-bar" }),
+        field("קוד גישה (טוקן GitHub)", c.token, upd("token"), { type: "password", dir: "ltr",
+          hint: "טוקן עם הרשאת Contents (קריאה וכתיבה) למאגר הזה בלבד. לא לשתף אותו עם אף אחד." })),
+      h("div", { class: "row", style: "margin-top:10px" },
+        btn("בדיקת חיבור", null, async () => {
+          const n = pubCfg();
+          if (!n.repo || !n.token) { result.textContent = "חסר מאגר או טוקן"; return; }
+          result.textContent = "בודק…";
+          try {
+            const r = await gh(n, "");
+            await gh(n, `/git/ref/heads/${encodeURIComponent(n.branch)}`);
+            result.textContent = r.permissions && r.permissions.push === false ? "⚠️ מחובר, אבל אין הרשאת כתיבה" : "✓ מחובר ומוכן לפרסום";
+          } catch (e) { result.textContent = "⚠️ " + e.message; }
+        }),
+        btn("מחיקת הטוקן מהמכשיר", null, () => { const n = pubCfg(); n.token = ""; savePubCfg(n); render(); setStatus("הטוקן נמחק מהמכשיר"); }, { cls: "danger" })),
+      result);
+  }
+
+  function renderHeaderBtn() {
+    const b = $("#exportBtn");
+    if (!b) return;
+    const direct = canPublish();
+    b.textContent = publishing ? "מפרסם…" : direct ? "🚀 פרסום לאתר" : "⬇️ הורדת הקובץ";
+    b.disabled = publishing;
+    b.onclick = direct ? publishNow : exportFile;
+  }
+
   function renderPublish() {
     const wa = S.info.whatsapp || "";
     const problems = [];
     if (!/^9725\d{8}$/.test(wa)) problems.push("מספר הוואטסאפ לא בפורמט 9725XXXXXXXX, אז כפתור ההזמנה לא יעבוד.");
     if (JSON.stringify(S).includes("[REPLACE]")) problems.push("עדיין יש שדות [REPLACE] בפרטי הבר.");
+    const direct = canPublish();
+    const dirtyNote = h("span", { class: "muted" }, isDirty() ? "יש שינויים שעוד לא עלו לאתר" : "אין שינויים מהגרסה שבאתר");
     return [
-      card("איך השינויים עולים לאתר",
+      card("🚀 פרסום לאתר",
         h("ol", { class: "steps" },
           h("li", null, "בודקים איך זה נראה: ", h("a", { href: "index.html?preview=1", target: "_blank", rel: "noopener" }, "תצוגה מקדימה"), " (רק במכשיר הזה)."),
-          h("li", null, "לוחצים \"הורדת הקובץ\". יורד content.js, או manbo-update.zip אם הוספתם תמונות."),
-          h("li", null, "שולחים את הקובץ למי שמנהל את האתר. הוא מעדכן ומעלה, ותוך דקה זה באוויר.")),
+          direct
+            ? h("li", null, "לוחצים \"פרסום לאתר\". תוך כדקה השינויים באוויר. כל פרסום נשמר בהיסטוריה, אפשר לשחזר.")
+            : h("li", null, "פרסום ישיר עוד לא הוגדר במכשיר הזה. עד אז: \"הורדת הקובץ\" ושליחה למי שמנהל את האתר.")),
         problems.length ? h("div", null, ...problems.map((p) => h("p", { class: "warn" }, "⚠️ " + p))) : null,
         h("div", { class: "row" },
-          btn("⬇️ הורדת הקובץ", null, exportFile, { cls: "primary" }),
-          h("span", { class: "muted" }, isDirty() ? "יש שינויים שעוד לא עלו לאתר" : "אין שינויים מהגרסה שבאתר"))),
+          direct ? btn(publishing ? "מפרסם…" : "🚀 פרסום לאתר עכשיו", null, publishNow, { cls: "primary", disabled: publishing }) : null,
+          btn("⬇️ הורדת הקובץ", null, exportFile, { cls: direct ? "" : "primary" }),
+          dirtyNote),
+        publishSettings()),
       card("ביטול",
         h("p", { class: "muted" }, "מוחק את כל השינויים שעוד לא עלו וחוזר לגרסה שבאתר."),
         btn("ביטול כל השינויים", null, () => {
@@ -580,7 +694,6 @@
   function openApp() {
     $("#login").hidden = true;
     $("#app").hidden = false;
-    $("#exportBtn").addEventListener("click", exportFile);
     render();
     if (isDirty()) setStatus("יש טיוטה שעוד לא עלתה לאתר");
   }
