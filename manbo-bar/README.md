@@ -9,7 +9,8 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 
 | File | What it is | Do you edit it? |
 |---|---|---|
-| `js/content.js` | **All bar info**: phone, address, hours, menu, events, photos | ✅ **Yes, this is the only file you normally edit** |
+| `admin.html` | **Admin page** for the bar owner (see "Admin page" below) | ❌ No (only to change the code) |
+| `js/content.js` | **All bar info**: phone, address, hours, menu, events, photos | ✅ **Yes, this is the only file you normally edit** (or use `admin.html`) |
 | `images/` | Put the bar's photos here | ✅ Yes |
 | `index.html` | The main page | ❌ No |
 | `accessibility.html` | Accessibility statement (required by law) | Only the `[REPLACE]` part |
@@ -53,7 +54,8 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 - [ ] Ask a lawyer to give the legal pages a quick look (recommended, not a must)
 
 **Technical:**
-- [ ] Set the bar's **WhatsApp number** in `content.js` → `whatsapp` (format `9725XXXXXXXX`)
+- [x] Set the bar's **WhatsApp number** in `content.js` → `whatsapp` (done: `972587556101`)
+- [ ] Change the **admin code** from the demo code (see "Admin page") and give it only to the owner
 - [ ] Test the booking button from a phone: it should open WhatsApp with the message ready
 - [ ] Search the whole folder for `REPLACE`: nothing should be left
 - [ ] Put it online (see below) and connect a domain (e.g. `manbo.co.il`, about ₪60–100/year)
@@ -83,6 +85,28 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 3. Done. You get a link. Connect the bar's domain under *Domain settings*.
 
 **To preview on your computer:** just double-click `index.html`.
+
+---
+
+## 🔑 Admin page (`admin.html`)
+
+The bar owner can edit everything without touching code: **bar details, hours, the whole menu** (add / edit / move / delete items, sections and categories, prices, tags), **events, the deal banner and the favorites tiles**.
+
+| Step | What happens |
+|---|---|
+| 1. Open `yoursite/admin.html` | Code screen (demo code: **`manbo6101`**) |
+| 2. Edit | Every change is kept as a draft **on that device only** |
+| 3. "👁️ תצוגה מקדימה" | Shows the real site with the draft (`index.html?preview=1`), with a yellow "Preview" bar |
+| 4. "⬇️ הורדת הקובץ" | Downloads a new `content.js` |
+| 5. Publish | Replace `js/content.js` with it and upload the folder again (Netlify Drop / GitHub) |
+
+**Good to know**
+- The code only keeps curious visitors out. It's checked in the browser, so it's **not real security**. The real protection: the live site only changes when someone uploads the new file to the hosting.
+- The page has `noindex` (Google won't list it) and isn't linked from the site.
+- No server, no cookies, nothing sent anywhere. The draft lives only in the admin's own browser.
+- If the live site changed since a draft was saved, the admin page warns before overwriting it.
+- **Change the code:** run `printf '%s' 'NEW-CODE' | sha256sum` (Git Bash) and paste the result into `CODE_HASH` at the top of `js/admin.js`.
+- **Later upgrade (upsell):** connect a CMS login (e.g. Decap CMS + GitHub) so "Save" goes live by itself, with no file upload.
 
 ---
 

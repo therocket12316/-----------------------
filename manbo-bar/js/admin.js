@@ -1,0 +1,441 @@
+/* Manbo bar — admin editor (admin.html).
+   Edits a copy of window.MANBO (js/content.js), keeps a draft on this device only,
+   shows it on the real site via index.html?preview=1, and exports a new js/content.js.
+   No server, nothing is sent anywhere. The code screen only keeps casual visitors out:
+   the live site can only change when someone uploads the new content.js to the hosting. */
+(function () {
+  "use strict";
+
+  /* SHA-256 of the admin code. To change the code, see README.md → "Admin page". */
+  const CODE_HASH = "bec40e986450e43f9fa2bb2db67e6b7a8773bb83083e69faea5c8d0e1accb901";
+  const DRAFT = "manbo-admin-draft";
+  const AUTH = "manbo-admin-ok";
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const mkStore = (getS) => ({
+    get(k) { try { return getS().getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { getS().setItem(k, v); return true; } catch (e) { return false; } },
+    del(k) { try { getS().removeItem(k); } catch (e) { /* ignore */ } }
+  });
+  const local = mkStore(() => localStorage);
+  const session = mkStore(() => sessionStorage);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const strHash = (s) => { let x = 0; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return String(x); };
+
+  const PUBLISHED = clone(window.MANBO);
+  const PUB_HASH = strHash(JSON.stringify(PUBLISHED));
+  let S = clone(PUBLISHED);
+  let draftIsOld = false;
+  try {
+    const d = JSON.parse(local.get(DRAFT) || "null");
+    if (d && d.data) { S = d.data; draftIsOld = d.base !== PUB_HASH; }
+  } catch (e) { /* broken draft: start from the site */ }
+
+  const isDirty = () => JSON.stringify(S) !== JSON.stringify(PUBLISHED);
+
+  /* ---------- tiny DOM helper ---------- */
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const k in attrs || {}) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (k === "text") e.textContent = v;
+      else if (k === "checked" || k === "value") e[k] = v;
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    kids.flat().forEach((c) => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); });
+    return e;
+  }
+
+  /* ---------- status + draft ---------- */
+  let statusTimer;
+  function setStatus(msg) {
+    const el = $("#status");
+    el.textContent = msg;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { el.textContent = isDirty() ? "יש שינויים שעוד לא עלו לאתר" : ""; }, 3500);
+  }
+  function save() {
+    if (!isDirty()) { local.del(DRAFT); setStatus("אין שינויים"); return; }
+    const ok = local.set(DRAFT, JSON.stringify({ base: PUB_HASH, data: S }));
+    setStatus(ok ? "✓ נשמר כטיוטה במכשיר הזה" : "⚠️ הדפדפן לא מאפשר לשמור טיוטה");
+  }
+
+  /* ---------- form building blocks ---------- */
+  function field(label, value, onChange, o = {}) {
+    const input = o.textarea
+      ? h("textarea", { dir: o.dir })
+      : h("input", { type: o.type || "text", dir: o.dir, inputmode: o.inputmode, placeholder: o.ph });
+    input.value = value ?? "";
+    input.addEventListener("input", () => { onChange(input.value, input); save(); });
+    if (o.disabled) input.disabled = true;
+    return h("label", { class: "f" + (o.wide ? " wide" : "") },
+      h("span", null, label), input, o.hint ? h("span", { class: "muted" }, o.hint) : null);
+  }
+  const setKey = (obj, key, optional) => (v) => { if (optional && !v.trim()) delete obj[key]; else obj[key] = v; };
+  function check(label, checked, onChange) {
+    const input = h("input", { type: "checkbox", checked: !!checked });
+    input.addEventListener("change", () => { onChange(input.checked); save(); });
+    return h("label", { class: "chk" }, input, label);
+  }
+  const btn = (text, aria, onClick, o = {}) =>
+    h("button", { type: "button", class: o.cls || "", "aria-label": aria, disabled: !!o.disabled, onclick: onClick }, text);
+  const grid = (...kids) => h("div", { class: "grid" }, ...kids);
+  const card = (title, ...kids) => h("section", { class: "card" }, title ? h("h2", null, title) : null, ...kids);
+
+  /* Up / down / delete for any list. what = "הפריט", "האירוע"... */
+  function listControls(arr, i, what, after) {
+    const move = (d) => () => { const j = i + d; [arr[i], arr[j]] = [arr[j], arr[i]]; save(); (after || render)(j); };
+    return h("div", { class: "row" },
+      btn("↑", `הזזת ${what} למעלה`, move(-1), { cls: "icon", disabled: i === 0 }),
+      btn("↓", `הזזת ${what} למטה`, move(1), { cls: "icon", disabled: i === arr.length - 1 }),
+      btn("🗑", `מחיקת ${what}`, () => {
+        if (!confirm(`למחוק את ${what}?`)) return;
+        arr.splice(i, 1); save(); (after || render)(Math.max(0, i - 1));
+      }, { cls: "icon danger" }));
+  }
+
+  /* Names: same text in both languages is stored once as "n" (brands like "Mojito"). */
+  function nameFields(obj, heLabel, enLabel) {
+    let he = obj.he ?? obj.n ?? "", en = obj.en ?? obj.n ?? "";
+    const apply = () => {
+      delete obj.n; delete obj.he; delete obj.en;
+      if (he.trim() && he.trim() === en.trim()) obj.n = he.trim(); else { obj.he = he; obj.en = en; }
+    };
+    return [
+      field(heLabel, he, (v) => { he = v; apply(); }),
+      field(enLabel, en, (v) => { en = v; apply(); }, { dir: "ltr" })
+    ];
+  }
+
+  const priceText = (p) => (Array.isArray(p) ? p.join(" / ") : p ?? "");
+  function parsePrice(v) {
+    const nums = v.split(/[\/,]/).map((s) => parseFloat(s.trim())).filter((n) => !isNaN(n) && n >= 0);
+    return nums.length > 1 ? nums.slice(0, 2) : nums.length ? nums[0] : null;
+  }
+
+  const openKeys = new Set();
+  function details(key, summary, ...body) {
+    const d = h("details", { class: "card inner", open: openKeys.has(key) }, h("summary", null, summary), ...body);
+    d.addEventListener("toggle", () => { d.open ? openKeys.add(key) : openKeys.delete(key); });
+    return d;
+  }
+
+  /* ---------- TABS ---------- */
+  const TABS = [
+    { id: "info", label: "פרטי הבר", render: renderInfo },
+    { id: "hours", label: "שעות", render: renderHours },
+    { id: "menu", label: "תפריט", render: renderMenu },
+    { id: "events", label: "אירועים", render: renderEvents },
+    { id: "deal", label: "דיל", render: renderDeal },
+    { id: "favs", label: "מועדפים", render: renderFavs },
+    { id: "publish", label: "שמירה ופרסום", render: renderPublish }
+  ];
+  let tab = session.get("manbo-admin-tab") || "info";
+  if (!TABS.some((t) => t.id === tab)) tab = "info";
+
+  function renderTabs() {
+    const nav = $("#tabs");
+    nav.replaceChildren(...TABS.map((t) => h("button", {
+      type: "button", role: "tab", id: "tab-" + t.id, "aria-selected": String(t.id === tab), "aria-controls": "panel",
+      onclick: () => { tab = t.id; session.set("manbo-admin-tab", tab); render(); $("#panel").focus({ preventScroll: true }); }
+    }, t.label)));
+  }
+
+  function render() {
+    renderTabs();
+    const panel = $("#panel");
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", "tab-" + tab);
+    const y = window.scrollY;
+    const kids = [];
+    if (draftIsOld) {
+      kids.push(card(null,
+        h("p", { class: "warn" }, "⚠️ האתר עודכן מאז שהטיוטה הזאת נשמרה. אם תשמרו אותה, היא תדרוס את העדכון."),
+        h("div", { class: "row" },
+          btn("להתחיל מהגרסה שבאתר", null, () => { S = clone(PUBLISHED); local.del(DRAFT); draftIsOld = false; render(); }, { cls: "primary" }),
+          btn("להמשיך עם הטיוטה", null, () => { draftIsOld = false; save(); render(); }))));
+    }
+    kids.push(...[].concat(TABS.find((t) => t.id === tab).render()));
+    panel.replaceChildren(...kids);
+    window.scrollTo(0, y);
+  }
+
+  /* ---------- 1. Bar details ---------- */
+  function renderInfo() {
+    const I = S.info;
+    const hasPlaceholder = JSON.stringify(I).includes("[REPLACE]");
+    return [
+      hasPlaceholder ? card(null, h("p", { class: "warn" }, "⚠️ יש שדות שמתחילים ב-[REPLACE]. צריך למלא אותם לפני שהאתר עולה לאוויר (חובה לפי חוק).")) : null,
+      card("פרטי התקשרות", grid(
+        field("טלפון (כפי שיוצג באתר)", I.phoneDisplay, setKey(I, "phoneDisplay"), { type: "tel", dir: "ltr" }),
+        field("מספר וואטסאפ להזמנות", I.whatsapp, (v) => { I.whatsapp = v.replace(/\D/g, ""); },
+          { dir: "ltr", inputmode: "numeric", hint: "972 ואז המספר בלי ה-0 הראשון (לדוגמה: 972587556101)" }),
+        field("קישור לאינסטגרם", I.instagram, setKey(I, "instagram"), { type: "url", dir: "ltr" }),
+        field("קישור לתפריט הדיגיטלי", I.fullMenuUrl, setKey(I, "fullMenuUrl"), { type: "url", dir: "ltr" }),
+        field("כתובת בעברית", I.address.he, setKey(I.address, "he")),
+        field("כתובת באנגלית", I.address.en, setKey(I.address, "en"), { dir: "ltr" }),
+        field("מה לחפש בגוגל מפות / וייז", I.mapsQuery, setKey(I, "mapsQuery"), { hint: "בדרך כלל הכתובת בעברית" })
+      )),
+      card("פרטים משפטיים",
+        h("p", null, check("בר כשר (יש תעודת כשרות בתוקף)", I.kosher, (v) => { I.kosher = v; })),
+        h("p", { class: "muted" }, "אם התעודה פגה, חובה לבטל את הסימון (חוק איסור הונאה בכשרות)."),
+        grid(
+          field("שם העסק החוקי / ח.פ. או ע.מ.", I.businessName, setKey(I, "businessName"), { wide: true }),
+          field("רכז/ת נגישות: שם", I.accessibilityContact.name, setKey(I.accessibilityContact, "name")),
+          field("רכז/ת נגישות: טלפון", I.accessibilityContact.phone, setKey(I.accessibilityContact, "phone"), { type: "tel", dir: "ltr" }),
+          field("רכז/ת נגישות: אימייל", I.accessibilityContact.email, setKey(I.accessibilityContact, "email"), { type: "email", dir: "ltr" })
+        ))
+    ];
+  }
+
+  /* ---------- 2. Hours ---------- */
+  function renderHours() {
+    const DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+    const H = S.info.hours;
+    const rows = DAYS.map((name, d) => {
+      const v = H[d];
+      const body = v
+        ? h("div", { class: "row" },
+            field("פתיחה", v.open, setKey(v, "open"), { type: "time", dir: "ltr" }),
+            field("סגירה", v.close === "late" ? "" : v.close, setKey(v, "close"), { type: "time", dir: "ltr", disabled: v.close === "late" }),
+            check("עד מאוחר", v.close === "late", (on) => { v.close = on ? "late" : "02:00"; render(); }),
+            check("סגור", false, () => { H[d] = null; render(); }))
+        : h("div", { class: "row" },
+            check("סגור", true, () => { H[d] = { open: "18:00", close: "late" }; render(); }));
+      return h("div", { class: "day", role: "group", "aria-label": "יום " + name }, h("strong", null, name), body);
+    });
+    return [
+      card("שעות פתיחה", ...rows),
+      card("\"עד מאוחר\"", grid(
+        field("השעה שבה האתר מפסיק להראות \"פתוח עכשיו\"", S.info.lateCloseAssumed, setKey(S.info, "lateCloseAssumed"),
+          { type: "time", dir: "ltr", hint: "בימים של \"עד מאוחר\". עדיף מוקדם מדי מאשר להראות \"פתוח\" כשסגור." })))
+    ];
+  }
+
+  /* ---------- 3. Menu ---------- */
+  let cat = 0, menuSearch = "";
+  const TAGS = [["vegan", "טבעוני"], ["veg", "צמחוני"], ["mild", "חריף קל"], ["spicy", "חריף"], ["hot", "חריף מאוד"], ["top", "הכי מוזמן"]];
+
+  function itemEditor(sec, it, i, key) {
+    const priceWarn = h("span", { class: "warn", hidden: true }, "מחיר לא תקין: מספר אחד, או שני מספרים עם / ביניהם");
+    const tags = h("fieldset", { class: "tags", style: "border:0;padding:0;margin:0" },
+      h("legend", { class: "muted", style: "padding:0;margin-bottom:4px" }, "תגיות"),
+      ...TAGS.map(([k, label]) => check(label, (it.tags || []).includes(k), (on) => {
+        const t = new Set(it.tags || []); on ? t.add(k) : t.delete(k);
+        if (t.size) it.tags = [...t]; else delete it.tags;
+      })));
+    const title = it.n || it.he || "(בלי שם)";
+    return h("div", { class: "item", "data-search": [it.n, it.he, it.en].join(" ").toLowerCase() },
+      h("div", { class: "row space" }, h("strong", null, title), listControls(sec.items, i, `הפריט "${title}"`, () => { openKeys.add(key); render(); })),
+      grid(
+        ...nameFields(it, "שם בעברית", "שם באנגלית"),
+        h("label", { class: "f" }, h("span", null, "מחיר ב-₪ (כולל מע״מ)"),
+          (() => {
+            const inp = h("input", { type: "text", dir: "ltr", inputmode: "decimal", value: priceText(it.p) });
+            inp.addEventListener("input", () => {
+              const p = parsePrice(inp.value);
+              priceWarn.hidden = p !== null;
+              if (p !== null) { it.p = p; save(); }
+            });
+            return inp;
+          })(),
+          h("span", { class: "muted" }, "שתי מידות? כתבו 19 / 37"), priceWarn),
+        field("תיאור בעברית (לא חובה)", it.dHe, setKey(it, "dHe", true), { wide: true }),
+        field("תיאור באנגלית (לא חובה)", it.dEn, setKey(it, "dEn", true), { wide: true, dir: "ltr" }),
+        tags));
+  }
+
+  function renderMenu() {
+    if (cat >= S.menu.length) cat = S.menu.length - 1;
+    const C = S.menu[cat];
+    const catBar = h("div", { class: "row", role: "group", "aria-label": "קטגוריות בתפריט" },
+      ...S.menu.map((c, i) => h("button", { type: "button", "aria-pressed": String(i === cat), class: i === cat ? "primary" : "",
+        onclick: () => { cat = i; render(); } }, c.he)),
+      btn("+ קטגוריה", "הוספת קטגוריה חדשה", () => {
+        S.menu.push({ id: "cat" + Date.now().toString(36), he: "קטגוריה חדשה", en: "New category", sections: [] });
+        cat = S.menu.length - 1; save(); render();
+      }));
+
+    const search = field("חיפוש פריט בקטגוריה הזאת", menuSearch, (v) => { menuSearch = v; applySearch(); }, { type: "search", ph: "לדוגמה: מוחיטו" });
+
+    const catCard = card("הגדרות הקטגוריה",
+      grid(
+        field("שם בעברית", C.he, setKey(C, "he")),
+        field("שם באנגלית", C.en, setKey(C, "en"), { dir: "ltr" }),
+        field("הערה בעברית (לא חובה)", C.noteHe, setKey(C, "noteHe", true)),
+        field("הערה באנגלית (לא חובה)", C.noteEn, setKey(C, "noteEn", true), { dir: "ltr" })),
+      h("div", { class: "row", style: "margin-top:10px" },
+        S.menu.length > 1
+          ? listControls(S.menu, cat, `הקטגוריה "${C.he}"`, (j) => { cat = j; render(); })
+          : h("span", { class: "muted" }, "צריכה להישאר לפחות קטגוריה אחת")));
+
+    const sections = C.sections.map((s, si) => {
+      const key = `s-${C.id}-${si}`;
+      return details(key, h("h3", null, `${s.he} `, h("span", { class: "muted" }, `(${s.items.length} פריטים)`)),
+        grid(
+          field("שם המדור בעברית", s.he, setKey(s, "he")),
+          field("שם המדור באנגלית", s.en, setKey(s, "en"), { dir: "ltr" }),
+          field("הערה בעברית (לא חובה)", s.noteHe, setKey(s, "noteHe", true), { hint: "לדוגמה: כל הקוקטיילים ב-52 ₪" }),
+          field("הערה באנגלית (לא חובה)", s.noteEn, setKey(s, "noteEn", true), { dir: "ltr" })),
+        h("p", { class: "row space" },
+          check("תצוגה צפופה (רשימה קצרה, בלי תיאורים)", s.compact, (on) => { if (on) s.compact = true; else delete s.compact; }),
+          listControls(C.sections, si, `המדור "${s.he}"`)),
+        h("div", { class: "card inner" },
+          ...s.items.map((it, i) => itemEditor(s, it, i, key)),
+          h("p", null, btn("+ פריט חדש", `הוספת פריט למדור ${s.he}`, () => {
+            s.items.push({ he: "", en: "", p: 0 }); openKeys.add(key); save(); render();
+          }, { cls: "primary" }))));
+    });
+
+    setTimeout(applySearch);
+    return [
+      card("תפריט", catBar, h("div", { style: "margin-top:12px" }, search)),
+      ...sections,
+      h("p", null, btn("+ מדור חדש", "הוספת מדור לקטגוריה", () => {
+        C.sections.push({ he: "מדור חדש", en: "New section", items: [] });
+        openKeys.add(`s-${C.id}-${C.sections.length - 1}`); save(); render();
+      })),
+      catCard
+    ];
+  }
+
+  function applySearch() {
+    const q = menuSearch.trim().toLowerCase();
+    document.querySelectorAll("#panel details").forEach((d) => {
+      let any = false;
+      d.querySelectorAll(".item").forEach((it) => {
+        const hit = !q || it.dataset.search.includes(q);
+        it.hidden = !hit; any = any || hit;
+      });
+      if (q) { d.hidden = !any; if (any) d.open = true; } else d.hidden = false;
+    });
+  }
+
+  /* ---------- 4. Events ---------- */
+  function renderEvents() {
+    const today = new Date().toISOString().slice(0, 10);
+    const list = S.events.map((e, i) => {
+      const past = e.date && e.date < today;
+      return h("div", { class: "card inner" },
+        h("div", { class: "row space" },
+          h("strong", null, (e.he || "אירוע חדש") + (past ? " · (עבר, לא מוצג)" : "")),
+          listControls(S.events, i, `האירוע "${e.he || "חדש"}"`)),
+        grid(
+          field("תאריך", e.date, setKey(e, "date"), { type: "date", dir: "ltr" }),
+          field("שעה", e.time, setKey(e, "time"), { type: "time", dir: "ltr" }),
+          field("שם האירוע בעברית", e.he, setKey(e, "he")),
+          field("שם האירוע באנגלית", e.en, setKey(e, "en"), { dir: "ltr" }),
+          field("תיאור קצר בעברית", e.descHe, setKey(e, "descHe"), { wide: true, textarea: true }),
+          field("תיאור קצר באנגלית", e.descEn, setKey(e, "descEn"), { wide: true, textarea: true, dir: "ltr" })));
+    });
+    return [
+      card("אירועים",
+        h("p", { class: "muted" }, "אירועים שהתאריך שלהם עבר נעלמים מהאתר לבד. בלי אירועים, האתר מציג \"אירועים חדשים בקרוב\"."),
+        h("p", { class: "muted" }, "⚠️ חוק הפרסומת לאלכוהול: בלי פנייה לקטינים, ובלי לקשר שתייה לנהיגה, הצלחה בספורט או מין."),
+        h("p", null, btn("+ אירוע חדש", "הוספת אירוע חדש", () => {
+          const d = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+          S.events.unshift({ date: d, time: "22:00", he: "", en: "", descHe: "", descEn: "" }); save(); render();
+        }, { cls: "primary" }))),
+      ...list
+    ];
+  }
+
+  /* ---------- 5. Deal banner ---------- */
+  let lastDeal = S.happyHour || { he: "", en: "" };
+  function renderDeal() {
+    const D = S.happyHour;
+    return card("באנר דיל (מופיע באזור האירועים)",
+      h("p", null, check("להציג את הבאנר", !!D, (on) => { if (D) lastDeal = D; S.happyHour = on ? lastDeal : null; render(); })),
+      D ? grid(
+        field("טקסט בעברית", D.he, setKey(D, "he"), { wide: true }),
+        field("טקסט באנגלית", D.en, setKey(D, "en"), { wide: true, dir: "ltr" })) : null);
+  }
+
+  /* ---------- 6. Crowd favorites ---------- */
+  function renderFavs() {
+    const list = S.gallery.map((g, i) => h("div", { class: "card inner" },
+      h("div", { class: "row space" }, h("strong", null, `${g.icon || "✨"} ${g.altHe || "אריח חדש"}`), listControls(S.gallery, i, `האריח "${g.altHe || "חדש"}"`)),
+      grid(
+        field("אימוג'י (כשאין תמונה)", g.icon, setKey(g, "icon")),
+        field("שם בעברית", g.altHe, setKey(g, "altHe"), { hint: "משמש גם כתיאור התמונה לעיוורים (חובה לפי חוק)" }),
+        field("שם באנגלית", g.altEn, setKey(g, "altEn"), { dir: "ltr" }),
+        field("שורה קטנה בעברית", g.subHe, setKey(g, "subHe"), { ph: "הכי מוזמן · 38 ₪" }),
+        field("שורה קטנה באנגלית", g.subEn, setKey(g, "subEn"), { dir: "ltr" }),
+        field("קובץ תמונה (לא חובה)", g.src, setKey(g, "src"), { dir: "ltr", ph: "images/edamame.jpg", hint: "שמים את התמונה בתיקיית images. בלי צילומים של מי שנראה מתחת לגיל 18." }))));
+    return [
+      card("האהובים על הקהל",
+        h("p", { class: "muted" }, "האריחים הזוהרים באתר. עד שיהיו צילומים מוצג האימוג'י."),
+        h("p", null, btn("+ אריח חדש", "הוספת אריח חדש", () => {
+          S.gallery.push({ src: "", icon: "✨", altHe: "", altEn: "", subHe: "", subEn: "" }); save(); render();
+        }, { cls: "primary" }))),
+      ...list
+    ];
+  }
+
+  /* ---------- 7. Save & publish ---------- */
+  function exportFile() {
+    const date = new Date().toISOString().slice(0, 10);
+    const txt = "/* =====================================================================\n" +
+      "   MANBO BAR — ALL EDITABLE CONTENT\n" +
+      `   Saved from admin.html on ${date}. Easiest way to edit: open admin.html.\n` +
+      "   Prices INCLUDE VAT. Field guide: README.md (\"Common edits\").\n" +
+      "   ===================================================================== */\n\n" +
+      "window.MANBO = " + JSON.stringify(S, null, 2) + ";\n";
+    const url = URL.createObjectURL(new Blob([txt], { type: "text/javascript" }));
+    const a = h("a", { href: url, download: "content.js" });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setStatus("✓ הקובץ content.js ירד למכשיר");
+  }
+
+  function renderPublish() {
+    const wa = S.info.whatsapp || "";
+    const problems = [];
+    if (!/^9725\d{8}$/.test(wa)) problems.push("מספר הוואטסאפ לא בפורמט 9725XXXXXXXX, אז כפתור ההזמנה לא יעבוד.");
+    if (JSON.stringify(S).includes("[REPLACE]")) problems.push("עדיין יש שדות [REPLACE] בפרטי הבר.");
+    return [
+      card("איך השינויים עולים לאתר",
+        h("ol", { class: "steps" },
+          h("li", null, "בודקים איך זה נראה: ", h("a", { href: "index.html?preview=1", target: "_blank", rel: "noopener" }, "תצוגה מקדימה"), " (רק במכשיר הזה)."),
+          h("li", null, "לוחצים \"הורדת הקובץ\". יורד קובץ בשם content.js."),
+          h("li", null, "שולחים את הקובץ למי שמנהל את האתר. הוא מחליף אותו ומעלה, ותוך דקה זה באוויר.")),
+        problems.length ? h("div", null, ...problems.map((p) => h("p", { class: "warn" }, "⚠️ " + p))) : null,
+        h("div", { class: "row" },
+          btn("⬇️ הורדת הקובץ", null, exportFile, { cls: "primary" }),
+          h("span", { class: "muted" }, isDirty() ? "יש שינויים שעוד לא עלו לאתר" : "אין שינויים מהגרסה שבאתר"))),
+      card("ביטול",
+        h("p", { class: "muted" }, "מוחק את כל השינויים שעוד לא עלו וחוזר לגרסה שבאתר."),
+        btn("ביטול כל השינויים", null, () => {
+          if (!confirm("לבטל את כל השינויים?")) return;
+          S = clone(PUBLISHED); local.del(DRAFT); lastDeal = S.happyHour || lastDeal; render(); setStatus("השינויים בוטלו");
+        }, { cls: "danger" })),
+      card("יציאה",
+        btn("יציאה מהניהול", null, () => { session.del(AUTH); location.reload(); }))
+    ];
+  }
+
+  /* ---------- login ---------- */
+  async function sha256(s) {
+    if (!(window.crypto && crypto.subtle)) return null;
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function openApp() {
+    $("#login").hidden = true;
+    $("#app").hidden = false;
+    $("#exportBtn").addEventListener("click", exportFile);
+    render();
+    if (isDirty()) setStatus("יש טיוטה שעוד לא עלתה לאתר");
+  }
+  $("#loginForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const code = $("#code").value.trim();
+    const hash = await sha256(code);
+    if (hash === null) { $("#loginErr").textContent = "פתחו את הדף בכתובת מאובטחת (https)"; $("#loginErr").hidden = false; return; }
+    if (hash === CODE_HASH) { session.set(AUTH, "1"); openApp(); }
+    else { $("#loginErr").hidden = false; $("#code").select(); }
+  });
+  if (session.get(AUTH) === "1") openApp(); else $("#code").focus();
+})();

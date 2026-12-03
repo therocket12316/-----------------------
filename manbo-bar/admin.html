@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ניהול האתר | Manbo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #07060b; --card: #16131f; --card-2: #1d1929; --line: #3a3352;
+      --text: #f1eef8; --muted: #bdb6cf; --amber: #ff9a1f; --gold: #ffcf6e; --focus: #ffe14d; --danger: #ff8a8a;
+      --font: system-ui, -apple-system, "Segoe UI", Rubik, Arial, "Noto Sans Hebrew", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; }
+    a { color: var(--gold); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.4rem; margin: 0; color: var(--amber); letter-spacing: .04em; }
+    h2 { font-size: 1.2rem; margin: 0 0 12px; color: var(--gold); }
+    h3 { font-size: 1.05rem; margin: 0; }
+    .muted { color: var(--muted); font-size: .92rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .card.inner { background: var(--card-2); padding: 12px; margin: 10px 0 0; }
+    .grid { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    label.f { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+    label.f.wide { grid-column: 1 / -1; }
+    label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; cursor: pointer; }
+    input[type=text], input[type=url], input[type=email], input[type=tel], input[type=date], input[type=time], input[type=password], textarea, select {
+      background: #0d0b14; color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+      padding: 9px 10px; font: inherit; font-size: 1rem; width: 100%; min-height: 44px;
+    }
+    input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--amber); }
+    textarea { min-height: 70px; resize: vertical; }
+    input[dir=ltr] { text-align: left; }
+    button, .btn {
+      font: inherit; font-size: .95rem; border-radius: 999px; padding: 9px 16px; min-height: 44px; cursor: pointer;
+      border: 1px solid var(--amber); background: transparent; color: var(--gold); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button.primary, .btn.primary { background: var(--amber); color: #120b02; font-weight: 700; }
+    button.danger { border-color: var(--danger); color: var(--danger); }
+    button.icon { padding: 6px 10px; min-width: 44px; justify-content: center; }
+    button:disabled { opacity: .4; cursor: default; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .space { justify-content: space-between; }
+    header.top { position: sticky; top: 0; z-index: 5; background: rgba(7,6,11,.95); border-bottom: 1px solid var(--line); }
+    header.top .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-block: 10px; }
+    nav.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 12px 16px 0; max-width: 980px; margin: 0 auto; }
+    nav.tabs button { white-space: nowrap; border-color: var(--line); color: var(--text); }
+    nav.tabs button[aria-selected=true] { background: var(--amber); color: #120b02; border-color: var(--amber); font-weight: 700; }
+    .item { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 10px; }
+    .item:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px 14px; grid-column: 1 / -1; }
+    details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::before { content: "◀"; font-size: .8rem; color: var(--amber); transition: transform .15s; }
+    details[open] > summary::before { transform: rotate(-90deg); }
+    .status { font-size: .9rem; color: var(--gold); }
+    .warn { color: var(--danger); font-size: .88rem; }
+    .day { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line); }
+    .day:first-of-type { border-top: 0; }
+    .day .row > label.f { flex: 1 1 120px; }
+    #login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+    #login .card { width: 100%; max-width: 380px; text-align: center; }
+    .logo { font-size: 2rem; letter-spacing: .25em; color: var(--amber); text-shadow: 0 0 12px rgba(255,154,31,.6); margin: 4px 0 12px; }
+    ol.steps { padding-inline-start: 20px; margin: 8px 0; }
+    ol.steps li { margin: 4px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 1.15rem; } header.top { position: static; } }
+  </style>
+</head>
+<body>
+  <main id="login">
+    <form class="card" id="loginForm">
+      <p class="logo" aria-hidden="true">MANBO</p>
+      <h1>ניהול האתר</h1>
+      <p class="muted">הכניסו את קוד הניהול</p>
+      <label class="f" for="code"><span class="sr-only">קוד ניהול</span>
+        <input id="code" type="password" autocomplete="current-password" required dir="ltr">
+      </label>
+      <p class="warn" id="loginErr" role="alert" hidden>קוד שגוי, נסו שוב</p>
+      <p><button class="primary" type="submit">כניסה</button></p>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <div class="wrap">
+        <h1>ניהול האתר · Manbo</h1>
+        <div class="row">
+          <span class="status" id="status" role="status" aria-live="polite"></span>
+          <a class="btn" id="previewBtn" href="index.html?preview=1" target="_blank" rel="noopener">👁️ תצוגה מקדימה</a>
+          <button class="primary" type="button" id="exportBtn">⬇️ הורדת הקובץ</button>
+        </div>
+      </div>
+    </header>
+    <nav class="tabs" role="tablist" aria-label="חלקי האתר" id="tabs"></nav>
+    <main class="wrap" id="panel" tabindex="-1"></main>
+  </div>
+
+  <script src="js/content.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
