@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Manbo | מנבו — Cocktail Bar &amp; Kitchen</title>
-  <meta name="description" content="Manbo — cocktail bar and kitchen. Signature cocktails, food, DJ nights. Book a table on WhatsApp.">
+  <title>מנבו | Manbo — בר כשר באריאל · Kosher Bar in Ariel</title>
+  <meta name="description" content="מנבו — בר כשר באריאל, רמת הגולן 29. דרינקים, אווירה ואנשים טובים. Manbo — kosher bar in Ariel. Book a table on WhatsApp.">
   <meta name="theme-color" content="#07060b">
-  <meta property="og:title" content="Manbo — Cocktail Bar & Kitchen">
-  <meta property="og:description" content="Signature cocktails, great food and unforgettable nights.">
+  <meta property="og:title" content="Manbo — Kosher Bar in Ariel">
+  <meta property="og:description" content="Your next night out starts here. Drinks • Atmosphere • Good people.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B8%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
@@ -33,7 +33,7 @@
 
   <!-- ============ HEADER ============ -->
   <header class="site-header" id="top">
-    <a href="#top" class="logo" aria-label="Manbo — home">MANBO</a>
+    <a href="#top" class="logo" aria-label="Manbo — home"><span aria-hidden="true">MANBO</span></a>
     <nav aria-label="Main" data-i18n-aria="navLabel">
       <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navList">
         <span class="sr-only" data-i18n="openMenu">פתיחת תפריט</span>
@@ -67,7 +67,7 @@
     <a href="accessibility.html" data-i18n="a11yStatement">הצהרת נגישות</a>
   </div>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
 
     <!-- ============ HERO ============ -->
     <section class="hero" aria-labelledby="heroTitle">
@@ -77,7 +77,9 @@
         <h1 id="heroTitle" class="neon-sign" aria-label="Manbo">
           <span aria-hidden="true">M</span><span aria-hidden="true" class="flicker">A</span><span aria-hidden="true">N</span><span aria-hidden="true">B</span><span aria-hidden="true" class="flicker slow">O</span>
         </h1>
-        <p class="hero-tagline" data-i18n="heroTagline">קוקטיילים שזוהרים. אוכל שמחזיק. לילות שלא שוכחים.</p>
+        <p class="neon-sub" aria-hidden="true">FUN &amp; FRIENDS</p>
+        <p class="hero-tagline" data-i18n="heroTagline">הבילוי הבא שלכם מתחיל כאן 🍸</p>
+        <p class="hero-sub" data-i18n="heroSub">דרינקים • אווירה • אנשים טובים</p>
         <div class="hero-actions">
           <a href="#reserve" class="btn btn-primary" data-i18n="ctaReserve">הזמינו שולחן</a>
           <a href="#menu" class="btn btn-ghost" data-i18n="ctaMenu">לתפריט</a>
@@ -101,9 +103,9 @@
           <p data-i18n="aboutP2">בין אם זה דייט, חגיגה או סתם יום שלישי — יש לנו כיסא בשבילכם.</p>
         </div>
         <ul class="stats reveal" role="list">
-          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="30">0</span><span class="stat-plus">+</span></span><span class="stat-label" data-i18n="stat1">קוקטיילים</span></li>
-          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="7">0</span></span><span class="stat-label" data-i18n="stat2">ערבים בשבוע</span></li>
-          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="100">0</span><span class="stat-plus">%</span></span><span class="stat-label" data-i18n="stat3">וייב</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="20">0</span><span class="stat-plus">+</span></span><span class="stat-label" data-i18n="stat1">קוקטיילים</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="6">0</span></span><span class="stat-label" data-i18n="stat2">ערבים בשבוע</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="100">0</span><span class="stat-plus">%</span></span><span class="stat-label" data-i18n="stat3">כשר</span></li>
         </ul>
       </div>
     </section>
@@ -119,6 +121,7 @@
       <div id="panel-menu" role="tabpanel" aria-labelledby="tab-cocktails" tabindex="0">
         <ul class="menu-grid" id="menuGrid" role="list"></ul>
       </div>
+      <p class="center"><a class="btn btn-primary" id="fullMenuLink" target="_blank" rel="noopener noreferrer"><span data-i18n="fullMenu">לתפריט המלא</span> <span class="sr-only" data-i18n="newTab">(נפתח בכרטיסייה חדשה)</span></a></p>
       <p class="fine-print" data-i18n="vatNote">כל המחירים בשקלים וכוללים מע״מ. יש ליידע את הצוות על אלרגיות.</p>
     </section>
 

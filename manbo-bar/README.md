@@ -19,11 +19,19 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 
 ---
 
+## ✅ Already filled in from their Instagram
+
+- ✅ Address: רמת הגולן 29, אריאל · Phone/WhatsApp: 058-755-6101
+- ✅ Hours: Sun–Thu 18:00 till late · Friday closed · Saturday night from 19:00
+- ✅ Their brand look: black + warm amber neon, round "MANBO" logo, "FUN & FRIENDS"
+- ✅ Their taglines: "הבילוי הבא שלכם מתחיל כאן" · "דרינקים • אווירה • אנשים טובים"
+- ✅ "Full menu" button → their Vardo menu (the link in their Instagram bio is broken — a nice thing to mention in the pitch!)
+
 ## ✅ Checklist BEFORE showing it to the bar (the demo)
 
 - [ ] Add 6–12 photos from their Instagram to `images/` and list them in `content.js` → `gallery`
-- [ ] Put their real address, hours and phone in `content.js` (search for `REPLACE`)
-- [ ] Put a few real cocktails/dishes in the menu if you know them
+- [ ] Copy 6–10 real items + prices from their Vardo menu into `content.js` → `menu` (current items are samples)
+- [ ] Replace the sample events with real ones (or delete them)
 
 ## ✅ Checklist BEFORE going live (after they buy)
 
@@ -33,6 +41,9 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 - [ ] Fill the **accessibility at the bar** paragraph in `accessibility.html` (search `[REPLACE]`, in both Hebrew and English)
 - [ ] Fill the **legal business name / ח.פ.** in `content.js` → `businessName`
 - [ ] Use the **real menu prices, including VAT**
+- [ ] **Kosher:** confirm they hold a valid kashrut certificate. Israeli law (Kashrut Fraud Prohibition Law) forbids calling a business "kosher" without one. Their Instagram says "בר כשר", so they probably do — just confirm
+- [ ] Confirm the real closing time ("till late") → `content.js` → `lateCloseAssumed`
+- [ ] Confirm 058-755-6101 has WhatsApp (bookings go there)
 - [ ] Ask a lawyer to give the legal pages a quick look (recommended, not a must)
 
 **Technical:**

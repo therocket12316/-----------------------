@@ -100,6 +100,7 @@
     const q = encodeURIComponent(i.mapsQuery);
     const m = $("#mapsLink"); if (m) m.href = "https://www.google.com/maps/search/?api=1&query=" + q;
     const w = $("#wazeLink"); if (w) w.href = "https://waze.com/ul?q=" + q + "&navigate=yes";
+    const fm = $("#fullMenuLink"); if (fm) { fm.hidden = !i.fullMenuUrl; fm.href = i.fullMenuUrl || "#"; }
     const p = $("#phoneLink"); if (p) { p.textContent = i.phoneDisplay; p.href = "tel:+" + i.whatsapp; }
     $$("[data-info]").forEach((el) => {
       const v = el.dataset.info.split(".").reduce((o, k) => (o ? o[k] : ""), i);
@@ -111,7 +112,7 @@
       body.innerHTML = [0, 1, 2, 3, 4, 5, 6].map((d) => {
         const h = i.hours[d];
         return `<tr${d === now ? ' class="today" aria-current="date"' : ""}><th scope="row">${esc(t("days")[d])}</th>
-          <td dir="ltr">${h ? esc(h.open) + " – " + esc(h.close) : esc(t("closed"))}</td></tr>`;
+          <td>${h ? `<span dir="ltr">${esc(h.open)}</span> – ${h.close === "late" ? esc(t("tillLate")) : `<span dir="ltr">${esc(h.close)}</span>`}` : esc(t("closed"))}</td></tr>`;
       }).join("");
     }
     updateOpenStatus();
@@ -122,12 +123,12 @@
     const el = $("#openStatus");
     if (!el || !C) return;
     const H = C.info.hours, now = new Date(), d = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
-    const span = (day) => { const h = H[day]; if (!h) return null; let o = toMin(h.open), c = toMin(h.close); if (c <= o) c += 1440; return { o, c, h }; };
+    const span = (day) => { const h = H[day]; if (!h) return null; let o = toMin(h.open), c = toMin(h.close === "late" ? (C.info.lateCloseAssumed || "02:00") : h.close); if (c <= o) c += 1440; return { o, c, h }; };
     const y = span((d + 6) % 7), td = span(d);
     let open = null;
     if (y && mins + 1440 < y.c) open = y.h.close;
     else if (td && mins >= td.o && mins < td.c) open = td.h.close;
-    if (open) { el.textContent = fill(t("openNow"), { t: open }); el.className = "open-status is-open"; return; }
+    if (open) { el.textContent = open === "late" ? t("openLate") : fill(t("openNow"), { t: open }); el.className = "open-status is-open"; return; }
     for (let k = 0; k < 7; k++) {
       const day = (d + k) % 7, s = span(day);
       if (s && (k > 0 || mins < s.o)) {
@@ -229,7 +230,7 @@
       setTimeout(() => { gate.hidden = true; }, reducedMotion() ? 0 : 500);
       document.body.classList.remove("locked");
       $$("[inert]").forEach((el) => el.removeAttribute("inert"));
-      (prevFocus && prevFocus !== document.body ? prevFocus : $(".logo")).focus();
+      $("#main").focus({ preventScroll: true });
     });
     $("#ageNo").addEventListener("click", () => {
       $(".age-actions", gate).hidden = true;
@@ -302,7 +303,7 @@
   if (cv) {
     const ctx = cv.getContext("2d");
     let W, H, parts = [], raf = null;
-    const colors = ["255,43,214", "0,240,255", "184,255,61"];
+    const colors = ["255,154,31", "255,207,110", "255,225,77"];  // warm amber "Edison bulb" sparks
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.clientWidth; H = cv.clientHeight;

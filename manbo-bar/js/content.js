@@ -12,27 +12,30 @@ window.MANBO = {
   info: {
     // WhatsApp number in international format, digits only, no "+" or leading 0.
     // Example: 050-123-4567  ->  "972501234567"
-    whatsapp: "972500000000",          // [REPLACE]
-    phoneDisplay: "050-000-0000",      // [REPLACE]
+    whatsapp: "972587556101",          // 058-755-6101 — confirm with the bar that this number has WhatsApp
+    phoneDisplay: "058-755-6101",
     instagram: "https://www.instagram.com/manbo_bar/",
     address: {
-      he: "[REPLACE] רחוב, מספר, עיר",
-      en: "[REPLACE] Street, Number, City"
+      he: "רמת הגולן 29, אריאל",
+      en: "29 Ramat HaGolan St., Ariel"
     },
+    // Their full menu on Vardo (from the Instagram bio — the plain link in the bio is broken)
+    fullMenuUrl: "https://menu.vardo.ai/manbo-bar#c-pmBJ80kcUgQ9",
     // Used for the "Open in Google Maps / Waze" buttons (no embedded map = no tracking cookies)
-    mapsQuery: "Manbo bar",            // [REPLACE] with the full address
+    mapsQuery: "רמת הגולן 29 אריאל",
     // Opening hours. Day 0 = Sunday ... 6 = Saturday. Times are 24h "HH:MM".
     // A closing time after midnight is fine (e.g. open "19:00", close "02:00").
-    // Use null for a closed day.
-    hours: {                            // [REPLACE] all hours
-      0: { open: "19:00", close: "01:00" },
-      1: { open: "19:00", close: "01:00" },
-      2: { open: "19:00", close: "01:00" },
-      3: { open: "19:00", close: "02:00" },
-      4: { open: "19:00", close: "03:00" },
-      5: { open: "20:00", close: "03:00" },
-      6: { open: "20:00", close: "01:00" }
+    // Use null for a closed day. close: "late" shows "till late" (counted as 02:00 for the open-now badge).
+    hours: {                            // From Instagram: Sun–Thu 18:00 till late, Fri closed, Sat night from 19:00
+      0: { open: "18:00", close: "late" },
+      1: { open: "18:00", close: "late" },
+      2: { open: "18:00", close: "late" },
+      3: { open: "18:00", close: "late" },
+      4: { open: "18:00", close: "late" },
+      5: null,
+      6: { open: "19:00", close: "late" }
     },
+    lateCloseAssumed: "02:00",          // [CONFIRM] the real closing time with the bar
     // Legal contact for the accessibility statement (REQUIRED by Israeli regulations)
     accessibilityContact: {
       name: "[REPLACE] שם רכז/ת הנגישות",
@@ -74,19 +77,19 @@ window.MANBO = {
       { he: "קוקטייל ללא אלכוהול", en: "Zero-proof cocktail", price: 32,
         descHe: "פירות עונתיים, ליים, סודה", descEn: "Seasonal fruit, lime, soda" }
     ],
-    food: [
-      { he: "נאצ'וס מנבו", en: "Manbo Nachos", price: 48,
-        descHe: "צ'דר מותך, חלפיניו, סלסה, שמנת חמוצה",
-        descEn: "Melted cheddar, jalapeño, salsa, sour cream" },
+    food: [   // Sample items — KOSHER bar: never mix meat and dairy in one dish
+      { he: "נאצ'וס מנבו", en: "Manbo Nachos", price: 44,
+        descHe: "גוואקמולי, סלסה, חלפיניו",
+        descEn: "Guacamole, salsa, jalapeño" },
       { he: "כנפיים קוריאניות", en: "Korean Wings", price: 56,
         descHe: "גוצ'וג'אנג, שומשום, בצל ירוק",
         descEn: "Gochujang, sesame, scallions" },
       { he: "סליידרים", en: "Sliders", price: 64,
-        descHe: "שלושה מיני בורגרים, צ'דר, רוטב הבית",
-        descEn: "Three mini burgers, cheddar, house sauce" },
+        descHe: "שלושה מיני בורגרים, בצל מקורמל, רוטב הבית",
+        descEn: "Three mini burgers, caramelized onion, house sauce" },
       { he: "צ'יפס כמהין", en: "Truffle Fries", price: 36,
-        descHe: "שמן כמהין, פרמזן, פטרוזיליה",
-        descEn: "Truffle oil, parmesan, parsley" },
+        descHe: "שמן כמהין, מלח גס, פטרוזיליה",
+        descEn: "Truffle oil, sea salt, parsley" },
       { he: "טאקו דג", en: "Fish Tacos", price: 58,
         descHe: "דג לבן פריך, כרוב סגול, איולי ליים",
         descEn: "Crispy white fish, red cabbage, lime aioli" }
@@ -108,8 +111,8 @@ window.MANBO = {
   ],
 
   // Weekly happy hour shown in the events section (set to null to hide)
-  happyHour: { he: "הפי האוור: א׳–ה׳, 19:00–21:00 — 1+1 על בירה מהחבית",
-               en: "Happy hour: Sun–Thu, 19:00–21:00 — 1+1 on draft beer" }, // [REPLACE]
+  happyHour: { he: "פתוחים כל יום חוץ משישי · מוזיקה טובה, תפריט טוב ואווירה 🍸",
+               en: "Open every day except Friday · great music, good food & vibes 🍸" }, // set null to hide
 
   /* ---------- 4. GALLERY ---------- */
   // Put photos in the "images" folder and list them here.
