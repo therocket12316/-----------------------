@@ -67,6 +67,9 @@
     .logo { font-size: 2rem; letter-spacing: .25em; color: var(--amber); text-shadow: 0 0 12px rgba(255,154,31,.6); margin: 4px 0 12px; }
     ol.steps { padding-inline-start: 20px; margin: 8px 0; }
     ol.steps li { margin: 4px 0; }
+    .btn.upload { position: relative; }
+    .btn.upload:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: inline-grid; place-items: center; background: #0d0b14; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 1.15rem; } header.top { position: static; } }
   </style>

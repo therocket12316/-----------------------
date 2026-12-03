@@ -11,7 +11,8 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 |---|---|---|
 | `admin.html` | **Admin page** for the bar owner (see "Admin page" below) | ❌ No (only to change the code) |
 | `js/content.js` | **All bar info**: phone, address, hours, menu, events, photos | ✅ **Yes, this is the only file you normally edit** (or use `admin.html`) |
-| `images/` | Put the bar's photos here | ✅ Yes |
+| `images/` | Put the bar's photos here. `images/art/` = demo neon pictures, `og.jpg` = link preview image, `icon.svg` = tab icon | ✅ Yes |
+| `_headers` | Security + caching rules, read automatically by Netlify | ❌ No |
 | `index.html` | The main page | ❌ No |
 | `accessibility.html` | Accessibility statement (required by law) | Only the `[REPLACE]` part |
 | `privacy.html` | Privacy policy + terms of use | ❌ No |
@@ -54,6 +55,8 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 - [ ] Ask a lawyer to give the legal pages a quick look (recommended, not a must)
 
 **Technical:**
+- [ ] Replace the **demo neon pictures** in the gallery (`images/art/`) with the bar's real photos, or keep them if the bar likes them
+- [ ] In `index.html`, change `og:image` to the full address (e.g. `https://manbo.co.il/images/og.jpg`) so WhatsApp shows the preview picture
 - [x] Set the bar's **WhatsApp number** in `content.js` → `whatsapp` (done: `972587556101`)
 - [ ] Change the **admin code** from the demo code (see "Admin page") and give it only to the owner
 - [ ] Test the booking button from a phone: it should open WhatsApp with the message ready
@@ -90,15 +93,15 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 
 ## 🔑 Admin page (`admin.html`)
 
-The bar owner can edit everything without touching code: **bar details, hours, the whole menu** (add / edit / move / delete items, sections and categories, prices, tags), **events, the deal banner and the favorites tiles**.
+The bar owner can edit everything without touching code: **bar details, the welcome text, hours, the whole menu** (add / edit / move / delete items, sections and categories, prices, tags), **events, the deal banner, the favorites tiles and the photo gallery** (upload from the phone; photos are shrunk automatically).
 
 | Step | What happens |
 |---|---|
 | 1. Open `yoursite/admin.html` | Code screen (demo code: **`manbo6101`**) |
 | 2. Edit | Every change is kept as a draft **on that device only** |
 | 3. "👁️ תצוגה מקדימה" | Shows the real site with the draft (`index.html?preview=1`), with a yellow "Preview" bar |
-| 4. "⬇️ הורדת הקובץ" | Downloads a new `content.js` |
-| 5. Publish | Replace `js/content.js` with it and upload the folder again (Netlify Drop / GitHub) |
+| 4. "⬇️ הורדת הקובץ" | Downloads a new `content.js`, or `manbo-update.zip` when photos were added |
+| 5. Publish | Replace `js/content.js` (or unzip the zip **into** the site folder, replacing files) and upload the folder again |
 
 **Good to know**
 - The code only keeps curious visitors out. It's checked in the browser, so it's **not real security**. The real protection: the live site only changes when someone uploads the new file to the hosting.
@@ -115,3 +118,12 @@ The bar owner can edit everything without touching code: **bar details, hours, t
 - **Add an event:** copy one `{ date: ..., ... }` block in `events` and change it. Past events disappear by themselves.
 - **Change hours:** edit `hours`. `0` = Sunday … `6` = Saturday. Closing after midnight is fine (`"02:00"`). Closed day = `null`.
 - **Add a photo:** put `bar1.jpg` in `images/`, then set `src: "images/bar1.jpg"` and write the alt text (what's in the photo; **required by law**).
+
+---
+
+## 📸 Photo gallery
+
+- Shows under "Favorites" and in the menu bar. Tap a photo to see it big (arrows, swipe, Esc to close).
+- **Hidden automatically** when there are no photos.
+- The 6 neon pictures now there are **our own demo illustrations** (no people, no copyright issue). They show the bar where their photos will go — a natural lead-in to the photo-shoot upsell.
+- Every photo needs a description (alt text) in Hebrew and English — **required by the accessibility law**. The admin page warns if it's missing.

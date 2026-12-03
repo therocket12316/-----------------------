@@ -9,7 +9,13 @@
   <meta property="og:title" content="Manbo — Kosher Bar in Ariel">
   <meta property="og:description" content="Your next night out starts here. Drinks • Atmosphere • Good people.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B8%3C/text%3E%3C/svg%3E">
+  <meta property="og:locale" content="he_IL">
+  <!-- At launch, make this a full address, e.g. https://manbo.co.il/images/og.jpg (WhatsApp needs the full URL) -->
+  <meta property="og:image" content="images/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -44,6 +50,7 @@
         <li><a href="#menu" data-i18n="navMenu">תפריט</a></li>
         <li><a href="#events" data-i18n="navEvents">אירועים</a></li>
         <li><a href="#gallery" data-i18n="navGallery">להיטים</a></li>
+        <li id="navPhotosItem" hidden><a href="#photos" data-i18n="navPhotos">גלריה</a></li>
         <li><a href="#reserve" class="nav-cta" data-i18n="navReserve">הזמנת מקום</a></li>
       </ul>
     </nav>
@@ -99,13 +106,13 @@
       <div class="about-grid">
         <div class="reveal">
           <h2 id="aboutTitle" class="section-title" data-i18n="aboutTitle">ברוכים הבאים למנבו</h2>
-          <p data-i18n="aboutP1">מנבו הוא הבר השכונתי שלא מתנהג כמו בר שכונתי. קוקטיילים מוקפדים, מטבח שעובד עד מאוחר, ומוזיקה שגורמת לכם להישאר עוד סיבוב.</p>
-          <p data-i18n="aboutP2">בין אם זה דייט, חגיגה או סתם יום שלישי — יש לנו כיסא בשבילכם.</p>
+          <p id="aboutP1" data-i18n="aboutP1">מנבו הוא הבר השכונתי שלא מתנהג כמו בר שכונתי. קוקטיילים מוקפדים, מטבח שעובד עד מאוחר, ומוזיקה שגורמת לכם להישאר עוד סיבוב.</p>
+          <p id="aboutP2" data-i18n="aboutP2">בין אם זה דייט, חגיגה או סתם יום שלישי — יש לנו כיסא בשבילכם.</p>
         </div>
         <ul class="stats reveal" role="list">
-          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="14">0</span></span><span class="stat-label" data-i18n="stat1">קוקטיילים</span></li>
-          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="6">0</span></span><span class="stat-label" data-i18n="stat2">ערבים בשבוע</span></li>
-          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="50">0</span><span class="stat-plus">+</span></span><span class="stat-label" data-i18n="stat3">סוגי אלכוהול</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" id="statCocktails" data-count="14">0</span></span><span class="stat-label" data-i18n="stat1">קוקטיילים</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" id="statNights" data-count="6">0</span></span><span class="stat-label" data-i18n="stat2">ערבים בשבוע</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" id="statSpirits" data-count="50">0</span><span class="stat-plus">+</span></span><span class="stat-label" data-i18n="stat3">סוגי אלכוהול</span></li>
         </ul>
       </div>
     </section>
@@ -139,6 +146,22 @@
         </a>
       </p>
     </section>
+
+    <!-- ============ PHOTO GALLERY (hidden when content.js has no photos) ============ -->
+    <section class="section photos" id="photos" aria-labelledby="photosTitle" hidden>
+      <h2 id="photosTitle" class="section-title center reveal" data-i18n="photosTitle">גלריה</h2>
+      <ul class="photo-grid" id="photoGrid" role="list"></ul>
+    </section>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Gallery">
+      <figure>
+        <img id="lbImg" alt="">
+        <figcaption><span id="lbCaption"></span> <span class="lb-count" id="lbCount"></span></figcaption>
+      </figure>
+      <button type="button" class="lb-btn lb-close" id="lbClose" data-i18n-aria="lbClose" aria-label="סגירה"><span aria-hidden="true">✕</span></button>
+      <button type="button" class="lb-btn lb-prev" id="lbPrev" data-i18n-aria="lbPrev" aria-label="התמונה הקודמת"><span aria-hidden="true">‹</span></button>
+      <button type="button" class="lb-btn lb-next" id="lbNext" data-i18n-aria="lbNext" aria-label="התמונה הבאה"><span aria-hidden="true">›</span></button>
+    </dialog>
 
     <!-- ============ RESERVE ============ -->
     <section class="section reserve" id="reserve" aria-labelledby="reserveTitle">

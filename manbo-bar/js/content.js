@@ -214,7 +214,24 @@ window.MANBO = {
   happyHour: { he: "🥃 דיל צ'ייסרים: 6 צ'ייסרים ב-99 ₪ · פתוחים כל יום חוץ משישי",
                en: "🥃 Chaser deal: 6 chasers for ₪99 · Open every day except Friday" },
 
-  /* ---------- 4. CROWD FAVORITES (shown as glowing tiles) ----------
+  /* ---------- 4. PHOTO GALLERY (click a photo to enlarge) ----------
+     src = file in /images. altHe / altEn = what's in the photo (REQUIRED by accessibility law).
+     capHe / capEn = optional caption. Empty list = the gallery section is hidden.
+     The images/art/*.svg pictures are DEMO neon illustrations: replace them with the bar's
+     real photos (with written permission; nobody who is or looks under 18).            */
+  photos: [
+    { src: "images/art/cocktail.svg", altHe: "איור ניאון של כוס קוקטייל", altEn: "Neon illustration of a cocktail glass", capHe: "קוקטיילים", capEn: "Cocktails" },
+    { src: "images/art/beer.svg", altHe: "איור ניאון של שתי כוסות בירה", altEn: "Neon illustration of two beer mugs", capHe: "בירה מהחבית", capEn: "Draft beer" },
+    { src: "images/art/chasers.svg", altHe: "איור ניאון של שישה צ'ייסרים", altEn: "Neon illustration of six shot glasses", capHe: "6 צ'ייסרים ב-99 ₪", capEn: "6 chasers for ₪99" },
+    { src: "images/art/bun.svg", altHe: "איור ניאון של המבורגר", altEn: "Neon illustration of a burger", capHe: "מטבח", capEn: "Kitchen" },
+    { src: "images/art/sign.svg", altHe: "שלט ניאון עגול של מנבו", altEn: "Round Manbo neon sign", capHe: "Fun & Friends", capEn: "Fun & Friends" },
+    { src: "images/art/music.svg", altHe: "איור ניאון של תקליט ותווים", altEn: "Neon illustration of a record and music notes", capHe: "מוזיקה", capEn: "Music" }
+  ],
+
+  /* ---------- 5. ABOUT TEXT (optional — leave empty to use the default text) ---------- */
+  about: { he: [], en: [] },
+
+  /* ---------- 6. CROWD FAVORITES (shown as glowing tiles) ----------
      Add a photo later: put it in /images and set src: "images/your-photo.jpg".
      Alt text (altHe / altEn) is REQUIRED by accessibility law.               */
   gallery: [

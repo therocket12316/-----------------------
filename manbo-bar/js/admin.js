@@ -30,6 +30,8 @@
     const d = JSON.parse(local.get(DRAFT) || "null");
     if (d && d.data) { S = d.data; draftIsOld = d.base !== PUB_HASH; }
   } catch (e) { /* broken draft: start from the site */ }
+  if (!S.photos) S.photos = [];
+  if (!S.about) S.about = { he: [], en: [] };
 
   const isDirty = () => JSON.stringify(S) !== JSON.stringify(PUBLISHED);
 
@@ -59,8 +61,38 @@
   function save() {
     if (!isDirty()) { local.del(DRAFT); setStatus("אין שינויים"); return; }
     const ok = local.set(DRAFT, JSON.stringify({ base: PUB_HASH, data: S }));
-    setStatus(ok ? "✓ נשמר כטיוטה במכשיר הזה" : "⚠️ הדפדפן לא מאפשר לשמור טיוטה");
+    setStatus(ok ? "✓ נשמר כטיוטה במכשיר הזה" : "⚠️ הטיוטה לא נשמרה במכשיר (אולי יותר מדי תמונות). הורידו את הקובץ עכשיו כדי לא לאבד שינויים");
   }
+
+  /* ---------- photos: shrink on the device, keep as data until export ---------- */
+  function readAsDataURL(file) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+  }
+  async function prepareImage(file) {
+    if (file.type === "image/svg+xml" || file.type === "image/gif") return readAsDataURL(file);
+    const url = await readAsDataURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const MAX = 1600, k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  }
+  /* A button that opens the phone's gallery / camera roll. */
+  function uploadButton(text, multiple, onImages) {
+    const input = h("input", { type: "file", accept: "image/*", multiple: multiple || null, class: "sr-only" });
+    input.addEventListener("change", async () => {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      setStatus("מכין תמונות…");
+      const out = [];
+      for (const f of files) { try { out.push(await prepareImage(f)); } catch (e) { setStatus("⚠️ לא הצלחתי לקרוא את " + f.name); } }
+      input.value = "";
+      if (out.length) { onImages(out); save(); render(); }
+    });
+    return h("label", { class: "btn upload" }, input, text);
+  }
+  const thumb = (src) => (src ? h("img", { src, alt: "", class: "thumb", loading: "lazy" }) : h("span", { class: "thumb empty", "aria-hidden": "true" }, "🖼️"));
 
   /* ---------- form building blocks ---------- */
   function field(label, value, onChange, o = {}) {
@@ -130,6 +162,7 @@
     { id: "events", label: "אירועים", render: renderEvents },
     { id: "deal", label: "דיל", render: renderDeal },
     { id: "favs", label: "מועדפים", render: renderFavs },
+    { id: "photos", label: "גלריה", render: renderPhotos },
     { id: "publish", label: "שמירה ופרסום", render: renderPublish }
   ];
   let tab = session.get("manbo-admin-tab") || "info";
@@ -186,7 +219,12 @@
           field("רכז/ת נגישות: שם", I.accessibilityContact.name, setKey(I.accessibilityContact, "name")),
           field("רכז/ת נגישות: טלפון", I.accessibilityContact.phone, setKey(I.accessibilityContact, "phone"), { type: "tel", dir: "ltr" }),
           field("רכז/ת נגישות: אימייל", I.accessibilityContact.email, setKey(I.accessibilityContact, "email"), { type: "email", dir: "ltr" })
-        ))
+        )),
+      card("טקסט \"ברוכים הבאים\"",
+        h("p", { class: "muted" }, "שתי פסקאות קצרות. שדה ריק = הטקסט המקורי של האתר."),
+        grid(
+          ...[0, 1].map((k) => field(`פסקה ${k + 1} בעברית`, S.about.he[k], (v) => { S.about.he[k] = v; }, { wide: true, textarea: true })),
+          ...[0, 1].map((k) => field(`פסקה ${k + 1} באנגלית`, S.about.en[k], (v) => { S.about.en[k] = v; }, { wide: true, textarea: true, dir: "ltr" }))))
     ];
   }
 
@@ -357,13 +395,17 @@
   function renderFavs() {
     const list = S.gallery.map((g, i) => h("div", { class: "card inner" },
       h("div", { class: "row space" }, h("strong", null, `${g.icon || "✨"} ${g.altHe || "אריח חדש"}`), listControls(S.gallery, i, `האריח "${g.altHe || "חדש"}"`)),
+      h("div", { class: "row", style: "margin:8px 0" }, thumb(g.src),
+        uploadButton(g.src ? "📷 החלפת תמונה" : "📷 הוספת תמונה", false, ([src]) => { g.src = src; }),
+        g.src ? btn("הסרת התמונה", `הסרת התמונה מהאריח ${g.altHe || ""}`, () => { g.src = ""; save(); render(); }, { cls: "danger" }) : null),
       grid(
         field("אימוג'י (כשאין תמונה)", g.icon, setKey(g, "icon")),
         field("שם בעברית", g.altHe, setKey(g, "altHe"), { hint: "משמש גם כתיאור התמונה לעיוורים (חובה לפי חוק)" }),
         field("שם באנגלית", g.altEn, setKey(g, "altEn"), { dir: "ltr" }),
         field("שורה קטנה בעברית", g.subHe, setKey(g, "subHe"), { ph: "הכי מוזמן · 38 ₪" }),
         field("שורה קטנה באנגלית", g.subEn, setKey(g, "subEn"), { dir: "ltr" }),
-        field("קובץ תמונה (לא חובה)", g.src, setKey(g, "src"), { dir: "ltr", ph: "images/edamame.jpg", hint: "שמים את התמונה בתיקיית images. בלי צילומים של מי שנראה מתחת לגיל 18." }))));
+        g.src && g.src.startsWith("data:") ? null
+          : field("או נתיב לקובץ (לא חובה)", g.src, setKey(g, "src"), { dir: "ltr", ph: "images/edamame.jpg" }))));
     return [
       card("האהובים על הקהל",
         h("p", { class: "muted" }, "האריחים הזוהרים באתר. עד שיהיו צילומים מוצג האימוג'י."),
@@ -374,20 +416,94 @@
     ];
   }
 
-  /* ---------- 7. Save & publish ---------- */
+  /* ---------- 7. Photo gallery ---------- */
+  function renderPhotos() {
+    const P = S.photos;
+    const list = P.map((p, i) => h("div", { class: "card inner" },
+      h("div", { class: "row space" },
+        h("div", { class: "row" }, thumb(p.src), h("strong", null, p.capHe || p.altHe || `תמונה ${i + 1}`)),
+        listControls(P, i, `התמונה "${p.capHe || p.altHe || i + 1}"`)),
+      !p.altHe || !p.altEn ? h("p", { class: "warn" }, "⚠️ חסר תיאור. חובה לפי חוק הנגישות (בשביל עיוורים).") : null,
+      h("p", null, uploadButton("📷 החלפת התמונה", false, ([src]) => { p.src = src; })),
+      grid(
+        field("מה רואים בתמונה? (עברית, חובה)", p.altHe, setKey(p, "altHe"), { ph: "לדוגמה: הבר המואר בערב" }),
+        field("מה רואים בתמונה? (אנגלית, חובה)", p.altEn, setKey(p, "altEn"), { dir: "ltr", ph: "e.g. The bar lit up at night" }),
+        field("כיתוב בעברית (לא חובה)", p.capHe, setKey(p, "capHe", true)),
+        field("כיתוב באנגלית (לא חובה)", p.capEn, setKey(p, "capEn", true), { dir: "ltr" }))));
+    return [
+      card("גלריית תמונות",
+        h("p", { class: "muted" }, "התמונות מוצגות באתר ונפתחות בגדול בלחיצה. אפשר לבחור כמה תמונות ביחד. הן מוקטנות אוטומטית כדי שהאתר יישאר מהיר."),
+        h("p", { class: "muted" }, "⚠️ רק תמונות שלכם (או באישור הצלם), ובלי אנשים שהם או נראים מתחת לגיל 18 (חוק הפרסומת לאלכוהול)."),
+        h("p", null, uploadButton("📷 הוספת תמונות", true, (srcs) => {
+          srcs.forEach((src) => P.push({ src, altHe: "", altEn: "" }));
+        })),
+        !P.length ? h("p", { class: "muted" }, "אין תמונות כרגע, אז אזור הגלריה מוסתר באתר.") : null),
+      ...list
+    ];
+  }
+
+  /* ---------- 8. Save & publish ---------- */
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  /* Minimal .zip writer (stored, no compression: photos are already compressed). */
+  function makeZip(entries) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let off = 0;
+    for (const [name, data] of entries) {
+      const nb = enc.encode(name), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true);
+      lh.setUint32(22, data.length, true); lh.setUint16(26, nb.length, true);
+      parts.push(lh, nb, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, nb.length, true); ch.setUint32(42, off, true);
+      central.push(ch, nb);
+      off += 30 + nb.length + data.length;
+    }
+    const size = central.reduce((n, p) => n + p.byteLength, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, size, true); end.setUint32(16, off, true);
+    return new Blob([...parts, ...central, end], { type: "application/zip" });
+  }
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = h("a", { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
   function exportFile() {
     const date = new Date().toISOString().slice(0, 10);
+    const out = clone(S), files = [];
+    const extract = (o) => {
+      const m = /^data:image\/([\w+.-]+)[^,]*;base64,(.*)$/.exec(o.src || "");
+      if (!m) return;
+      const ext = { jpeg: "jpg", "svg+xml": "svg" }[m[1]] || m[1];
+      const name = `images/up-${strHash(o.src).replace("-", "n")}.${ext}`;
+      if (!files.some((f) => f[0] === name)) files.push([name, Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0))]);
+      o.src = name;
+    };
+    out.photos.forEach(extract); out.gallery.forEach(extract);
     const txt = "/* =====================================================================\n" +
       "   MANBO BAR — ALL EDITABLE CONTENT\n" +
       `   Saved from admin.html on ${date}. Easiest way to edit: open admin.html.\n` +
       "   Prices INCLUDE VAT. Field guide: README.md (\"Common edits\").\n" +
       "   ===================================================================== */\n\n" +
-      "window.MANBO = " + JSON.stringify(S, null, 2) + ";\n";
-    const url = URL.createObjectURL(new Blob([txt], { type: "text/javascript" }));
-    const a = h("a", { href: url, download: "content.js" });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-    setStatus("✓ הקובץ content.js ירד למכשיר");
+      "window.MANBO = " + JSON.stringify(out, null, 2) + ";\n";
+    if (!files.length) {
+      download(new Blob([txt], { type: "text/javascript" }), "content.js");
+      setStatus("✓ הקובץ content.js ירד למכשיר");
+    } else {
+      download(makeZip([["js/content.js", new TextEncoder().encode(txt)], ...files]), "manbo-update.zip");
+      setStatus(`✓ ירד קובץ manbo-update.zip (עם ${files.length} תמונות)`);
+    }
   }
 
   function renderPublish() {
@@ -399,8 +515,8 @@
       card("איך השינויים עולים לאתר",
         h("ol", { class: "steps" },
           h("li", null, "בודקים איך זה נראה: ", h("a", { href: "index.html?preview=1", target: "_blank", rel: "noopener" }, "תצוגה מקדימה"), " (רק במכשיר הזה)."),
-          h("li", null, "לוחצים \"הורדת הקובץ\". יורד קובץ בשם content.js."),
-          h("li", null, "שולחים את הקובץ למי שמנהל את האתר. הוא מחליף אותו ומעלה, ותוך דקה זה באוויר.")),
+          h("li", null, "לוחצים \"הורדת הקובץ\". יורד content.js, או manbo-update.zip אם הוספתם תמונות."),
+          h("li", null, "שולחים את הקובץ למי שמנהל את האתר. הוא מעדכן ומעלה, ותוך דקה זה באוויר.")),
         problems.length ? h("div", null, ...problems.map((p) => h("p", { class: "warn" }, "⚠️ " + p))) : null,
         h("div", { class: "row" },
           btn("⬇️ הורדת הקובץ", null, exportFile, { cls: "primary" }),

@@ -170,7 +170,107 @@
     tr.innerHTML = chunk.repeat(4);
   }
 
-  function renderAll() { renderMenu(); renderEvents(); renderGallery(); renderInfo(); renderMarquee(); }
+  /* ---------------- PHOTO GALLERY + LIGHTBOX ---------------- */
+  const photos = () => (C && C.photos ? C.photos.filter((p) => p.src) : []);
+  function renderPhotos() {
+    const sec = $("#photos"), grid = $("#photoGrid");
+    if (!sec || !grid) return;
+    const list = photos();
+    sec.hidden = !list.length;
+    const navItem = $("#navPhotosItem"); if (navItem) navItem.hidden = !list.length;
+    grid.innerHTML = list.map((p, i) => {
+      const alt = lang === "he" ? p.altHe : p.altEn, cap = lang === "he" ? p.capHe : p.capEn;
+      return `<li class="photo reveal" style="--i:${Math.min(i, 8)}">
+        <button type="button" class="photo-btn" data-photo="${i}" aria-label="${esc(fill(t("lbOpen"), { alt: alt || cap || "" }))}">
+          <img src="${esc(p.src)}" alt="" loading="lazy" width="600" height="600">
+          ${cap ? `<span class="photo-cap" aria-hidden="true">${esc(cap)}</span>` : ""}
+        </button></li>`;
+    }).join("");
+    observeReveals();
+  }
+  const lb = $("#lightbox");
+  let lbIndex = 0;
+  function showPhoto(i) {
+    const list = photos();
+    if (!list.length) return;
+    lbIndex = (i + list.length) % list.length;
+    const p = list[lbIndex];
+    const img = $("#lbImg");
+    img.src = p.src;
+    img.alt = (lang === "he" ? p.altHe : p.altEn) || "";
+    $("#lbCaption").textContent = (lang === "he" ? p.capHe : p.capEn) || "";
+    lb.setAttribute("aria-label", img.alt || t("photosTitle"));
+    $("#lbCount").textContent = fill(t("lbCount"), { n: lbIndex + 1, total: list.length });
+    const many = list.length > 1;
+    $("#lbPrev").hidden = !many; $("#lbNext").hidden = !many;
+  }
+  if (lb && typeof lb.showModal === "function") {
+    let opener = null;
+    $("#photoGrid").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-photo]");
+      if (!b) return;
+      opener = b;
+      showPhoto(+b.dataset.photo);
+      lb.showModal();
+      $("#lbClose").focus();
+    });
+    $("#lbClose").addEventListener("click", () => lb.close());
+    $("#lbPrev").addEventListener("click", () => showPhoto(lbIndex - 1));
+    $("#lbNext").addEventListener("click", () => showPhoto(lbIndex + 1));
+    lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });   // click on the dark backdrop
+    lb.addEventListener("keydown", (e) => {
+      const rtl = document.documentElement.dir === "rtl";
+      if (e.key === "ArrowRight") showPhoto(lbIndex + (rtl ? -1 : 1));
+      if (e.key === "ArrowLeft") showPhoto(lbIndex + (rtl ? 1 : -1));
+    });
+    let x0 = null;   // swipe on phones
+    lb.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) showPhoto(lbIndex + ((dx < 0) !== (document.documentElement.dir === "rtl") ? 1 : -1));
+    });
+    lb.addEventListener("close", () => { if (opener) opener.focus(); });
+  }
+
+  /* ---------------- ABOUT TEXT + STATS (from content.js) ---------------- */
+  function renderAbout() {
+    if (!C) return;
+    const paras = C.about && C.about[lang] ? C.about[lang].filter((s) => s && s.trim()) : [];
+    if (paras[0]) $("#aboutP1") && ($("#aboutP1").textContent = paras[0]);
+    if (paras[1]) $("#aboutP2") && ($("#aboutP2").textContent = paras[1]);
+    const count = (catId, skip) => {
+      const cat = C.menu.find((c) => c.id === catId);
+      return cat ? cat.sections.filter((s) => !skip(s)).reduce((n, s) => n + s.items.length, 0) : 0;
+    };
+    const set = (id, n) => { const el = $("#" + id); if (el && n > 0) { el.dataset.count = n; if (el.textContent !== "0") el.textContent = n; } };
+    set("statCocktails", count("cocktails", (s) => /zero|ללא/i.test(s.en + s.he)));
+    set("statNights", Object.values(C.info.hours).filter(Boolean).length);
+    const spirits = count("spirits", (s) => s.items.length === 1 && /chaser|צ'ייסר/i.test(s.en + s.he));
+    set("statSpirits", spirits >= 10 ? Math.floor(spirits / 10) * 10 : spirits);
+  }
+
+  /* ---------------- STRUCTURED DATA for Google (built from content.js) ---------------- */
+  function renderSchema() {
+    if (!C || document.getElementById("schemaBar")) return;
+    const i = C.info, DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const data = {
+      "@context": "https://schema.org", "@type": "BarOrPub", name: "Manbo", alternateName: "מנבו",
+      telephone: "+" + i.whatsapp, url: location.origin + location.pathname, sameAs: [i.instagram],
+      address: { "@type": "PostalAddress", streetAddress: i.address.he, addressLocality: "Ariel", addressCountry: "IL" },
+      acceptsReservations: true, servesCuisine: ["Bar food", "Kosher"], priceRange: "₪₪",
+      openingHoursSpecification: Object.entries(i.hours).filter(([, h]) => h).map(([d, h]) => ({
+        "@type": "OpeningHoursSpecification", dayOfWeek: DAY[d], opens: h.open,
+        closes: h.close === "late" ? (i.lateCloseAssumed || "02:00") : h.close
+      }))
+    };
+    if (i.fullMenuUrl) data.hasMenu = i.fullMenuUrl;
+    const s = document.createElement("script");
+    s.type = "application/ld+json"; s.id = "schemaBar"; s.textContent = JSON.stringify(data);
+    document.head.appendChild(s);
+  }
+
+  function renderAll() { renderMenu(); renderEvents(); renderGallery(); renderPhotos(); renderAbout(); renderInfo(); renderMarquee(); renderSchema(); }
 
   /* ---------------- MENU TABS (keyboard accessible, built from content.js) ---------------- */
   const tabsEl = $("#menuTabs");
@@ -265,7 +365,8 @@
       const v = Object.fromEntries(new FormData(form).entries());
       const errs = {
         rName: !v.name.trim() ? t("errName") : "",
-        rDate: !v.date || v.date < dateIn.min ? t("errDate") : "",
+        rDate: !v.date || v.date < dateIn.min ? t("errDate")
+          : !C.info.hours[new Date(v.date + "T00:00:00").getDay()] ? t("errClosedDay") : "",
         rTime: !v.time ? t("errTime") : "",
         rPeople: !(+v.people >= 1 && +v.people <= 30) ? t("errPeople") : ""
       };
