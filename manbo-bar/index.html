@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manbo | מנבו — Cocktail Bar &amp; Kitchen</title>
+  <meta name="description" content="Manbo — cocktail bar and kitchen. Signature cocktails, food, DJ nights. Book a table on WhatsApp.">
+  <meta name="theme-color" content="#07060b">
+  <meta property="og:title" content="Manbo — Cocktail Bar & Kitchen">
+  <meta property="og:description" content="Signature cocktails, great food and unforgettable nights.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B8%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main" data-i18n="skip">דילוג לתוכן הראשי</a>
+
+  <!-- ============ AGE GATE (18+) ============ -->
+  <div class="age-gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageDesc" hidden>
+    <div class="age-box">
+      <p class="neon-sign small" aria-hidden="true">MANBO</p>
+      <h2 id="ageTitle" data-i18n="ageTitle">האם מלאו לך 18?</h2>
+      <p id="ageDesc" data-i18n="ageDesc">האתר מכיל תוכן הקשור למשקאות אלכוהוליים ומיועד לבני 18 ומעלה בלבד.</p>
+      <div class="age-actions">
+        <button class="btn btn-primary" id="ageYes" data-i18n="ageYes">כן, אני מעל 18</button>
+        <button class="btn btn-ghost" id="ageNo" data-i18n="ageNo">לא</button>
+      </div>
+      <p class="age-denied" id="ageDenied" role="alert" hidden data-i18n="ageDenied">מצטערים, הכניסה לאתר מותרת מגיל 18 בלבד.</p>
+      <button class="lang-toggle-inline" data-lang-toggle aria-label="Switch language">EN / עב</button>
+    </div>
+  </div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="top">
+    <a href="#top" class="logo" aria-label="Manbo — home">MANBO</a>
+    <nav aria-label="Main" data-i18n-aria="navLabel">
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navList">
+        <span class="sr-only" data-i18n="openMenu">פתיחת תפריט</span>
+        <span class="burger" aria-hidden="true"></span>
+      </button>
+      <ul id="navList" class="nav-list">
+        <li><a href="#about" data-i18n="navAbout">אודות</a></li>
+        <li><a href="#menu" data-i18n="navMenu">תפריט</a></li>
+        <li><a href="#events" data-i18n="navEvents">אירועים</a></li>
+        <li><a href="#gallery" data-i18n="navGallery">גלריה</a></li>
+        <li><a href="#reserve" class="nav-cta" data-i18n="navReserve">הזמנת מקום</a></li>
+      </ul>
+    </nav>
+    <div class="header-tools">
+      <button class="icon-btn" data-lang-toggle aria-label="EN — Switch to English" data-i18n-aria="langAria">EN</button>
+      <button class="icon-btn" id="a11yBtn" aria-expanded="false" aria-controls="a11yPanel" aria-label="תפריט נגישות" data-i18n-aria="a11yMenu">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="4" r="2" fill="currentColor"/><path d="M4 8l8 1.5L20 8M12 9.5V15m0 0l-3 6m3-6l3 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ ACCESSIBILITY PANEL ============ -->
+  <div class="a11y-panel" id="a11yPanel" hidden>
+    <h2 data-i18n="a11yTitle">התאמות נגישות</h2>
+    <button class="a11y-opt" data-a11y="bigText" aria-pressed="false" data-i18n="a11yBigText">הגדלת טקסט</button>
+    <button class="a11y-opt" data-a11y="contrast" aria-pressed="false" data-i18n="a11yContrast">ניגודיות גבוהה</button>
+    <button class="a11y-opt" data-a11y="noMotion" aria-pressed="false" data-i18n="a11yMotion">עצירת אנימציות</button>
+    <button class="a11y-opt" data-a11y="links" aria-pressed="false" data-i18n="a11yLinks">הדגשת קישורים</button>
+    <button class="a11y-opt" data-a11y="readable" aria-pressed="false" data-i18n="a11yFont">גופן קריא</button>
+    <button class="a11y-reset" id="a11yReset" data-i18n="a11yReset">איפוס</button>
+    <a href="accessibility.html" data-i18n="a11yStatement">הצהרת נגישות</a>
+  </div>
+
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <canvas id="bubbles" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <p class="eyebrow" data-i18n="heroEyebrow">בר קוקטיילים ומטבח</p>
+        <h1 id="heroTitle" class="neon-sign" aria-label="Manbo">
+          <span aria-hidden="true">M</span><span aria-hidden="true" class="flicker">A</span><span aria-hidden="true">N</span><span aria-hidden="true">B</span><span aria-hidden="true" class="flicker slow">O</span>
+        </h1>
+        <p class="hero-tagline" data-i18n="heroTagline">קוקטיילים שזוהרים. אוכל שמחזיק. לילות שלא שוכחים.</p>
+        <div class="hero-actions">
+          <a href="#reserve" class="btn btn-primary" data-i18n="ctaReserve">הזמינו שולחן</a>
+          <a href="#menu" class="btn btn-ghost" data-i18n="ctaMenu">לתפריט</a>
+        </div>
+        <p class="open-status" id="openStatus" aria-live="polite"></p>
+      </div>
+      <a href="#about" class="scroll-hint" aria-label="Scroll down" data-i18n-aria="scrollDown"><span aria-hidden="true"></span></a>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section about" id="about" aria-labelledby="aboutTitle">
+      <div class="about-grid">
+        <div class="reveal">
+          <h2 id="aboutTitle" class="section-title" data-i18n="aboutTitle">ברוכים הבאים למנבו</h2>
+          <p data-i18n="aboutP1">מנבו הוא הבר השכונתי שלא מתנהג כמו בר שכונתי. קוקטיילים מוקפדים, מטבח שעובד עד מאוחר, ומוזיקה שגורמת לכם להישאר עוד סיבוב.</p>
+          <p data-i18n="aboutP2">בין אם זה דייט, חגיגה או סתם יום שלישי — יש לנו כיסא בשבילכם.</p>
+        </div>
+        <ul class="stats reveal" role="list">
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="30">0</span><span class="stat-plus">+</span></span><span class="stat-label" data-i18n="stat1">קוקטיילים</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="7">0</span></span><span class="stat-label" data-i18n="stat2">ערבים בשבוע</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="100">0</span><span class="stat-plus">%</span></span><span class="stat-label" data-i18n="stat3">וייב</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ MENU ============ -->
+    <section class="section menu" id="menu" aria-labelledby="menuTitle">
+      <h2 id="menuTitle" class="section-title center reveal" data-i18n="menuTitle">התפריט</h2>
+      <div class="tabs reveal" role="tablist" aria-labelledby="menuTitle">
+        <button role="tab" id="tab-cocktails" aria-controls="panel-menu" aria-selected="true" data-cat="cocktails" data-i18n="tabCocktails">קוקטיילים</button>
+        <button role="tab" id="tab-drinks" aria-controls="panel-menu" aria-selected="false" tabindex="-1" data-cat="drinks" data-i18n="tabDrinks">בירות ויין</button>
+        <button role="tab" id="tab-food" aria-controls="panel-menu" aria-selected="false" tabindex="-1" data-cat="food" data-i18n="tabFood">אוכל</button>
+      </div>
+      <div id="panel-menu" role="tabpanel" aria-labelledby="tab-cocktails" tabindex="0">
+        <ul class="menu-grid" id="menuGrid" role="list"></ul>
+      </div>
+      <p class="fine-print" data-i18n="vatNote">כל המחירים בשקלים וכוללים מע״מ. יש ליידע את הצוות על אלרגיות.</p>
+    </section>
+
+    <!-- ============ EVENTS ============ -->
+    <section class="section events" id="events" aria-labelledby="eventsTitle">
+      <h2 id="eventsTitle" class="section-title center reveal" data-i18n="eventsTitle">מה קורה במנבו</h2>
+      <p class="happy-hour reveal" id="happyHour"></p>
+      <ul class="events-list" id="eventsList" role="list"></ul>
+    </section>
+
+    <!-- ============ GALLERY ============ -->
+    <section class="section gallery" id="gallery" aria-labelledby="galleryTitle">
+      <h2 id="galleryTitle" class="section-title center reveal" data-i18n="galleryTitle">הלילות שלנו</h2>
+      <ul class="gallery-grid" id="galleryGrid" role="list"></ul>
+      <p class="center reveal">
+        <a class="btn btn-ghost" id="instaLink" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="followInsta">עקבו אחרינו באינסטגרם</span> @manbo_bar
+          <span class="sr-only" data-i18n="newTab">(נפתח בכרטיסייה חדשה)</span>
+        </a>
+      </p>
+    </section>
+
+    <!-- ============ RESERVE ============ -->
+    <section class="section reserve" id="reserve" aria-labelledby="reserveTitle">
+      <div class="reserve-card reveal">
+        <h2 id="reserveTitle" class="section-title" data-i18n="reserveTitle">הזמנת שולחן</h2>
+        <p data-i18n="reserveDesc">מלאו את הפרטים — ההודעה תיפתח בוואטסאפ מוכנה לשליחה. ההזמנה מאושרת רק לאחר תשובה מהצוות.</p>
+        <form id="reserveForm" novalidate>
+          <div class="field">
+            <label for="rName" data-i18n="fName">שם</label>
+            <input id="rName" name="name" type="text" autocomplete="name" required aria-describedby="rNameErr">
+            <span class="field-error" id="rNameErr" aria-live="polite"></span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="rDate" data-i18n="fDate">תאריך</label>
+              <input id="rDate" name="date" type="date" required aria-describedby="rDateErr">
+              <span class="field-error" id="rDateErr" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="rTime" data-i18n="fTime">שעה</label>
+              <input id="rTime" name="time" type="time" step="900" required aria-describedby="rTimeErr">
+              <span class="field-error" id="rTimeErr" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="rPeople" data-i18n="fPeople">מספר סועדים</label>
+              <input id="rPeople" name="people" type="number" min="1" max="30" value="2" required inputmode="numeric" aria-describedby="rPeopleErr">
+              <span class="field-error" id="rPeopleErr" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="rNotes" data-i18n="fNotes">הערות (לא חובה)</label>
+            <textarea id="rNotes" name="notes" rows="2" maxlength="300"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-wa">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.1z"/></svg>
+            <span data-i18n="sendWa">שליחה בוואטסאפ</span>
+          </button>
+          <p class="fine-print" data-i18n="formPrivacy">הפרטים לא נשמרים באתר — הם נשלחים ישירות מהטלפון שלכם לבר דרך וואטסאפ.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ FIND US ============ -->
+    <section class="section find" id="find" aria-labelledby="findTitle">
+      <h2 id="findTitle" class="section-title center reveal" data-i18n="findTitle">איך מגיעים</h2>
+      <div class="find-grid">
+        <div class="find-card reveal">
+          <h3 data-i18n="addressTitle">כתובת</h3>
+          <p id="addressText"></p>
+          <div class="find-actions">
+            <a class="btn btn-ghost" id="mapsLink" target="_blank" rel="noopener noreferrer">Google Maps <span class="sr-only" data-i18n="newTab">(נפתח בכרטיסייה חדשה)</span></a>
+            <a class="btn btn-ghost" id="wazeLink" target="_blank" rel="noopener noreferrer">Waze <span class="sr-only" data-i18n="newTab">(נפתח בכרטיסייה חדשה)</span></a>
+          </div>
+          <h3 data-i18n="contactTitle">טלפון</h3>
+          <p><a id="phoneLink" class="text-link"></a></p>
+        </div>
+        <div class="find-card reveal">
+          <h3 data-i18n="hoursTitle">שעות פתיחה</h3>
+          <table class="hours-table" id="hoursTable">
+            <caption class="sr-only" data-i18n="hoursTitle">שעות פתיחה</caption>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <p class="alcohol-warning" lang="he" dir="rtl">צריכה מופרזת של אלכוהול מסכנת חיים</p>
+    <p class="alcohol-warning-en" lang="en" dir="ltr">Excessive consumption of alcohol endangers life</p>
+    <p data-i18n="drinkResp">שתו באחריות. אל תנהגו לאחר שתייה. הגשת אלכוהול מגיל 18 בלבד, בהצגת תעודה מזהה.</p>
+    <nav aria-label="Legal" data-i18n-aria="legalNav" class="footer-links">
+      <a href="accessibility.html" data-i18n="a11yStatement">הצהרת נגישות</a>
+      <a href="privacy.html" data-i18n="privacy">מדיניות פרטיות ותנאי שימוש</a>
+      <a id="footerInsta" target="_blank" rel="noopener noreferrer">Instagram <span class="sr-only" data-i18n="newTab">(נפתח בכרטיסייה חדשה)</span></a>
+    </nav>
+    <p class="copyright">© <span id="year"></span> Manbo</p>
+  </footer>
+
+  <script src="js/content.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

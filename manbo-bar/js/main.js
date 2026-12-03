@@ -1,0 +1,343 @@
+/* Manbo bar — site logic. Works on every page; skips parts a page doesn't have. */
+(function () {
+  "use strict";
+
+  const C = window.MANBO;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let lang = store.get("manbo-lang") === "en" ? "en" : "he";
+  const t = (k) => (window.I18N[lang] && window.I18N[lang][k]) ?? k;
+  const fill = (str, map) => str.replace(/\{(\w+)\}/g, (_, k) => map[k] ?? "");
+  const reducedMotion = () =>
+    document.documentElement.classList.contains("no-motion") ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- LANGUAGE ---------------- */
+  function applyLang() {
+    const html = document.documentElement;
+    html.lang = lang;
+    html.dir = lang === "he" ? "rtl" : "ltr";
+    $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+    $$("[data-lang-toggle]").forEach((b) => { if (b.classList.contains("icon-btn")) b.textContent = lang === "he" ? "EN" : "עב"; });
+    $$("[data-lang-block]").forEach((el) => { el.hidden = el.dataset.langBlock !== lang; });
+    renderAll();
+  }
+  $$("[data-lang-toggle]").forEach((b) => b.addEventListener("click", () => {
+    lang = lang === "he" ? "en" : "he";
+    store.set("manbo-lang", lang);
+    applyLang();
+  }));
+
+  /* ---------------- RENDERERS ---------------- */
+  let currentCat = "cocktails";
+
+  function renderMenu() {
+    const grid = $("#menuGrid");
+    if (!grid || !C) return;
+    grid.innerHTML = C.menu[currentCat].map((it, i) => {
+      const name = lang === "he" ? it.he : it.en;
+      const desc = lang === "he" ? it.descHe : it.descEn;
+      return `<li class="menu-item" style="--i:${i}">
+        <div class="menu-item-head">
+          <h3>${esc(name)}${it.tag === "signature" ? ` <span class="badge">${esc(t("signature"))}</span>` : ""}</h3>
+          <span class="dots" aria-hidden="true"></span>
+          <span class="price">₪${esc(it.price)}</span>
+        </div>
+        ${desc ? `<p>${esc(desc)}</p>` : ""}
+      </li>`;
+    }).join("");
+  }
+
+  function renderEvents() {
+    const list = $("#eventsList");
+    if (!list || !C) return;
+    const hh = $("#happyHour");
+    if (hh) { hh.hidden = !C.happyHour; if (C.happyHour) hh.textContent = C.happyHour[lang]; }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const upcoming = C.events
+      .filter((e) => new Date(e.date + "T00:00:00") >= today)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (!upcoming.length) { list.innerHTML = `<li class="event-empty">${esc(t("noEvents"))}</li>`; return; }
+    const locale = lang === "he" ? "he-IL" : "en-GB";
+    list.innerHTML = upcoming.map((e) => {
+      const d = new Date(e.date + "T00:00:00");
+      const day = d.toLocaleDateString(locale, { day: "numeric" });
+      const mon = d.toLocaleDateString(locale, { month: "short" });
+      const wd = d.toLocaleDateString(locale, { weekday: "long" });
+      return `<li class="event reveal">
+        <time datetime="${esc(e.date)}T${esc(e.time)}" class="event-date"><span class="event-day">${esc(day)}</span><span>${esc(mon)}</span></time>
+        <div><h3>${esc(lang === "he" ? e.he : e.en)}</h3>
+        <p>${esc(wd)} · ${esc(e.time)} — ${esc(lang === "he" ? e.descHe : e.descEn)}</p></div>
+      </li>`;
+    }).join("");
+    observeReveals();
+  }
+
+  function renderGallery() {
+    const g = $("#galleryGrid");
+    if (!g || !C) return;
+    g.innerHTML = C.gallery.map((p, i) => {
+      const alt = lang === "he" ? p.altHe : p.altEn;
+      return p.src
+        ? `<li class="g-item reveal" style="--i:${i}"><img src="${esc(p.src)}" alt="${esc(alt)}" loading="lazy" width="600" height="600"></li>`
+        : `<li class="g-item reveal" style="--i:${i}"><div class="g-placeholder" role="img" aria-label="${esc(alt)}"><span aria-hidden="true">${esc(alt)}</span><small aria-hidden="true">${esc(t("photoSoon"))}</small></div></li>`;
+    }).join("");
+    observeReveals();
+  }
+
+  function renderInfo() {
+    if (!C) return;
+    const i = C.info;
+    ["#instaLink", "#footerInsta"].forEach((s) => { const a = $(s); if (a) a.href = i.instagram; });
+    const addr = $("#addressText"); if (addr) addr.textContent = i.address[lang];
+    const q = encodeURIComponent(i.mapsQuery);
+    const m = $("#mapsLink"); if (m) m.href = "https://www.google.com/maps/search/?api=1&query=" + q;
+    const w = $("#wazeLink"); if (w) w.href = "https://waze.com/ul?q=" + q + "&navigate=yes";
+    const p = $("#phoneLink"); if (p) { p.textContent = i.phoneDisplay; p.href = "tel:+" + i.whatsapp; }
+    $$("[data-info]").forEach((el) => {
+      const v = el.dataset.info.split(".").reduce((o, k) => (o ? o[k] : ""), i);
+      el.textContent = v ?? "";
+    });
+    const body = $("#hoursTable tbody");
+    if (body) {
+      const now = new Date().getDay();
+      body.innerHTML = [0, 1, 2, 3, 4, 5, 6].map((d) => {
+        const h = i.hours[d];
+        return `<tr${d === now ? ' class="today" aria-current="date"' : ""}><th scope="row">${esc(t("days")[d])}</th>
+          <td dir="ltr">${h ? esc(h.open) + " – " + esc(h.close) : esc(t("closed"))}</td></tr>`;
+      }).join("");
+    }
+    updateOpenStatus();
+  }
+
+  const toMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  function updateOpenStatus() {
+    const el = $("#openStatus");
+    if (!el || !C) return;
+    const H = C.info.hours, now = new Date(), d = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
+    const span = (day) => { const h = H[day]; if (!h) return null; let o = toMin(h.open), c = toMin(h.close); if (c <= o) c += 1440; return { o, c, h }; };
+    const y = span((d + 6) % 7), td = span(d);
+    let open = null;
+    if (y && mins + 1440 < y.c) open = y.h.close;
+    else if (td && mins >= td.o && mins < td.c) open = td.h.close;
+    if (open) { el.textContent = fill(t("openNow"), { t: open }); el.className = "open-status is-open"; return; }
+    for (let k = 0; k < 7; k++) {
+      const day = (d + k) % 7, s = span(day);
+      if (s && (k > 0 || mins < s.o)) {
+        const dn = k === 0 ? t("today") : k === 1 ? t("tomorrow") : t("days")[day];
+        el.textContent = fill(t("closedNow"), { d: dn, t: s.h.open });
+        el.className = "open-status is-closed";
+        return;
+      }
+    }
+    el.textContent = "";
+  }
+
+  function renderMarquee() {
+    const tr = $("#marqueeTrack");
+    if (!tr) return;
+    const words = t("marquee");
+    const chunk = words.map((w) => `<span>${esc(w)}</span><span class="star">✦</span>`).join("");
+    tr.innerHTML = chunk.repeat(4);
+  }
+
+  function renderAll() { renderMenu(); renderEvents(); renderGallery(); renderInfo(); renderMarquee(); }
+
+  /* ---------------- MENU TABS (keyboard accessible) ---------------- */
+  const tabs = $$('[role="tab"]');
+  function selectTab(tab, focus) {
+    tabs.forEach((x) => { const on = x === tab; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
+    $("#panel-menu").setAttribute("aria-labelledby", tab.id);
+    currentCat = tab.dataset.cat;
+    renderMenu();
+    if (focus) tab.focus();
+  }
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener("click", () => selectTab(tab));
+    tab.addEventListener("keydown", (e) => {
+      const rtl = document.documentElement.dir === "rtl";
+      let n = null;
+      if (e.key === "ArrowRight") n = rtl ? idx - 1 : idx + 1;
+      if (e.key === "ArrowLeft") n = rtl ? idx + 1 : idx - 1;
+      if (e.key === "Home") n = 0;
+      if (e.key === "End") n = tabs.length - 1;
+      if (n !== null) { e.preventDefault(); selectTab(tabs[(n + tabs.length) % tabs.length], true); }
+    });
+  });
+
+  /* ---------------- MOBILE NAV ---------------- */
+  const mt = $("#menuToggle"), nl = $("#navList");
+  if (mt && nl) {
+    const setNav = (open) => {
+      mt.setAttribute("aria-expanded", open);
+      nl.classList.toggle("open", open);
+      $(".sr-only", mt).textContent = t(open ? "closeMenu" : "openMenu");
+    };
+    mt.addEventListener("click", () => setNav(mt.getAttribute("aria-expanded") !== "true"));
+    $$("a", nl).forEach((a) => a.addEventListener("click", () => setNav(false)));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nl.classList.contains("open")) { setNav(false); mt.focus(); } });
+  }
+
+  /* ---------------- ACCESSIBILITY PANEL ---------------- */
+  const A11Y = { bigText: "a11y-big", contrast: "a11y-contrast", noMotion: "no-motion", links: "a11y-links", readable: "a11y-readable" };
+  let a11yState = {};
+  try { a11yState = JSON.parse(store.get("manbo-a11y") || "{}"); } catch (e) { a11yState = {}; }
+  function applyA11y() {
+    Object.entries(A11Y).forEach(([k, cls]) => {
+      document.documentElement.classList.toggle(cls, !!a11yState[k]);
+      const b = $(`[data-a11y="${k}"]`); if (b) b.setAttribute("aria-pressed", !!a11yState[k]);
+    });
+    store.set("manbo-a11y", JSON.stringify(a11yState));
+  }
+  $$("[data-a11y]").forEach((b) => b.addEventListener("click", () => { a11yState[b.dataset.a11y] = !a11yState[b.dataset.a11y]; applyA11y(); }));
+  const resetBtn = $("#a11yReset"); if (resetBtn) resetBtn.addEventListener("click", () => { a11yState = {}; applyA11y(); });
+  const ab = $("#a11yBtn"), ap = $("#a11yPanel");
+  if (ab && ap) {
+    const setPanel = (open) => { ab.setAttribute("aria-expanded", open); ap.hidden = !open; if (open) $("button", ap).focus(); };
+    ab.addEventListener("click", () => setPanel(ap.hidden));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ap.hidden) { setPanel(false); ab.focus(); } });
+    document.addEventListener("click", (e) => { if (!ap.hidden && !ap.contains(e.target) && !ab.contains(e.target)) setPanel(false); });
+  }
+  applyA11y();
+
+  /* ---------------- AGE GATE ---------------- */
+  const gate = $("#ageGate");
+  if (gate && store.get("manbo-age") !== "yes") {
+    const prevFocus = document.activeElement;
+    gate.hidden = false;
+    document.body.classList.add("locked");
+    $("#main").setAttribute("inert", "");
+    $$(".site-header, .site-footer, .skip-link").forEach((el) => el.setAttribute("inert", ""));
+    setTimeout(() => $("#ageYes").focus(), 50);
+    gate.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const f = $$("button:not([hidden])", gate).filter((b) => b.offsetParent !== null);
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    $("#ageYes").addEventListener("click", () => {
+      store.set("manbo-age", "yes");
+      gate.classList.add("leaving");
+      setTimeout(() => { gate.hidden = true; }, reducedMotion() ? 0 : 500);
+      document.body.classList.remove("locked");
+      $$("[inert]").forEach((el) => el.removeAttribute("inert"));
+      (prevFocus && prevFocus !== document.body ? prevFocus : $(".logo")).focus();
+    });
+    $("#ageNo").addEventListener("click", () => {
+      $(".age-actions", gate).hidden = true;
+      $("#ageDenied").hidden = false;
+    });
+  }
+
+  /* ---------------- RESERVATION → WHATSAPP ---------------- */
+  const form = $("#reserveForm");
+  if (form) {
+    const dateIn = $("#rDate");
+    const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    dateIn.min = iso(new Date());
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(form).entries());
+      const errs = {
+        rName: !v.name.trim() ? t("errName") : "",
+        rDate: !v.date || v.date < dateIn.min ? t("errDate") : "",
+        rTime: !v.time ? t("errTime") : "",
+        rPeople: !(+v.people >= 1 && +v.people <= 30) ? t("errPeople") : ""
+      };
+      let firstBad = null;
+      Object.entries(errs).forEach(([id, msg]) => {
+        const inp = $("#" + id);
+        $("#" + id + "Err").textContent = msg;
+        inp.setAttribute("aria-invalid", msg ? "true" : "false");
+        if (msg && !firstBad) firstBad = inp;
+      });
+      if (firstBad) { firstBad.focus(); return; }
+      const dateNice = new Date(v.date + "T00:00:00").toLocaleDateString(lang === "he" ? "he-IL" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+      const msg = fill(t("waMsg"), {
+        name: v.name.trim(), date: dateNice, time: v.time, people: v.people,
+        notes: v.notes.trim() ? fill(t("waNotes"), { notes: v.notes.trim() }) : ""
+      });
+      window.open("https://wa.me/" + C.info.whatsapp + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    });
+  }
+
+  /* ---------------- SCROLL REVEAL + COUNTERS ---------------- */
+  let io = null;
+  function observeReveals() {
+    if (!("IntersectionObserver" in window)) { $$(".reveal").forEach((el) => el.classList.add("visible")); return; }
+    if (!io) io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("visible");
+      $$("[data-count]", en.target).forEach(countUp);
+      io.unobserve(en.target);
+    }), { threshold: 0.15 });
+    $$(".reveal:not(.visible)").forEach((el) => io.observe(el));
+  }
+  function countUp(el) {
+    const end = +el.dataset.count;
+    if (reducedMotion()) { el.textContent = end; return; }
+    const start = performance.now(), dur = 1400;
+    const step = (now) => {
+      const p = Math.min((now - start) / dur, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------------- HEADER SHADOW ON SCROLL ---------------- */
+  const header = $(".site-header");
+  if (header) window.addEventListener("scroll", () => header.classList.toggle("scrolled", window.scrollY > 40), { passive: true });
+
+  /* ---------------- HERO BUBBLES (canvas) ---------------- */
+  const cv = $("#bubbles");
+  if (cv) {
+    const ctx = cv.getContext("2d");
+    let W, H, parts = [], raf = null;
+    const colors = ["255,43,214", "0,240,255", "184,255,61"];
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      parts = Array.from({ length: Math.min(60, Math.floor(W / 20)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 4,
+        v: 0.2 + Math.random() * 0.8, s: Math.random() * Math.PI * 2,
+        c: colors[Math.floor(Math.random() * colors.length)], a: 0.2 + Math.random() * 0.5
+      }));
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      parts.forEach((p) => {
+        p.y -= p.v; p.s += 0.02; p.x += Math.sin(p.s) * 0.3;
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.c},${p.a})`; ctx.shadowColor = `rgba(${p.c},1)`; ctx.shadowBlur = 12; ctx.fill();
+      });
+      raf = requestAnimationFrame(draw);
+    };
+    const run = () => {
+      cancelAnimationFrame(raf); raf = null;
+      resize();
+      if (reducedMotion() || document.hidden) { ctx.clearRect(0, 0, W, H); return; }
+      draw();
+    };
+    window.addEventListener("resize", run);
+    document.addEventListener("visibilitychange", run);
+    new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    run();
+  }
+
+  /* ---------------- INIT ---------------- */
+  const yr = $("#year"); if (yr) yr.textContent = new Date().getFullYear();
+  applyLang();
+  observeReveals();
+  setInterval(updateOpenStatus, 60000);
+})();
