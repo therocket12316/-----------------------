@@ -25,13 +25,19 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 - ✅ Hours: Sun–Thu 18:00 till late · Friday closed · Saturday night from 19:00
 - ✅ Their brand look: black + warm amber neon, round "MANBO" logo, "FUN & FRIENDS"
 - ✅ Their taglines: "הבילוי הבא שלכם מתחיל כאן" · "דרינקים • אווירה • אנשים טובים"
-- ✅ "Full menu" button → their Vardo menu (the link in their Instagram bio is broken — a nice thing to mention in the pitch!)
+- ✅ **Full real menu: 137 items, 5 tabs** (food, cocktails, spirits, wine & beer, soft drinks) with vegan/spicy/most-ordered tags
+- ✅ "Digital menu" button → their Vardo menu (the link in their Instagram bio is broken — a nice thing to mention in the pitch!)
+- ✅ Kosher with a valid certificate (confirmed) · WhatsApp on 058-755-6101 (confirmed)
+- ✅ Closing time varies (~01:00–02:00), so the site shows "till late" and the "open now" badge uses 01:00 to never mislead
 
 ## ✅ Checklist BEFORE showing it to the bar (the demo)
 
-- [ ] Add 6–12 photos from their Instagram to `images/` and list them in `content.js` → `gallery`
-- [ ] Copy 6–10 real items + prices from their Vardo menu into `content.js` → `menu` (current items are samples)
-- [ ] Replace the sample events with real ones (or delete them)
+- [ ] Nothing required! The demo is ready to show.
+- [ ] Optional: double-check a few Hebrew dish names against their printed menu (the menu was received in English and translated)
+
+## 💡 Upsell ideas for the pitch
+- Their Instagram is only funny reels — offer a **professional photo shoot** of the drinks and food; the "Favorites" tiles are ready to take the photos
+- Offer to **manage events** on the site (DJ nights, holidays) — the events section appears empty until they have some
 
 ## ✅ Checklist BEFORE going live (after they buy)
 
@@ -40,10 +46,10 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 - [ ] Fill the **accessibility coordinator** name/phone/email in `content.js` → `accessibilityContact`
 - [ ] Fill the **accessibility at the bar** paragraph in `accessibility.html` (search `[REPLACE]`, in both Hebrew and English)
 - [ ] Fill the **legal business name / ח.פ.** in `content.js` → `businessName`
-- [ ] Use the **real menu prices, including VAT**
-- [ ] **Kosher:** confirm they hold a valid kashrut certificate. Israeli law (Kashrut Fraud Prohibition Law) forbids calling a business "kosher" without one. Their Instagram says "בר כשר", so they probably do — just confirm
-- [ ] Confirm the real closing time ("till late") → `content.js` → `lateCloseAssumed`
-- [ ] Confirm 058-755-6101 has WhatsApp (bookings go there)
+- [ ] Ask the bar to confirm the **menu prices are current** (prices include VAT)
+- [ ] Ask what the **two spirit prices** mean exactly (single/double?) and update the note in `content.js`
+- [ ] Ask which **second Hendrick's** edition they carry (left out for now)
+- [ ] **Kosher:** keep the kashrut certificate valid. If it ever lapses, remove the word "כשר" from the site (Kashrut Fraud Prohibition Law)
 - [ ] Ask a lawyer to give the legal pages a quick look (recommended, not a must)
 
 **Technical:**

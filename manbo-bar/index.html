@@ -43,7 +43,7 @@
         <li><a href="#about" data-i18n="navAbout">אודות</a></li>
         <li><a href="#menu" data-i18n="navMenu">תפריט</a></li>
         <li><a href="#events" data-i18n="navEvents">אירועים</a></li>
-        <li><a href="#gallery" data-i18n="navGallery">גלריה</a></li>
+        <li><a href="#gallery" data-i18n="navGallery">להיטים</a></li>
         <li><a href="#reserve" class="nav-cta" data-i18n="navReserve">הזמנת מקום</a></li>
       </ul>
     </nav>
@@ -103,9 +103,9 @@
           <p data-i18n="aboutP2">בין אם זה דייט, חגיגה או סתם יום שלישי — יש לנו כיסא בשבילכם.</p>
         </div>
         <ul class="stats reveal" role="list">
-          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="20">0</span><span class="stat-plus">+</span></span><span class="stat-label" data-i18n="stat1">קוקטיילים</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="14">0</span></span><span class="stat-label" data-i18n="stat1">קוקטיילים</span></li>
           <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="6">0</span></span><span class="stat-label" data-i18n="stat2">ערבים בשבוע</span></li>
-          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="100">0</span><span class="stat-plus">%</span></span><span class="stat-label" data-i18n="stat3">כשר</span></li>
+          <li><span class="stat-val" dir="ltr"><span class="stat-num" data-count="50">0</span><span class="stat-plus">+</span></span><span class="stat-label" data-i18n="stat3">סוגי אלכוהול</span></li>
         </ul>
       </div>
     </section>
@@ -113,15 +113,11 @@
     <!-- ============ MENU ============ -->
     <section class="section menu" id="menu" aria-labelledby="menuTitle">
       <h2 id="menuTitle" class="section-title center reveal" data-i18n="menuTitle">התפריט</h2>
-      <div class="tabs reveal" role="tablist" aria-labelledby="menuTitle">
-        <button role="tab" id="tab-cocktails" aria-controls="panel-menu" aria-selected="true" data-cat="cocktails" data-i18n="tabCocktails">קוקטיילים</button>
-        <button role="tab" id="tab-drinks" aria-controls="panel-menu" aria-selected="false" tabindex="-1" data-cat="drinks" data-i18n="tabDrinks">בירות ויין</button>
-        <button role="tab" id="tab-food" aria-controls="panel-menu" aria-selected="false" tabindex="-1" data-cat="food" data-i18n="tabFood">אוכל</button>
+      <div class="tabs reveal" role="tablist" id="menuTabs" aria-labelledby="menuTitle"></div>
+      <div id="panel-menu" role="tabpanel" tabindex="0">
+        <div id="menuBody"></div>
       </div>
-      <div id="panel-menu" role="tabpanel" aria-labelledby="tab-cocktails" tabindex="0">
-        <ul class="menu-grid" id="menuGrid" role="list"></ul>
-      </div>
-      <p class="center"><a class="btn btn-primary" id="fullMenuLink" target="_blank" rel="noopener noreferrer"><span data-i18n="fullMenu">לתפריט המלא</span> <span class="sr-only" data-i18n="newTab">(נפתח בכרטיסייה חדשה)</span></a></p>
+      <p class="center"><a class="btn btn-primary" id="fullMenuLink" target="_blank" rel="noopener noreferrer"><span data-i18n="fullMenu">לתפריט הדיגיטלי</span> <span class="sr-only" data-i18n="newTab">(נפתח בכרטיסייה חדשה)</span></a></p>
       <p class="fine-print" data-i18n="vatNote">כל המחירים בשקלים וכוללים מע״מ. יש ליידע את הצוות על אלרגיות.</p>
     </section>
 
@@ -134,7 +130,7 @@
 
     <!-- ============ GALLERY ============ -->
     <section class="section gallery" id="gallery" aria-labelledby="galleryTitle">
-      <h2 id="galleryTitle" class="section-title center reveal" data-i18n="galleryTitle">הלילות שלנו</h2>
+      <h2 id="galleryTitle" class="section-title center reveal" data-i18n="galleryTitle">הלהיטים שלנו</h2>
       <ul class="gallery-grid" id="galleryGrid" role="list"></ul>
       <p class="center reveal">
         <a class="btn btn-ghost" id="instaLink" target="_blank" rel="noopener noreferrer">

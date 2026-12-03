@@ -37,21 +37,42 @@
 
   /* ---------------- RENDERERS ---------------- */
   let currentCat = "cocktails";
+  const L = (o, base) => (o.n ? o.n : lang === "he" ? o[base + "He"] ?? o.he : o[base + "En"] ?? o.en);
+  const TAGS = { vegan: "tagVegan", veg: "tagVeg", spicy: "tagSpicy", hot: "tagHot", mild: "tagMild", top: "tagTop" };
+  const price = (p) => Array.isArray(p) ? `₪${esc(p[0])} / ${esc(p[1])}` : `₪${esc(p)}`;
 
   function renderMenu() {
-    const grid = $("#menuGrid");
-    if (!grid || !C) return;
-    grid.innerHTML = C.menu[currentCat].map((it, i) => {
-      const name = lang === "he" ? it.he : it.en;
-      const desc = lang === "he" ? it.descHe : it.descEn;
-      return `<li class="menu-item" style="--i:${i}">
-        <div class="menu-item-head">
-          <h3>${esc(name)}${it.tag === "signature" ? ` <span class="badge">${esc(t("signature"))}</span>` : ""}</h3>
-          <span class="dots" aria-hidden="true"></span>
-          <span class="price">₪${esc(it.price)}</span>
-        </div>
-        ${desc ? `<p>${esc(desc)}</p>` : ""}
-      </li>`;
+    const tabsEl = $("#menuTabs"), body = $("#menuBody");
+    if (!tabsEl || !body || !C) return;
+    if (!C.menu.some((c) => c.id === currentCat)) currentCat = C.menu[0].id;
+    const hadFocus = tabsEl.contains(document.activeElement);
+    tabsEl.innerHTML = C.menu.map((c) => {
+      const on = c.id === currentCat;
+      return `<button role="tab" id="tab-${esc(c.id)}" aria-controls="panel-menu" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-cat="${esc(c.id)}">${esc(lang === "he" ? c.he : c.en)}</button>`;
+    }).join("");
+    $("#panel-menu").setAttribute("aria-labelledby", "tab-" + currentCat);
+    if (hadFocus) $(`[data-cat="${currentCat}"]`, tabsEl).focus();
+    const cat = C.menu.find((c) => c.id === currentCat);
+    const catNote = lang === "he" ? cat.noteHe : cat.noteEn;
+    let k = 0;
+    body.innerHTML = (catNote ? `<p class="menu-note">${esc(catNote)}</p>` : "") + cat.sections.map((s) => {
+      const note = lang === "he" ? s.noteHe : s.noteEn;
+      const showTitle = cat.sections.length > 1 || s.he !== cat.he;
+      return `<section class="menu-section${s.compact ? " compact" : ""}">
+        ${showTitle ? `<h3 class="menu-section-title">${esc(lang === "he" ? s.he : s.en)}${note ? ` <small>${esc(note)}</small>` : ""}</h3>` : (note ? `<p class="menu-note">${esc(note)}</p>` : "")}
+        <ul class="menu-grid" role="list">${s.items.map((it) => {
+          const d = it.dHe || it.dEn ? (lang === "he" ? it.dHe : it.dEn) : "";
+          const tags = (it.tags || []).map((tg) => `<span class="tag tag-${esc(tg)}">${esc(t(TAGS[tg] || tg))}</span>`).join("");
+          return `<li class="menu-item" style="--i:${Math.min(k++, 12)}">
+            <div class="menu-item-head">
+              <h4 ${it.n ? 'dir="ltr"' : ""}>${esc(it.n || (lang === "he" ? it.he : it.en))}</h4>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="price" dir="ltr">${price(it.p)}</span>
+            </div>
+            ${d ? `<p>${esc(d)}</p>` : ""}${tags ? `<div class="tags">${tags}</div>` : ""}
+          </li>`;
+        }).join("")}</ul>
+      </section>`;
     }).join("");
   }
 
@@ -87,7 +108,7 @@
       const alt = lang === "he" ? p.altHe : p.altEn;
       return p.src
         ? `<li class="g-item reveal" style="--i:${i}"><img src="${esc(p.src)}" alt="${esc(alt)}" loading="lazy" width="600" height="600"></li>`
-        : `<li class="g-item reveal" style="--i:${i}"><div class="g-placeholder" role="img" aria-label="${esc(alt)}"><span aria-hidden="true">${esc(alt)}</span><small aria-hidden="true">${esc(t("photoSoon"))}</small></div></li>`;
+        : `<li class="g-item reveal" style="--i:${i}"><div class="g-placeholder"><span class="g-icon" aria-hidden="true">${esc(p.icon || "✨")}</span><span class="g-name">${esc(alt)}</span><small>${esc(lang === "he" ? p.subHe || "" : p.subEn || "")}</small></div></li>`;
     }).join("");
     observeReveals();
   }
@@ -151,27 +172,22 @@
 
   function renderAll() { renderMenu(); renderEvents(); renderGallery(); renderInfo(); renderMarquee(); }
 
-  /* ---------------- MENU TABS (keyboard accessible) ---------------- */
-  const tabs = $$('[role="tab"]');
-  function selectTab(tab, focus) {
-    tabs.forEach((x) => { const on = x === tab; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
-    $("#panel-menu").setAttribute("aria-labelledby", tab.id);
-    currentCat = tab.dataset.cat;
-    renderMenu();
-    if (focus) tab.focus();
-  }
-  tabs.forEach((tab, idx) => {
-    tab.addEventListener("click", () => selectTab(tab));
-    tab.addEventListener("keydown", (e) => {
+  /* ---------------- MENU TABS (keyboard accessible, built from content.js) ---------------- */
+  const tabsEl = $("#menuTabs");
+  if (tabsEl) {
+    const pick = (id) => { currentCat = id; renderMenu(); $(`[data-cat="${id}"]`, tabsEl).focus(); };
+    tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) pick(b.dataset.cat); });
+    tabsEl.addEventListener("keydown", (e) => {
+      const ids = C.menu.map((c) => c.id), idx = ids.indexOf(currentCat);
       const rtl = document.documentElement.dir === "rtl";
       let n = null;
       if (e.key === "ArrowRight") n = rtl ? idx - 1 : idx + 1;
       if (e.key === "ArrowLeft") n = rtl ? idx + 1 : idx - 1;
       if (e.key === "Home") n = 0;
-      if (e.key === "End") n = tabs.length - 1;
-      if (n !== null) { e.preventDefault(); selectTab(tabs[(n + tabs.length) % tabs.length], true); }
+      if (e.key === "End") n = ids.length - 1;
+      if (n !== null) { e.preventDefault(); pick(ids[(n + ids.length) % ids.length]); }
     });
-  });
+  }
 
   /* ---------------- MOBILE NAV ---------------- */
   const mt = $("#menuToggle"), nl = $("#navList");
