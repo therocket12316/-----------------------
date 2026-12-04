@@ -433,7 +433,8 @@
     document.querySelectorAll("#panel details").forEach((d) => {
       let any = false;
       d.querySelectorAll(".item").forEach((it) => {
-        const hit = !q || it.dataset.search.includes(q);
+        const typed = [...it.querySelectorAll("input")].slice(0, 2).map((x) => x.value).join(" ").toLowerCase();
+        const hit = !q || it.dataset.search.includes(q) || typed.includes(q);
         it.hidden = !hit; any = any || hit;
       });
       if (q) { d.hidden = !any; if (any) d.open = true; } else d.hidden = false;
@@ -470,7 +471,7 @@
   }
 
   /* ---------- 5. Deal banner ---------- */
-  let lastDeal = S.happyHour || { he: "", en: "" };
+  let lastDeal = S.happyHour || PUBLISHED.happyHour || { he: "", en: "" };
   function renderDeal() {
     const D = S.happyHour;
     return card("באנר דיל (מופיע באזור האירועים)",
@@ -665,14 +666,17 @@
     const c = pubCfg();
     const upd = (k) => (v) => { const n = pubCfg(); n[k] = v.trim(); savePubCfg(n); renderHeaderBtn(); };
     const result = h("p", { class: "status", role: "status" });
+    /* When the setup becomes complete (or incomplete), redraw so the publish button appears. */
+    const was = canPublish();
+    const redraw = (el) => { el.addEventListener("change", () => { if (canPublish() !== was) render(); }); return el; };
     return details("pub-settings", h("h3", null, "⚙️ הגדרות פרסום ישיר (פעם אחת)"),
       h("p", { class: "muted" }, "ממלאים פעם אחת בכל מכשיר. ההגדרות נשמרות רק במכשיר הזה."),
       grid(
-        field("מאגר ב-GitHub", c.repo, upd("repo"), { dir: "ltr", ph: "username/manbo-site" }),
-        field("ענף", c.branch, upd("branch"), { dir: "ltr", ph: "main" }),
+        redraw(field("מאגר ב-GitHub", c.repo, upd("repo"), { dir: "ltr", ph: "username/manbo-site" })),
+        redraw(field("ענף", c.branch, upd("branch"), { dir: "ltr", ph: "main" })),
         field("תיקיית האתר במאגר (ריק = הראשית)", c.dir, upd("dir"), { dir: "ltr", ph: "manbo-bar" }),
-        field("קוד גישה (טוקן GitHub)", c.token, upd("token"), { type: "password", dir: "ltr",
-          hint: "טוקן עם הרשאת Contents (קריאה וכתיבה) למאגר הזה בלבד. לא לשתף אותו עם אף אחד." })),
+        redraw(field("קוד גישה (טוקן GitHub)", c.token, upd("token"), { type: "password", dir: "ltr",
+          hint: "טוקן עם הרשאת Contents (קריאה וכתיבה) למאגר הזה בלבד. לא לשתף אותו עם אף אחד." }))),
       h("div", { class: "row", style: "margin-top:10px" },
         btn("בדיקת חיבור", null, async () => {
           const n = pubCfg();

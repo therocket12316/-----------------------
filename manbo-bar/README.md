@@ -12,6 +12,7 @@ No server, no monthly cost. It runs on any free static hosting (Netlify, Cloudfl
 | `admin.html` | **Admin page** for the bar owner (see "Admin page" below) | ❌ No (only to change the code) |
 | `js/content.js` | **All bar info**: phone, address, hours, menu, events, photos | ✅ **Yes, this is the only file you normally edit** (or use `admin.html`) |
 | `images/` | Put the bar's photos here. `images/art/` = demo neon pictures, `og.jpg` = link preview image, `icon.svg` = tab icon | ✅ Yes |
+| `robots.txt` | Lets Google index the site | ❌ No |
 | `_headers` | Security + caching rules, read automatically by Netlify and Cloudflare Pages (see "Hosting") | ❌ No |
 | `index.html` | The main page | ❌ No |
 | `accessibility.html` | Accessibility statement (required by law). Coordinator, bar accessibility and check date come from `content.js` | ❌ No (use the admin page) |
@@ -77,6 +78,7 @@ Things only people can do (tick them in the same checklist; ticks stay on that d
 - [ ] Admin → בדיקה משפטית: everything ✅
 - [ ] Choose a host (see "Hosting"), put it online and connect a domain (e.g. `manbo.co.il`, about ₪60–100/year)
 - [ ] After choosing the host: fill **ספק האחסון** in the admin page
+- [ ] Once the domain is known: add `sitemap.xml` (one line per page with the full address) and a `Sitemap:` line in `robots.txt`
 
 ---
 

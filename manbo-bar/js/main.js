@@ -37,35 +37,43 @@
 
   /* ---------------- RENDERERS ---------------- */
   let currentCat = "cocktails";
-  const L = (o, base) => (o.n ? o.n : lang === "he" ? o[base + "He"] ?? o.he : o[base + "En"] ?? o.en);
+  /* Text in the current language, or the other language when it's missing (never blank). */
+  const pick = (he, en) => (lang === "he" ? he || en : en || he) || "";
+  const itemName = (it) => it.n || pick(it.he, it.en);
+  /* The menu as visitors see it: no nameless items, no empty sections or categories. */
+  const visibleMenu = () => (C ? C.menu : [])
+    .map((c) => ({ ...c, sections: c.sections.map((s) => ({ ...s, items: s.items.filter((it) => itemName(it).trim()) })).filter((s) => s.items.length) }))
+    .filter((c) => c.sections.length);
   const TAGS = { vegan: "tagVegan", veg: "tagVeg", spicy: "tagSpicy", hot: "tagHot", mild: "tagMild", top: "tagTop" };
   const price = (p) => Array.isArray(p) ? `₪${esc(p[0])} / ${esc(p[1])}` : `₪${esc(p)}`;
 
   function renderMenu() {
     const tabsEl = $("#menuTabs"), body = $("#menuBody");
     if (!tabsEl || !body || !C) return;
-    if (!C.menu.some((c) => c.id === currentCat)) currentCat = C.menu[0].id;
+    const M = visibleMenu();
+    if (!M.length) { tabsEl.innerHTML = ""; body.innerHTML = ""; return; }
+    if (!M.some((c) => c.id === currentCat)) currentCat = M[0].id;
     const hadFocus = tabsEl.contains(document.activeElement);
-    tabsEl.innerHTML = C.menu.map((c) => {
+    tabsEl.innerHTML = M.map((c) => {
       const on = c.id === currentCat;
-      return `<button role="tab" id="tab-${esc(c.id)}" aria-controls="panel-menu" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-cat="${esc(c.id)}">${esc(lang === "he" ? c.he : c.en)}</button>`;
+      return `<button role="tab" id="tab-${esc(c.id)}" aria-controls="panel-menu" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-cat="${esc(c.id)}">${esc(pick(c.he, c.en))}</button>`;
     }).join("");
     $("#panel-menu").setAttribute("aria-labelledby", "tab-" + currentCat);
     if (hadFocus) $(`[data-cat="${currentCat}"]`, tabsEl).focus();
-    const cat = C.menu.find((c) => c.id === currentCat);
+    const cat = M.find((c) => c.id === currentCat);
     const catNote = lang === "he" ? cat.noteHe : cat.noteEn;
     let k = 0;
     body.innerHTML = (catNote ? `<p class="menu-note">${esc(catNote)}</p>` : "") + cat.sections.map((s) => {
       const note = lang === "he" ? s.noteHe : s.noteEn;
       const showTitle = cat.sections.length > 1 || s.he !== cat.he;
       return `<section class="menu-section${s.compact ? " compact" : ""}">
-        ${showTitle ? `<h3 class="menu-section-title">${esc(lang === "he" ? s.he : s.en)}${note ? ` <small>${esc(note)}</small>` : ""}</h3>` : (note ? `<p class="menu-note">${esc(note)}</p>` : "")}
+        ${showTitle ? `<h3 class="menu-section-title">${esc(pick(s.he, s.en))}${note ? ` <small>${esc(note)}</small>` : ""}</h3>` : (note ? `<p class="menu-note">${esc(note)}</p>` : "")}
         <ul class="menu-grid" role="list">${s.items.map((it) => {
-          const d = it.dHe || it.dEn ? (lang === "he" ? it.dHe : it.dEn) : "";
+          const d = pick(it.dHe, it.dEn);
           const tags = (it.tags || []).map((tg) => `<span class="tag tag-${esc(tg)}">${esc(t(TAGS[tg] || tg))}</span>`).join("");
           return `<li class="menu-item" style="--i:${Math.min(k++, 12)}">
             <div class="menu-item-head">
-              <h4 ${it.n ? 'dir="ltr"' : ""}>${esc(it.n || (lang === "he" ? it.he : it.en))}</h4>
+              <h4 ${it.n ? 'dir="ltr"' : ""}>${esc(itemName(it))}</h4>
               <span class="dots" aria-hidden="true"></span>
               <span class="price" dir="ltr">${price(it.p)}</span>
             </div>
@@ -80,10 +88,11 @@
     const list = $("#eventsList");
     if (!list || !C) return;
     const hh = $("#happyHour");
-    if (hh) { hh.hidden = !C.happyHour; if (C.happyHour) hh.textContent = C.happyHour[lang]; }
+    const deal = C.happyHour ? pick(C.happyHour.he, C.happyHour.en) : "";
+    if (hh) { hh.hidden = !deal; hh.textContent = deal; }
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const upcoming = C.events
-      .filter((e) => new Date(e.date + "T00:00:00") >= today)
+      .filter((e) => e.date && new Date(e.date + "T00:00:00") >= today && pick(e.he, e.en).trim())
       .sort((a, b) => a.date.localeCompare(b.date));
     if (!upcoming.length) { list.innerHTML = `<li class="event-empty">${esc(t("noEvents"))}</li>`; return; }
     const locale = lang === "he" ? "he-IL" : "en-GB";
@@ -94,8 +103,8 @@
       const wd = d.toLocaleDateString(locale, { weekday: "long" });
       return `<li class="event reveal">
         <time datetime="${esc(e.date)}T${esc(e.time)}" class="event-date"><span class="event-day">${esc(day)}</span><span>${esc(mon)}</span></time>
-        <div><h3>${esc(lang === "he" ? e.he : e.en)}</h3>
-        <p>${esc(wd)} · ${esc(e.time)} — ${esc(lang === "he" ? e.descHe : e.descEn)}</p></div>
+        <div><h3>${esc(pick(e.he, e.en))}</h3>
+        <p>${esc(wd)}${e.time ? ` · ${esc(e.time)}` : ""}${pick(e.descHe, e.descEn) ? ` — ${esc(pick(e.descHe, e.descEn))}` : ""}</p></div>
       </li>`;
     }).join("");
     observeReveals();
@@ -105,10 +114,10 @@
     const g = $("#galleryGrid");
     if (!g || !C) return;
     g.innerHTML = C.gallery.map((p, i) => {
-      const alt = lang === "he" ? p.altHe : p.altEn;
+      const alt = pick(p.altHe, p.altEn);
       return p.src
         ? `<li class="g-item reveal" style="--i:${i}"><img src="${esc(p.src)}" alt="${esc(alt)}" loading="lazy" width="600" height="600"></li>`
-        : `<li class="g-item reveal" style="--i:${i}"><div class="g-placeholder"><span class="g-icon" aria-hidden="true">${esc(p.icon || "✨")}</span><span class="g-name">${esc(alt)}</span><small>${esc(lang === "he" ? p.subHe || "" : p.subEn || "")}</small></div></li>`;
+        : `<li class="g-item reveal" style="--i:${i}"><div class="g-placeholder"><span class="g-icon" aria-hidden="true">${esc(p.icon || "✨")}</span><span class="g-name">${esc(alt)}</span><small>${esc(pick(p.subHe, p.subEn))}</small></div></li>`;
     }).join("");
     observeReveals();
   }
@@ -240,7 +249,7 @@
     sec.hidden = !list.length;
     const navItem = $("#navPhotosItem"); if (navItem) navItem.hidden = !list.length;
     grid.innerHTML = list.map((p, i) => {
-      const alt = lang === "he" ? p.altHe : p.altEn, cap = lang === "he" ? p.capHe : p.capEn;
+      const alt = pick(p.altHe, p.altEn), cap = pick(p.capHe, p.capEn);
       return `<li class="photo reveal" style="--i:${Math.min(i, 8)}">
         <button type="button" class="photo-btn" data-photo="${i}" aria-label="${esc(fill(t("lbOpen"), { alt: alt || cap || "" }))}">
           <img src="${esc(p.src)}" alt="" loading="lazy" width="600" height="600">
@@ -258,8 +267,8 @@
     const p = list[lbIndex];
     const img = $("#lbImg");
     img.src = p.src;
-    img.alt = (lang === "he" ? p.altHe : p.altEn) || "";
-    $("#lbCaption").textContent = (lang === "he" ? p.capHe : p.capEn) || "";
+    img.alt = pick(p.altHe, p.altEn);
+    $("#lbCaption").textContent = pick(p.capHe, p.capEn);
     lb.setAttribute("aria-label", img.alt || t("photosTitle"));
     $("#lbCount").textContent = fill(t("lbCount"), { n: lbIndex + 1, total: list.length });
     const many = list.length > 1;
@@ -307,7 +316,7 @@
       else if (!usual) p2.textContent = t("aboutP2Generic");
     }
     const count = (catId, skip) => {
-      const cat = C.menu.find((c) => c.id === catId);
+      const cat = visibleMenu().find((c) => c.id === catId);
       return cat ? cat.sections.filter((s) => !skip(s)).reduce((n, s) => n + s.items.length, 0) : 0;
     };
     const set = (id, n) => { const el = $("#" + id); if (el && n > 0) { el.dataset.count = n; if (el.textContent !== "0") el.textContent = n; } };
@@ -348,7 +357,7 @@
     const pick = (id) => { currentCat = id; renderMenu(); $(`[data-cat="${id}"]`, tabsEl).focus(); };
     tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) pick(b.dataset.cat); });
     tabsEl.addEventListener("keydown", (e) => {
-      const ids = C.menu.map((c) => c.id), idx = ids.indexOf(currentCat);
+      const ids = visibleMenu().map((c) => c.id), idx = ids.indexOf(currentCat);
       const rtl = document.documentElement.dir === "rtl";
       let n = null;
       if (e.key === "ArrowRight") n = rtl ? idx - 1 : idx + 1;
@@ -430,6 +439,18 @@
     const dateIn = $("#rDate");
     const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     dateIn.min = iso(new Date());
+    /* The time must be while the bar is open that night (after-midnight times count as the same night). */
+    const timeProblem = (date, time) => {
+      if (!date || date < dateIn.min) return "";
+      const h = C.info.hours[new Date(date + "T00:00:00").getDay()];
+      if (!h) return "";
+      const o = toMin(h.open), c = toMin(h.close === "late" ? (C.info.lateCloseAssumed || "02:00") : h.close), m = toMin(time);
+      const open = c > o ? m >= o && m < c : m >= o || m < c;
+      if (!open) return fill(t("errHours"), { open: h.open });
+      const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+      if (date === dateIn.min && m >= o && m < nowMin) return t("errPastTime");
+      return "";
+    };
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const v = Object.fromEntries(new FormData(form).entries());
@@ -437,7 +458,7 @@
         rName: !v.name.trim() ? t("errName") : "",
         rDate: !v.date || v.date < dateIn.min ? t("errDate")
           : !C.info.hours[new Date(v.date + "T00:00:00").getDay()] ? t("errClosedDay") : "",
-        rTime: !v.time ? t("errTime") : "",
+        rTime: !v.time ? t("errTime") : timeProblem(v.date, v.time),
         rPeople: !(+v.people >= 1 && +v.people <= 30) ? t("errPeople") : ""
       };
       let firstBad = null;
