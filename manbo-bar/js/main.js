@@ -532,7 +532,7 @@
   if (cv) {
     const ctx = cv.getContext("2d");
     let W, H, parts = [], raf = null;
-    const colors = ["255,154,31", "255,196,107", "255,225,140", "214,110,40"];  // out-of-focus bar lights
+    const colors = ["217,160,102", "240,212,166", "250,234,210", "160,105,60"];  // out-of-focus lights: caramel, cream, cognac
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.clientWidth; H = cv.clientHeight;
