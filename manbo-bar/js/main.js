@@ -537,10 +537,10 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.clientWidth; H = cv.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      parts = Array.from({ length: Math.min(60, Math.floor(W / 20)) }, () => ({
+      parts = Array.from({ length: Math.min(40, Math.floor(W / 30)) }, () => ({  /* dust in the warm bulb light */
         x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 4,
         v: 0.2 + Math.random() * 0.8, s: Math.random() * Math.PI * 2,
-        c: colors[Math.floor(Math.random() * colors.length)], a: 0.2 + Math.random() * 0.5
+        c: colors[Math.floor(Math.random() * colors.length)], a: 0.12 + Math.random() * 0.35
       }));
     };
     const draw = () => {

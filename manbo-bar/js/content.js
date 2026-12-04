@@ -258,7 +258,7 @@ window.MANBO = {
      Add a photo later: put it in /images and set src: "images/your-photo.jpg".
      Alt text (altHe / altEn) is REQUIRED by accessibility law.               */
   gallery: [
-    { src: "", icon: "🫛", altHe: "אדממה של הבר", altEn: "Bar edamame", subHe: "הכי מוזמן · 38 ₪", subEn: "Most ordered · ₪38" },
+    { src: "", icon: "🥗", altHe: "אדממה של הבר", altEn: "Bar edamame", subHe: "הכי מוזמן · 38 ₪", subEn: "Most ordered · ₪38" },
     { src: "", icon: "🍔", altHe: "באן שניצל קוריאני", altEn: "Korean schnitzel bun", subHe: "הכי מוזמן · 68 ₪", subEn: "Most ordered · ₪68" },
     { src: "", icon: "🌅", altHe: "Ariel Sunset", altEn: "Ariel Sunset", subHe: "קוקטייל · 52 ₪", subEn: "Cocktail · ₪52" },
     { src: "", icon: "🌭", altHe: "נקניקיית השף בלחמנייה", altEn: "Chef's sausage in a bun", subHe: "הכי מוזמן · 46 ₪", subEn: "Most ordered · ₪46" },
