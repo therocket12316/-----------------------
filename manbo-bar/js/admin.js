@@ -7,7 +7,7 @@
   "use strict";
 
   /* Direct publishing: the admin page saves straight to the site's GitHub repository and
-     Netlify puts it online by itself (~1 minute). Fill this in once at launch (README → "Direct
+     the hosting (any host that deploys from GitHub) puts it online by itself (~1 minute). Fill this in once at launch (README → "Direct
      publishing"). The token is NOT stored here: the admin types it once on their own device. */
   const PUBLISH_DEFAULTS = { repo: "", branch: "main", dir: "" };
   const PUBLISH_KEY = "manbo-admin-publish";
@@ -38,6 +38,55 @@
   } catch (e) { /* broken draft: start from the site */ }
   if (!S.photos) S.photos = [];
   if (!S.about) S.about = { he: [], en: [] };
+  (function upgradeDraft() {
+    const fill = (to, from) => Object.keys(from).forEach((k) => {
+      if (to[k] === undefined) to[k] = clone(from[k]);
+      else if (from[k] && typeof from[k] === "object" && !Array.isArray(from[k]) && to[k] && typeof to[k] === "object") fill(to[k], from[k]);
+    });
+    fill(S.info, PUBLISHED.info);
+    const clean = (o) => Object.keys(o).forEach((k) => {
+      if (typeof o[k] === "string" && o[k].includes("[REPLACE")) o[k] = "";
+      else if (o[k] && typeof o[k] === "object") clean(o[k]);
+    });
+    clean(S.info);
+  })();
+  const filled = (v) => v !== undefined && v !== null && String(v).trim() !== "" && !String(v).includes("[REPLACE");
+  /* Legal must-haves before going live. Shown in "פרטי הבר" and on the publish tab. */
+  function legalChecks() {
+    const I = S.info, A = I.accessibilityContact || {}, at = I.accessibilityAtBar || {};
+    const checked = Date.parse(I.accessibilityChecked || "");
+    return [
+      { ok: filled(I.businessName), text: "שם העסק החוקי (חוק הגנת הצרכן)" },
+      { ok: filled(I.companyId), text: "מספר ח.פ. / ע.מ." },
+      { ok: filled(I.email), text: "אימייל לפניות (פרטיות ונגישות)" },
+      { ok: filled(A.name), text: "שם רכז/ת הנגישות" },
+      { ok: filled(at.he) && filled(at.en), text: "הסדרי הנגישות בבר עצמו, בעברית ובאנגלית" },
+      { ok: !!checked && Date.now() - checked < 365 * 864e5, text: "בדיקת נגישות מהשנה האחרונה" },
+      { ok: !I.kosher || filled(I.kosherBy), text: "גוף הכשרות (כשמסומן \"בר כשר\")" },
+      { ok: filled(I.hosting && I.hosting.he), text: "ספק האחסון (אחרי שמחליטים איפה האתר יושב)" },
+      { ok: /^9725\d{8}$/.test(I.whatsapp || ""), text: "מספר וואטסאפ תקין להזמנות" },
+      { ok: (S.photos || []).every((p) => !p.src || (filled(p.altHe) && filled(p.altEn))), text: "תיאור (alt) לכל תמונה בגלריה" }
+    ];
+  }
+  const MANUAL = [
+    ["perm", "יש אישור בכתב מהבר לשימוש בשם, בלוגו ובתמונות"],
+    ["kosher", "תעודת הכשרות בתוקף (אם פגה: לבטל את \"בר כשר\")"],
+    ["prices", "המחירים בתפריט עדכניים וכוללים מע\"מ"],
+    ["spam", "הצוות יודע: לא שולחים פרסומות למי שהזמין מקום בלי הסכמה"],
+    ["deal", "תנאי הדיל נבדקו (מוגבל ל-18+, בלי עידוד שתייה מופרזת)"],
+    ["photos18", "אין בתמונות אף אחד שנראה מתחת לגיל 18"],
+    ["lawyer", "עורך/ת דין עבר/ה על דפי הפרטיות והנגישות (מומלץ)"]
+  ];
+  const MANUAL_KEY = "manbo-admin-manual";
+  const legalSummary = (n) => (n ? `⚠️ בדיקה משפטית: חסרים ${n} פרטים` : "✅ בדיקה משפטית: כל הפרטים מולאו");
+  const legalItems = (checks) => checks.map((c) => h("li", null, (c.ok ? "✅ " : "⚠️ ") + c.text));
+  function refreshLegal() { /* keep the checklist live while typing */
+    const ul = $("#legalList"), sum = $("#legalSummary");
+    if (!ul || !sum) return;
+    const checks = legalChecks();
+    ul.replaceChildren(...legalItems(checks));
+    sum.textContent = legalSummary(checks.filter((c) => !c.ok).length);
+  }
 
   const isDirty = () => JSON.stringify(S) !== JSON.stringify(PUBLISHED);
 
@@ -65,6 +114,7 @@
     statusTimer = setTimeout(() => { el.textContent = isDirty() ? "יש שינויים שעוד לא עלו לאתר" : ""; }, 3500);
   }
   function save() {
+    refreshLegal();
     if (!isDirty()) { local.del(DRAFT); setStatus("אין שינויים"); return; }
     const ok = local.set(DRAFT, JSON.stringify({ base: PUB_HASH, data: S }));
     setStatus(ok ? "✓ נשמר כטיוטה במכשיר הזה" : "⚠️ הטיוטה לא נשמרה במכשיר (אולי יותר מדי תמונות). הורידו את הקובץ עכשיו כדי לא לאבד שינויים");
@@ -204,31 +254,63 @@
 
   /* ---------- 1. Bar details ---------- */
   function renderInfo() {
-    const I = S.info;
-    const hasPlaceholder = JSON.stringify(I).includes("[REPLACE]");
+    const I = S.info, A = I.accessibilityContact, AB = I.accessibilityAtBar, HO = I.hosting;
+    const checks = legalChecks(), missing = checks.filter((c) => !c.ok).length;
+    let manual = {};
+    try { manual = JSON.parse(local.get(MANUAL_KEY) || "{}"); } catch (e) { /* ignore */ }
+    const today = new Date().toISOString().slice(0, 10);
     return [
-      hasPlaceholder ? card(null, h("p", { class: "warn" }, "⚠️ יש שדות שמתחילים ב-[REPLACE]. צריך למלא אותם לפני שהאתר עולה לאוויר (חובה לפי חוק).")) : null,
+      details("legal", h("span", { id: "legalSummary" }, legalSummary(missing)),
+        h("p", { class: "muted" }, "מה צריך לפני שהאתר עולה לאוויר. ממלאים בשדות למטה, והרשימה מתעדכנת."),
+        h("ul", { class: "checklist", id: "legalList" }, ...legalItems(checks)),
+        h("h3", null, "דברים שבודקים בעצמכם"),
+        h("div", { class: "checklist" }, ...MANUAL.map(([k, label]) => check(label, manual[k], (v) => {
+          manual[k] = v; local.set(MANUAL_KEY, JSON.stringify(manual));
+        }))),
+        h("p", { class: "muted" }, "הסימונים האלה נשמרים רק במכשיר הזה ולא מופיעים באתר."),
+        h("p", { class: "muted" }, "זו רשימת תזכורות, לא ייעוץ משפטי.")),
       card("פרטי התקשרות", grid(
         field("טלפון (כפי שיוצג באתר)", I.phoneDisplay, setKey(I, "phoneDisplay"), { type: "tel", dir: "ltr" }),
         field("מספר וואטסאפ להזמנות", I.whatsapp, (v) => { I.whatsapp = v.replace(/\D/g, ""); },
           { dir: "ltr", inputmode: "numeric", hint: "972 ואז המספר בלי ה-0 הראשון (לדוגמה: 972587556101)" }),
-        field("קישור לאינסטגרם", I.instagram, setKey(I, "instagram"), { type: "url", dir: "ltr" }),
-        field("קישור לתפריט הדיגיטלי", I.fullMenuUrl, setKey(I, "fullMenuUrl"), { type: "url", dir: "ltr" }),
+        field("אימייל של הבר", I.email, setKey(I, "email"), { type: "email", dir: "ltr", hint: "מופיע בתחתית האתר ובדף הפרטיות" }),
         field("כתובת בעברית", I.address.he, setKey(I.address, "he")),
         field("כתובת באנגלית", I.address.en, setKey(I.address, "en"), { dir: "ltr" }),
         field("מה לחפש בגוגל מפות / וייז", I.mapsQuery, setKey(I, "mapsQuery"), { hint: "בדרך כלל הכתובת בעברית" })
       )),
-      card("פרטים משפטיים",
-        h("p", null, check("בר כשר (יש תעודת כשרות בתוקף)", I.kosher, (v) => { I.kosher = v; })),
-        h("p", { class: "muted" }, "אם התעודה פגה, חובה לבטל את הסימון (חוק איסור הונאה בכשרות)."),
+      card("קישורים", grid(
+        field("אינסטגרם", I.instagram, setKey(I, "instagram"), { type: "url", dir: "ltr" }),
+        field("התפריט הדיגיטלי", I.fullMenuUrl, setKey(I, "fullMenuUrl"), { type: "url", dir: "ltr" }),
+        field("פרופיל גוגל (Google Maps)", I.googleProfile, setKey(I, "googleProfile"), { type: "url", dir: "ltr", hint: "ריק = לא מוצג" }),
+        field("פייסבוק", I.facebook, setKey(I, "facebook"), { type: "url", dir: "ltr", hint: "ריק = לא מוצג" }),
+        field("טיקטוק", I.tiktok, setKey(I, "tiktok"), { type: "url", dir: "ltr", hint: "ריק = לא מוצג" })
+      )),
+      card("כשרות",
+        h("p", null, check("בר כשר (יש תעודת כשרות בתוקף)", I.kosher, (v) => { I.kosher = v; render(); })),
+        I.kosher ? grid(field("בהשגחת", I.kosherBy, setKey(I, "kosherBy"), { hint: "לדוגמה: הרבנות אריאל. מופיע בתחתית האתר" })) : null,
+        h("p", { class: "muted" }, "בלי הסימון, המילה \"כשר\" יורדת מכל האתר. אם התעודה פגה, חובה לבטל אותו (חוק איסור הונאה בכשרות).")),
+      card("פרטי העסק (חובה לפי חוק)", grid(
+        field("שם העסק החוקי", I.businessName, setKey(I, "businessName"), { hint: "כמו ברישום: חברה בע\"מ או שם העוסק" }),
+        field("ח.פ. / ע.מ.", I.companyId, setKey(I, "companyId"), { dir: "ltr", inputmode: "numeric" }),
+        field("ספק האחסון בעברית", HO.he, setKey(HO, "he"), { hint: "לדוגמה: Netlify Inc., ארה\"ב. ריק = נוסח כללי" }),
+        field("ספק האחסון באנגלית", HO.en, setKey(HO, "en"), { dir: "ltr", hint: "e.g. Netlify Inc., USA" }),
+        field("כמה חודשים שומרים הודעות הזמנה", I.retentionMonths, (v) => { I.retentionMonths = Math.max(1, parseInt(v, 10) || 12); },
+          { type: "number", inputmode: "numeric", dir: "ltr", hint: "מופיע בדף הפרטיות. ברירת מחדל: 12" })
+      )),
+      card("נגישות",
         grid(
-          field("שם העסק החוקי / ח.פ. או ע.מ.", I.businessName, setKey(I, "businessName"), { wide: true }),
-          field("רכז/ת נגישות: שם", I.accessibilityContact.name, setKey(I.accessibilityContact, "name")),
-          field("רכז/ת נגישות: טלפון", I.accessibilityContact.phone, setKey(I.accessibilityContact, "phone"), { type: "tel", dir: "ltr" }),
-          field("רכז/ת נגישות: אימייל", I.accessibilityContact.email, setKey(I.accessibilityContact, "email"), { type: "email", dir: "ltr" })
-        )),
+          field("רכז/ת נגישות: שם", A.name, setKey(A, "name"), { hint: "ריק = \"צוות הבר\"" }),
+          field("רכז/ת נגישות: טלפון", A.phone, setKey(A, "phone"), { type: "tel", dir: "ltr", hint: "ריק = הטלפון של הבר" }),
+          field("רכז/ת נגישות: אימייל", A.email, setKey(A, "email"), { type: "email", dir: "ltr", hint: "ריק = האימייל של הבר" }),
+          field("תאריך בדיקת הנגישות האחרונה", I.accessibilityChecked, setKey(I, "accessibilityChecked"),
+            { type: "date", dir: "ltr", hint: "בודקים שוב אחרי שינוי גדול, ולפחות פעם בשנה" }),
+          field("הסדרי נגישות בבר, בעברית", AB.he, setKey(AB, "he"), { wide: true, textarea: true,
+            hint: "מה באמת יש: כניסה בלי מדרגות? שירותי נכים? חניה נגישה קרובה? שולחנות נמוכים? כלבי שירות?" }),
+          field("הסדרי נגישות בבר, באנגלית", AB.en, setKey(AB, "en"), { wide: true, textarea: true, dir: "ltr" })
+        ),
+        h("div", { class: "row" }, btn("📅 נבדק היום", "עדכון תאריך הבדיקה להיום", () => { I.accessibilityChecked = today; save(); render(); }))),
       card("טקסט \"ברוכים הבאים\"",
-        h("p", { class: "muted" }, "שתי פסקאות קצרות. שדה ריק = הטקסט המקורי של האתר."),
+        h("p", { class: "muted" }, "שתי פסקאות קצרות. שדה ריק = הטקסט המקורי של האתר. כדאי לבדוק עם הבר שהתיאור נכון (מדפים מוארים, קוקטיילים מול העיניים, מוזיקה)."),
         grid(
           ...[0, 1].map((k) => field(`פסקה ${k + 1} בעברית`, S.about.he[k], (v) => { S.about.he[k] = v; }, { wide: true, textarea: true })),
           ...[0, 1].map((k) => field(`פסקה ${k + 1} באנגלית`, S.about.en[k], (v) => { S.about.en[k] = v; }, { wide: true, textarea: true, dir: "ltr" }))))
@@ -517,7 +599,7 @@
     }
   }
 
-  /* ---------- direct publishing (GitHub API → Netlify auto-deploy) ---------- */
+  /* ---------- direct publishing (GitHub API → the host auto-deploys) ---------- */
   function pubCfg() {
     let c = {};
     try { c = JSON.parse(local.get(PUBLISH_KEY) || "{}"); } catch (e) { c = {}; }
@@ -619,7 +701,8 @@
     const wa = S.info.whatsapp || "";
     const problems = [];
     if (!/^9725\d{8}$/.test(wa)) problems.push("מספר הוואטסאפ לא בפורמט 9725XXXXXXXX, אז כפתור ההזמנה לא יעבוד.");
-    if (JSON.stringify(S).includes("[REPLACE]")) problems.push("עדיין יש שדות [REPLACE] בפרטי הבר.");
+    const missing = legalChecks().filter((c) => !c.ok);
+    if (missing.length) problems.push(`חסרים ${missing.length} פרטים משפטיים (${missing.map((c) => c.text).join(", ")}). אפשר לפרסם, אבל צריך למלא לפני שהאתר עולה לאוויר. הרשימה בלשונית "פרטי הבר".`);
     const direct = canPublish();
     const dirtyNote = h("span", { class: "muted" }, isDirty() ? "יש שינויים שעוד לא עלו לאתר" : "אין שינויים מהגרסה שבאתר");
     return [

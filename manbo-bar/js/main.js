@@ -123,10 +123,34 @@
     const w = $("#wazeLink"); if (w) w.href = "https://waze.com/ul?q=" + q + "&navigate=yes";
     const fm = $("#fullMenuLink"); if (fm) { fm.hidden = !i.fullMenuUrl; fm.href = i.fullMenuUrl || "#"; }
     const p = $("#phoneLink"); if (p) { p.textContent = i.phoneDisplay; p.href = "tel:+" + i.whatsapp; }
+    /* [data-info="a.b|c"] = a field from content.js (the first filled one of the alternatives).
+       data-fallback = text when empty. data-tpl="(x {v})" wraps the value. data-format="date".
+       data-link="mail" / "tel" / "wa" turns it into a link. data-hide-empty hides the closest
+       [data-hide-wrap] or <li>. "[REPLACE]..." counts as empty. */
     $$("[data-info]").forEach((el) => {
-      const v = el.dataset.info.split(".").reduce((o, k) => (o ? o[k] : ""), i);
-      el.textContent = v ?? "";
+      let v = "";
+      el.dataset.info.split("|").some((path) => {
+        const x = path.split(".").reduce((o, k) => (o ? o[k] : ""), i);
+        if (filled(x)) { v = String(x); return true; }
+        return false;
+      });
+      const wrap = el.closest("[data-hide-wrap]") || el.closest("li");
+      if ("hideEmpty" in el.dataset && wrap) wrap.hidden = !v;
+      if (!v) { el.textContent = el.dataset.fallback || ""; return; }
+      let shown = v;
+      if (el.dataset.format === "date") {
+        const d = new Date(v + "T12:00:00");
+        if (!isNaN(d)) shown = d.toLocaleDateString(lang === "he" ? "he-IL" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+      }
+      if (el.dataset.tpl) shown = el.dataset.tpl.replace("{v}", shown);
+      const L = el.dataset.link;
+      if (L === "mail") el.innerHTML = `<a class="text-link" href="mailto:${esc(v)}" dir="ltr">${esc(shown)}</a>`;
+      else if (L === "tel") el.innerHTML = `<a class="text-link" href="tel:${esc(v.replace(/[^\d+]/g, "").replace(/^0/, "+972"))}" dir="ltr">${esc(shown)}</a>`;
+      else if (L === "wa") el.innerHTML = `<a class="text-link" href="https://wa.me/${esc(i.whatsapp)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(shown)}<span class="sr-only"> ${esc(t("newTab"))}</span></a>`;
+      else el.textContent = shown;
     });
+    renderBizLine();
+    renderKosher();
     const body = $("#hoursTable tbody");
     if (body) {
       const now = new Date().getDay();
@@ -162,10 +186,47 @@
     el.textContent = "";
   }
 
+  /* ---------------- BUSINESS DETAILS (Consumer Protection) + extra links ---------------- */
+  const filled = (v) => v !== undefined && v !== null && String(v).trim() !== "" && !String(v).includes("[REPLACE]");
+  function renderBizLine() {
+    const el = $("#bizLine");
+    if (!el || !C) return;
+    const i = C.info, parts = [];
+    if (filled(i.businessName)) parts.push(esc(i.businessName));
+    if (filled(i.companyId)) parts.push(esc(t("companyId")) + " " + `<span dir="ltr">${esc(i.companyId)}</span>`);
+    if (i.address && filled(i.address[lang])) parts.push(esc(i.address[lang]));
+    if (filled(i.phoneDisplay)) parts.push(`<a class="text-link" href="tel:+${esc(i.whatsapp)}" dir="ltr">${esc(i.phoneDisplay)}</a>`);
+    if (filled(i.email)) parts.push(`<a class="text-link" href="mailto:${esc(i.email)}" dir="ltr">${esc(i.email)}</a>`);
+    if (i.kosher && filled(i.kosherBy)) parts.push(esc(fill(t("kosherBy"), { by: i.kosherBy })));
+    el.innerHTML = parts.join(" · ");
+    const nav = $(".site-footer .footer-links");
+    if (nav) {
+      $$("[data-extra-link]", nav).forEach((a) => a.remove());
+      [["googleProfile", "Google"], ["facebook", "Facebook"], ["tiktok", "TikTok"]].forEach(([k, label]) => {
+        if (!filled(i[k])) return;
+        const a = document.createElement("a");
+        a.href = i[k]; a.target = "_blank"; a.rel = "noopener noreferrer"; a.dataset.extraLink = "1";
+        a.innerHTML = `${label} <span class="sr-only">${esc(t("newTab"))}</span>`;
+        nav.appendChild(a);
+      });
+    }
+  }
+
+  /* Kashrut Fraud Prohibition Law: the word "kosher" appears only while info.kosher is true. */
+  function renderKosher() {
+    if (!C || C.info.kosher) return;
+    $$("[data-i18n=heroEyebrow]").forEach((el) => { el.textContent = t("heroEyebrowPlain"); });
+    const p1 = $("#aboutP1");
+    if (p1 && !(C.about && C.about[lang] && filled(C.about[lang][0]))) p1.textContent = t("aboutP1Plain");
+    const strip = (x) => x.replace(/בר כשר/g, "בר").replace(/Kosher Bar/g, "Bar").replace(/kosher bar/g, "bar");
+    document.title = strip(document.title);
+    $$('meta[name="description"], meta[property="og:title"], meta[property="og:description"]').forEach((m) => { m.content = strip(m.content); });
+  }
+
   function renderMarquee() {
     const tr = $("#marqueeTrack");
     if (!tr) return;
-    const words = t("marquee");
+    const words = t("marquee").filter((w) => (C && C.info.kosher) || !/כשר|kosher/i.test(w));
     const chunk = words.map((w) => `<span>${esc(w)}</span><span class="star">✦</span>`).join("");
     tr.innerHTML = chunk.repeat(4);
   }
@@ -238,7 +299,13 @@
     if (!C) return;
     const paras = C.about && C.about[lang] ? C.about[lang].filter((s) => s && s.trim()) : [];
     if (paras[0]) $("#aboutP1") && ($("#aboutP1").textContent = paras[0]);
-    if (paras[1]) $("#aboutP2") && ($("#aboutP2").textContent = paras[1]);
+    const p2 = $("#aboutP2");
+    if (p2) {
+      /* The built-in text says "open every day except Friday": only keep it while that's true. */
+      const H = C.info.hours, usual = [0, 1, 2, 3, 4, 6].every((d) => H[d]) && !H[5];
+      if (paras[1]) p2.textContent = paras[1];
+      else if (!usual) p2.textContent = t("aboutP2Generic");
+    }
     const count = (catId, skip) => {
       const cat = C.menu.find((c) => c.id === catId);
       return cat ? cat.sections.filter((s) => !skip(s)).reduce((n, s) => n + s.items.length, 0) : 0;
@@ -256,15 +323,18 @@
     const i = C.info, DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const data = {
       "@context": "https://schema.org", "@type": "BarOrPub", name: "Manbo", alternateName: "מנבו",
-      telephone: "+" + i.whatsapp, url: location.origin + location.pathname, sameAs: [i.instagram],
+      telephone: "+" + i.whatsapp, url: location.origin + location.pathname,
+      sameAs: [i.instagram, i.googleProfile, i.facebook, i.tiktok].filter(filled),
       address: { "@type": "PostalAddress", streetAddress: i.address.he, addressLocality: "Ariel", addressCountry: "IL" },
-      acceptsReservations: true, servesCuisine: ["Bar food", "Kosher"], priceRange: "₪₪",
+      acceptsReservations: true, servesCuisine: i.kosher ? ["Bar food", "Kosher"] : ["Bar food"], priceRange: "₪₪",
       openingHoursSpecification: Object.entries(i.hours).filter(([, h]) => h).map(([d, h]) => ({
         "@type": "OpeningHoursSpecification", dayOfWeek: DAY[d], opens: h.open,
         closes: h.close === "late" ? (i.lateCloseAssumed || "02:00") : h.close
       }))
     };
     if (i.fullMenuUrl) data.hasMenu = i.fullMenuUrl;
+    if (filled(i.email)) data.email = i.email;
+    if (filled(i.businessName)) data.legalName = i.businessName;
     const s = document.createElement("script");
     s.type = "application/ld+json"; s.id = "schemaBar"; s.textContent = JSON.stringify(data);
     document.head.appendChild(s);

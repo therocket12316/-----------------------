@@ -1,8 +1,8 @@
 /* =====================================================================
    MANBO BAR — ALL EDITABLE CONTENT LIVES IN THIS FILE
    ---------------------------------------------------------------------
-   Anything marked [REPLACE] is a placeholder. Search this file for
-   "REPLACE" to find every item that needs real information.
+   Empty "" fields are not shown on the site (or show a safe default).
+   The admin page → פרטי הבר → בדיקה משפטית lists what must be filled before launch.
    Prices must INCLUDE VAT (Israeli Consumer Protection Law).
    ===================================================================== */
 
@@ -36,14 +36,31 @@ window.MANBO = {
       6: { open: "19:00", close: "late" }
     },
     lateCloseAssumed: "01:00",          // Real closing is ~01:00–02:00 depending on the night. 01:00 = never wrongly says "open".
-    kosher: true,                        // Confirmed: valid kashrut certificate
-    // Legal contact for the accessibility statement (REQUIRED by Israeli regulations)
-    accessibilityContact: {
-      name: "[REPLACE] שם רכז/ת הנגישות",
-      phone: "[REPLACE] 050-000-0000",
-      email: "[REPLACE] accessibility@example.com"
+    kosher: true,                        // Confirmed: valid kashrut certificate. If it lapses: set false (site stops saying "kosher")
+    kosherBy: "",                        // Who supervises, e.g. "הרבנות הראשית אריאל" (optional, shown in the footer)
+
+    /* ---- Business details (Consumer Protection Law: show the full business identity) ---- */
+    businessName: "",                    // Legal name, e.g. "מנבו בע״מ"            [REQUIRED before launch]
+    companyId: "",                       // ח.פ. / ע.מ. number                       [REQUIRED before launch]
+    email: "",                           // Contact email                            [REQUIRED before launch]
+
+    /* ---- Accessibility (Equal Rights regulations 2013) ---- */
+    accessibilityContact: {              // Accessibility coordinator               [REQUIRED before launch]
+      name: "",
+      phone: "",
+      email: ""
     },
-    businessName: "[REPLACE] Legal business name / ח.פ. or ע.מ."
+    accessibilityAtBar: { he: "", en: "" },  // Entrance, restroom, parking, tables, service dogs [REQUIRED]
+    accessibilityChecked: "2026-12-04",      // Date of the last accessibility check of the site
+
+    /* ---- Privacy (Privacy Protection Law + Amendment 13) ---- */
+    hosting: { he: "", en: "" },         // Hosting provider + country, e.g. "Netlify (ארה״ב)". Empty = generic text
+    retentionMonths: 12,                 // How long booking messages are kept on the bar's phone
+
+    /* ---- More links (optional, shown in the footer when filled) ---- */
+    googleProfile: "",                   // Google Business profile / reviews link
+    facebook: "",
+    tiktok: ""
   },
 
   /* ---------- 2. MENU (real menu, from their Vardo menu, Dec 2026) ----------

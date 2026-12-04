@@ -1,4 +1,4 @@
-# Netlify security + caching headers (read automatically when the folder is deployed to Netlify).
+# Security + caching headers. Read automatically by Netlify and Cloudflare Pages. On other hosts (Vercel, GitHub Pages) set the same rules in their settings, see README.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

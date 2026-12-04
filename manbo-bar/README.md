@@ -1,7 +1,7 @@
 # 🍸 Manbo Bar — Website
 
 A dark-neon, Hebrew + English website for Manbo bar.
-No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
+No server, no monthly cost. It runs on any free static hosting (Netlify, Cloudflare Pages, Vercel, GitHub Pages). **Hosting is not decided yet**: nothing in the site depends on one host.
 
 ---
 
@@ -12,10 +12,10 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 | `admin.html` | **Admin page** for the bar owner (see "Admin page" below) | ❌ No (only to change the code) |
 | `js/content.js` | **All bar info**: phone, address, hours, menu, events, photos | ✅ **Yes, this is the only file you normally edit** (or use `admin.html`) |
 | `images/` | Put the bar's photos here. `images/art/` = demo neon pictures, `og.jpg` = link preview image, `icon.svg` = tab icon | ✅ Yes |
-| `_headers` | Security + caching rules, read automatically by Netlify | ❌ No |
+| `_headers` | Security + caching rules, read automatically by Netlify and Cloudflare Pages (see "Hosting") | ❌ No |
 | `index.html` | The main page | ❌ No |
-| `accessibility.html` | Accessibility statement (required by law) | Only the `[REPLACE]` part |
-| `privacy.html` | Privacy policy + terms of use | ❌ No |
+| `accessibility.html` | Accessibility statement (required by law). Coordinator, bar accessibility and check date come from `content.js` | ❌ No (use the admin page) |
+| `privacy.html` | Privacy policy + terms of use. Business name, ח.פ., email, hosting and retention come from `content.js` | ❌ No (use the admin page) |
 | `css/style.css` | Colors and design | ❌ No |
 | `js/main.js`, `js/i18n.js` | Site logic + interface text | ❌ No |
 
@@ -43,25 +43,40 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 
 ## ✅ Checklist BEFORE going live (after they buy)
 
-**Legal — do not skip:**
+**Legal — do not skip.** The admin page → **פרטי הבר → בדיקה משפטית** shows what's still missing (✅ / ⚠️). Everything below is filled in there, no code:
+
+| Ask the bar for | Admin field | Shows on |
+|---|---|---|
+| Legal business name + **ח.פ. / ע.מ.** | פרטי העסק | Footer of every page, privacy page |
+| **Email** | פרטי התקשרות | Footer, privacy + accessibility pages |
+| **Kashrut supervisor** (e.g. הרבנות אריאל) | כשרות → בהשגחת | Footer |
+| **Accessibility coordinator** (empty = "צוות הבר" + bar phone) | נגישות | Accessibility page |
+| **Accessibility at the bar** (entrance, restroom, parking, tables, service dogs) | נגישות → הסדרי נגישות | Accessibility page |
+| Date of the last accessibility check (button "נבדק היום") | נגישות | Accessibility page |
+| **Hosting provider** (once you choose) | פרטי העסק → ספק האחסון | Privacy page (empty = generic wording) |
+| How long booking messages are kept (default 12 months) | פרטי העסק | Privacy page |
+| Google / Facebook / TikTok links (optional) | קישורים | Footer + Google data |
+
+Things only people can do (tick them in the same checklist; ticks stay on that device only):
 - [ ] Get **written permission** (even a WhatsApp message) from the bar to use their photos, logo and name
-- [ ] Fill the **accessibility coordinator** name/phone/email in `content.js` → `accessibilityContact`
-- [ ] Fill the **accessibility at the bar** paragraph in `accessibility.html` (search `[REPLACE]`, in both Hebrew and English)
-- [ ] Fill the **legal business name / ח.פ.** in `content.js` → `businessName`
-- [ ] Ask the bar to confirm the **menu prices are current** (prices include VAT)
+- [ ] **Kosher:** certificate valid. If it lapses, untick "בר כשר": the word "כשר" disappears from the whole site by itself (Kashrut Fraud Prohibition Law)
+- [ ] Bar confirms the **menu prices are current** (prices include VAT)
+- [ ] Bar confirms the **welcome text** is true (glowing shelves, cocktails made in front of you, music late) or rewrites it in the admin
 - [ ] Ask what the **two spirit prices** mean exactly (single/double?) and update the note in `content.js`
 - [ ] Ask which **second Hendrick's** edition they carry (left out for now)
-- [ ] **Kosher:** keep the kashrut certificate valid. If it ever lapses, remove the word "כשר" from the site (Kashrut Fraud Prohibition Law)
+- [ ] Staff know: **no marketing messages** to people who booked, unless they agreed (anti-spam law)
+- [ ] The **deal** ("6 chasers for ₪99") is checked: 18+ only, nothing that pushes heavy drinking
 - [ ] Ask a lawyer to give the legal pages a quick look (recommended, not a must)
 
 **Technical:**
 - [ ] Replace the **demo neon pictures** in the gallery (`images/art/`) with the bar's real photos, or keep them if the bar likes them
-- [ ] In `index.html`, change `og:image` to the full address (e.g. `https://manbo.co.il/images/og.jpg`) so WhatsApp shows the preview picture
+- [ ] Once the address is known: in `index.html`, change `og:image` to the full address (e.g. `https://manbo.co.il/images/og.jpg`) so WhatsApp shows the preview picture
 - [x] Set the bar's **WhatsApp number** in `content.js` → `whatsapp` (done: `972587556101`)
 - [ ] Change the **admin code** from the demo code (see "Admin page") and give it only to the owner
 - [ ] Test the booking button from a phone: it should open WhatsApp with the message ready
-- [ ] Search the whole folder for `REPLACE`: nothing should be left
-- [ ] Put it online (see below) and connect a domain (e.g. `manbo.co.il`, about ₪60–100/year)
+- [ ] Admin → בדיקה משפטית: everything ✅
+- [ ] Choose a host (see "Hosting"), put it online and connect a domain (e.g. `manbo.co.il`, about ₪60–100/year)
+- [ ] After choosing the host: fill **ספק האחסון** in the admin page
 
 ---
 
@@ -69,10 +84,11 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 
 | Law | What the site does |
 |---|---|
-| Accessibility regulations 2013 / IS 5568 (WCAG AA) | Keyboard navigation, screen-reader support, contrast, a11y menu, stop-animations button, accessibility statement. **Automated scan: 0 violations.** |
+| Accessibility regulations 2013 / IS 5568 (WCAG AA) | Keyboard navigation, screen-reader support, contrast, a11y menu, stop-animations button, accessibility statement with coordinator, phone/WhatsApp/email/in person, and the check date. **Automated scan (WCAG 2.1 AA): 0 violations.** |
 | Alcohol advertising restriction law 2012 | Warning "צריכה מופרזת של אלכוהול מסכנת חיים" on every page; 18+ age check; nothing aimed at minors |
-| Privacy Protection Law (incl. Amendment 13) | No cookies, no tracking, no stored personal data; privacy policy page |
-| Consumer Protection Law | Prices shown including VAT |
+| Privacy Protection Law (incl. Amendment 13) | No cookies, no tracking, no stored personal data; privacy policy names the operator, hosting, retention period and a 30-day reply to requests; a short notice under the booking form |
+| Consumer Protection Law | Prices shown including VAT; business name, ח.פ., address, phone and email in the footer |
+| Kashrut Fraud Prohibition Law | The word "כשר" appears only while "בר כשר" is ticked in the admin page, with the supervising body in the footer |
 | Communications law (anti-spam) | No marketing messages without consent (stated in the privacy policy) |
 
 > ⚠️ Rules for posts and content you add later: no photos of anyone who is or looks under 18,
@@ -80,12 +96,18 @@ No server, no monthly cost. It runs on free hosting (GitHub Pages / Netlify).
 
 ---
 
-## 🚀 How to put it online (free, ~10 minutes)
+## 🚀 Hosting (not decided yet)
 
-**Netlify (easiest):**
-1. Go to app.netlify.com/drop
-2. Drag the whole `manbo-bar` folder onto the page
-3. Done. You get a link. Connect the bar's domain under *Domain settings*.
+The site is plain files, so any static host works. For **direct publishing from the admin page**, pick one that deploys from GitHub:
+
+| Host | Free | `_headers` file | Note |
+|---|---|---|---|
+| **Netlify** | ✅ | ✅ read automatically | Easiest. Also has drag-and-drop (app.netlify.com/drop) for a quick test |
+| **Cloudflare Pages** | ✅ | ✅ read automatically | Fast in Israel |
+| **Vercel** | ✅ | ❌ | Copy the rules from `_headers` into a `vercel.json` |
+| **GitHub Pages** | ✅ | ❌ | No custom headers; the site still works |
+
+After choosing: fill **ספק האחסון** in the admin page (privacy policy), set the full `og:image` address, and connect the domain.
 
 **To preview on your computer:** just double-click `index.html`.
 
@@ -134,11 +156,11 @@ The bar owner can edit everything without touching code: **bar details, the welc
 
 Once set up, the owner presses **"🚀 פרסום לאתר"** in the admin page and the site updates by itself in ~1 minute. No files, no work from you. Every publish is saved as a commit in GitHub, so any change can be undone.
 
-**How it works:** admin page → saves to the site's GitHub repository → Netlify sees the change and puts it online.
+**How it works:** admin page → saves to the site's GitHub repository → the host (Netlify / Cloudflare Pages / Vercel / GitHub Pages) sees the change and puts it online.
 
 **One-time setup at launch (~15 min):**
 1. Put the site in **its own GitHub repository** (e.g. `manbo-site`), not this one: the token can then touch only the bar's site, never your recipe site.
-2. In Netlify: *Add new site → Import from Git* → pick that repository (base directory: empty, or `manbo-bar` if you keep the folder).
+2. At the host: connect it to that repository (Netlify: *Import from Git* · Cloudflare Pages: *Connect to Git* · Vercel: *Import project* · GitHub Pages: *Settings → Pages*). Build command: none. Folder: the site folder.
 3. In GitHub: *Settings → Developer settings → Fine-grained tokens → Generate*: only that repository, permission **Contents: Read and write**, expiry 1 year.
 4. On the owner's phone: admin page → **שמירה ופרסום → הגדרות פרסום ישיר**: fill in the repository (`owner/manbo-site`), branch (`main`), folder, paste the token → **בדיקת חיבור** should say ✓.
 5. Put a reminder in your calendar to renew the token before it expires.
