@@ -532,31 +532,38 @@
   if (cv) {
     const ctx = cv.getContext("2d");
     let W, H, parts = [], raf = null;
-    const colors = ["255,154,31", "255,207,110", "255,225,77"];  // warm amber "Edison bulb" sparks
+    const colors = ["255,154,31", "255,196,107", "255,225,140", "214,110,40"];  // out-of-focus bar lights
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.clientWidth; H = cv.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      parts = Array.from({ length: Math.min(40, Math.floor(W / 30)) }, () => ({  /* dust in the warm bulb light */
-        x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 4,
-        v: 0.2 + Math.random() * 0.8, s: Math.random() * Math.PI * 2,
-        c: colors[Math.floor(Math.random() * colors.length)], a: 0.12 + Math.random() * 0.35
+      parts = Array.from({ length: Math.min(22, Math.max(10, Math.floor(W / 60))) }, () => ({  /* soft bokeh discs */
+        x: Math.random() * W, y: Math.random() * H, r: 14 + Math.random() * Math.min(70, W / 10),
+        vx: (Math.random() - 0.5) * 0.25, vy: -0.08 - Math.random() * 0.22, s: Math.random() * Math.PI * 2,
+        c: colors[Math.floor(Math.random() * colors.length)], a: 0.09 + Math.random() * 0.2
       }));
     };
-    const draw = () => {
+    const paint = (move) => {
       ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
       parts.forEach((p) => {
-        p.y -= p.v; p.s += 0.02; p.x += Math.sin(p.s) * 0.3;
-        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${p.c},${p.a})`; ctx.shadowColor = `rgba(${p.c},1)`; ctx.shadowBlur = 12; ctx.fill();
+        if (move) {
+          p.x += p.vx; p.y += p.vy; p.s += 0.01;
+          if (p.y < -p.r) { p.y = H + p.r; p.x = Math.random() * W; }
+          if (p.x < -p.r) p.x = W + p.r; else if (p.x > W + p.r) p.x = -p.r;
+        }
+        const a = p.a * (0.8 + 0.2 * Math.sin(p.s));
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, `rgba(${p.c},${a})`); g.addColorStop(0.82, `rgba(${p.c},${a})`); g.addColorStop(1, `rgba(${p.c},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       });
-      raf = requestAnimationFrame(draw);
+      ctx.globalCompositeOperation = "source-over";
     };
+    const draw = () => { paint(true); raf = requestAnimationFrame(draw); };
     const run = () => {
       cancelAnimationFrame(raf); raf = null;
       resize();
-      if (reducedMotion() || document.hidden) { ctx.clearRect(0, 0, W, H); return; }
+      if (reducedMotion() || document.hidden) { paint(false); return; }  /* still lights, no movement */
       draw();
     };
     window.addEventListener("resize", run);
