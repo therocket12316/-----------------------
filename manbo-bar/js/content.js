@@ -60,7 +60,13 @@ window.MANBO = {
     /* ---- More links (optional, shown in the footer when filled) ---- */
     googleProfile: "",                   // Google Business profile / reviews link
     facebook: "",
-    tiktok: ""
+    tiktok: "",
+
+    /* ---- Visitor statistics WITHOUT cookies (empty id = off) ----
+       provider: "cloudflare" (id = the token from Cloudflare Web Analytics)
+              or "plausible"  (id = the site's domain, e.g. manbo.co.il)
+       dashboard: link to the stats page, shown as a button in admin.html */
+    analytics: { provider: "cloudflare", id: "", dashboard: "" }
   },
 
   /* ---------- 2. MENU (real menu, from their Vardo menu, Dec 2026) ----------

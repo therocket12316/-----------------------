@@ -160,6 +160,9 @@
     });
     renderBizLine();
     renderKosher();
+    const stats = statsName();
+    $$("[data-if-analytics]").forEach((el) => { el.hidden = (el.dataset.ifAnalytics === "on") !== !!stats; });
+    $$("[data-analytics-name]").forEach((el) => { el.textContent = stats; });
     const body = $("#hoursTable tbody");
     if (body) {
       const now = new Date().getDay();
@@ -197,6 +200,24 @@
 
   /* ---------------- BUSINESS DETAILS (Consumer Protection) + extra links ---------------- */
   const filled = (v) => v !== undefined && v !== null && String(v).trim() !== "" && !String(v).includes("[REPLACE]");
+
+  /* ---------------- VISITOR STATISTICS (no cookies) ----------------
+     Loads only when an id is set in content.js / admin, and never in preview, on a local
+     test server (localhost) or when the page is opened as a file. */
+  const STATS = {
+    cloudflare: { name: "Cloudflare Web Analytics", src: "https://static.cloudflareinsights.com/beacon.min.js", attr: (id) => ["data-cf-beacon", JSON.stringify({ token: id })] },
+    plausible: { name: "Plausible Analytics", src: "https://plausible.io/js/script.js", attr: (id) => ["data-domain", id] }
+  };
+  const statsCfg = () => { const a = C && C.info.analytics; return a && STATS[a.provider] && filled(a.id) ? a : null; };
+  const statsName = () => { const a = statsCfg(); return a ? STATS[a.provider].name : ""; };
+  (function startStats() {
+    const a = statsCfg();
+    if (!a || !/^https?:$/.test(location.protocol) || /(^|\.)localhost$/.test(location.hostname) || /[?&]preview=1\b/.test(location.search)) return;
+    const P = STATS[a.provider], s = document.createElement("script");
+    s.defer = true; s.id = "statsScript"; s.src = P.src;
+    s.setAttribute(...P.attr(a.id.trim()));
+    document.head.appendChild(s);
+  })();
   function renderBizLine() {
     const el = $("#bizLine");
     if (!el || !C) return;

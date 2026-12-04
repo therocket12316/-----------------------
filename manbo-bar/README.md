@@ -88,7 +88,7 @@ Things only people can do (tick them in the same checklist; ticks stay on that d
 |---|---|
 | Accessibility regulations 2013 / IS 5568 (WCAG AA) | Keyboard navigation, screen-reader support, contrast, a11y menu, stop-animations button, accessibility statement with coordinator, phone/WhatsApp/email/in person, and the check date. **Automated scan (WCAG 2.1 AA): 0 violations.** |
 | Alcohol advertising restriction law 2012 | Warning "צריכה מופרזת של אלכוהול מסכנת חיים" on every page; 18+ age check; nothing aimed at minors |
-| Privacy Protection Law (incl. Amendment 13) | No cookies, no tracking, no stored personal data; privacy policy names the operator, hosting, retention period and a 30-day reply to requests; a short notice under the booking form |
+| Privacy Protection Law (incl. Amendment 13) | No cookies, no tracking, no stored personal data; optional visitor stats **without cookies** (no consent banner needed), described in the privacy policy only when switched on; privacy policy names the operator, hosting, retention period and a 30-day reply to requests; a short notice under the booking form |
 | Consumer Protection Law | Prices shown including VAT; business name, ח.פ., address, phone and email in the footer |
 | Kashrut Fraud Prohibition Law | The word "כשר" appears only while "בר כשר" is ticked in the admin page, with the supervising body in the footer |
 | Communications law (anti-spam) | No marketing messages without consent (stated in the privacy policy) |
@@ -112,6 +112,23 @@ The site is plain files, so any static host works. For **direct publishing from 
 After choosing: fill **ספק האחסון** in the admin page (privacy policy), set the full `og:image` address, and connect the domain.
 
 **To preview on your computer:** just double-click `index.html`.
+
+---
+
+## 📊 Visitor statistics (no cookies)
+
+Off until an id is filled in: admin page → **שמירה ופרסום → סטטיסטיקת ביקורים**. The card has the setup steps.
+
+| Service | Cost | What to paste |
+|---|---|---|
+| **Cloudflare Web Analytics** (recommended) | Free, works on any host | The `token` from the JS snippet |
+| **Plausible** | ~$9/month | The site's domain |
+
+- No cookies, nobody identified → **no cookie banner needed**. The privacy policy adds a paragraph about it by itself.
+- It never runs in preview, on `localhost` or in the single-file demo, so your tests don't count as visits.
+- On Cloudflare Pages you can instead switch Web Analytics on in their dashboard and leave the admin field empty.
+- `_headers` already allows both services.
+- **Google Analytics is not used**: it needs cookies, a consent banner and a policy change.
 
 ---
 

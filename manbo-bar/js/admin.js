@@ -701,6 +701,41 @@
     b.onclick = direct ? publishNow : exportFile;
   }
 
+  /* Visitor statistics without cookies (Cloudflare Web Analytics or Plausible). */
+  function statsCard() {
+    const A = S.info.analytics || (S.info.analytics = { provider: "cloudflare", id: "", dashboard: "" });
+    const on = !!(A.id && A.id.trim());
+    const sel = h("select", { onchange: (e) => { A.provider = e.target.value; save(); render(); } },
+      h("option", { value: "cloudflare" }, "Cloudflare Web Analytics (חינם)"),
+      h("option", { value: "plausible" }, "Plausible (בתשלום, כ-9$ לחודש)"));
+    sel.value = A.provider;
+    const cf = A.provider === "cloudflare";
+    return card("📊 סטטיסטיקת ביקורים (בלי עוגיות)",
+      h("p", { class: on ? "" : "muted" }, !on ? "כבוי. ממלאים את הקוד למטה ומפרסמים, והספירה מתחילה."
+        : JSON.stringify(A) === JSON.stringify((PUBLISHED.info || {}).analytics) ? "✅ פעיל: האתר סופר ביקורים."
+        : "✅ מוגדר. הספירה תתחיל אחרי פרסום השינויים."),
+      h("p", { class: "muted" }, "סופר כמה נכנסו, לאילו עמודים, מאיזו מדינה ומאיזה מכשיר. בלי עוגיות, בלי לזהות אף אחד, ובלי באנר הסכמה. מדיניות הפרטיות מתעדכנת לבד."),
+      grid(
+        h("label", { class: "f" }, h("span", null, "שירות"), sel),
+        field(cf ? "קוד האתר (token)" : "הדומיין של האתר", A.id, (v) => { A.id = v.trim(); refreshLegal(); },
+          { dir: "ltr", ph: cf ? "לדוגמה: 3f2a9c…" : "manbo.co.il", hint: "ריק = כבוי" }),
+        field("קישור ללוח הסטטיסטיקה (לא חובה)", A.dashboard, setKey(A, "dashboard"), { type: "url", dir: "ltr", wide: true })),
+      A.dashboard ? h("p", null, h("a", { class: "btn", href: A.dashboard, target: "_blank", rel: "noopener" }, "📊 לצפייה בסטטיסטיקה")) : null,
+      details("stats-how", h("h3", null, "איך מקבלים את הקוד? (פעם אחת, כ-5 דקות)"),
+        cf
+          ? h("ol", { class: "steps" },
+              h("li", null, "נכנסים ל-dash.cloudflare.com ופותחים חשבון חינם (או נכנסים לקיים)."),
+              h("li", null, "בתפריט: Analytics & Logs ← Web Analytics ← Add a site."),
+              h("li", null, "כותבים את כתובת האתר, ובוחרים באפשרות להתקין קטע קוד (JS snippet)."),
+              h("li", null, "מעתיקים מהקטע רק את הערך של token (מחרוזת אותיות ומספרים) ומדביקים כאן."),
+              h("li", null, "את קישור הדף שבו רואים את הנתונים אפשר להדביק ב\"קישור ללוח הסטטיסטיקה\"."),
+              h("li", null, "אם האתר יושב ב-Cloudflare Pages: אפשר גם להדליק שם Web Analytics בלחיצה, ואז להשאיר כאן ריק."))
+          : h("ol", { class: "steps" },
+              h("li", null, "נכנסים ל-plausible.io ופותחים חשבון (יש ניסיון חינם)."),
+              h("li", null, "Add website ← כותבים את הדומיין של האתר (בלי https://)."),
+              h("li", null, "מדביקים כאן את אותו דומיין בדיוק, ומפרסמים."))));
+  }
+
   function renderPublish() {
     const wa = S.info.whatsapp || "";
     const problems = [];
@@ -722,6 +757,7 @@
           btn("⬇️ הורדת הקובץ", null, exportFile, { cls: direct ? "" : "primary" }),
           dirtyNote),
         publishSettings()),
+      statsCard(),
       card("ביטול",
         h("p", { class: "muted" }, "מוחק את כל השינויים שעוד לא עלו וחוזר לגרסה שבאתר."),
         btn("ביטול כל השינויים", null, () => {
