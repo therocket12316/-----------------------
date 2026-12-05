@@ -15,8 +15,7 @@ const contentSections = Array.from(document.querySelectorAll('.content-section')
 /* Extra photos shown in the gallery besides the recipe pictures. */
 const extraGalleryImages = [
     'כנפיים על האש.jpeg',
-    'פרגיות על האש.jpeg',
-    'french onion pasta.jpeg'
+    'פרגיות על האש.jpeg'
 ];
 
 let activeDietaryFilter = 'all';
