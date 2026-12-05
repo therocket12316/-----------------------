@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oriya's Table</title>
+    <meta name="description" content="Oriya's Table - home-cooked recipes in Hebrew and English. I write, you cook.">
+    <meta name="theme-color" content="#4a8f7a">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oriya's Table">
+    <meta property="og:title" content="Oriya's Table | Modern Recipes">
+    <meta property="og:description" content="Home-cooked recipes in Hebrew and English. I write, you cook.">
+    <meta property="og:image" content="https://oriyastablekitchen.vercel.app/og-image.jpg">
+    <meta property="og:url" content="https://oriyastablekitchen.vercel.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <!-- Removed automatic redirect so user can choose language on first visit -->
     <style>
         body {
@@ -36,14 +46,14 @@
         <h1>Oriya's Table</h1>
         <p>Please choose a language / אנא בחר שפה</p>
         <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;">
-            <button id="he-btn" style="padding:10px 18px;border-radius:8px;border:0;background:#4a8f7a;color:white;font-weight:700;">עברית</button>
-            <button id="en-btn" style="padding:10px 18px;border-radius:8px;border:0;background:#74a18e;color:white;font-weight:700;">English</button>
+            <button id="he-btn" type="button" lang="he" style="padding:12px 22px;border-radius:8px;border:0;background:#4a8f7a;color:white;font-weight:700;font-size:1rem;cursor:pointer;">עברית</button>
+            <button id="en-btn" type="button" lang="en" style="padding:12px 22px;border-radius:8px;border:0;background:#74a18e;color:white;font-weight:700;font-size:1rem;cursor:pointer;">English</button>
         </div>
-        <p style="margin-top:14px;font-size:0.9rem;">If the site does not redirect, <a id="manual-link" href="oriya table.html">click here</a>.</p>
+        <p style="margin-top:14px;font-size:0.9rem;"><a id="manual-link" href="oriya%20table.html">Continue in English &rarr;</a></p>
     </div>
     <script>
         (function(){
-            var target = 'oriya table.html';
+            var target = 'oriya%20table.html';
             // If user already chose a language and did not force the chooser, go straight to the site
             function qs(name){ return new URLSearchParams(window.location.search).get(name); }
             var forceChooser = qs('choose') === '1';
@@ -65,7 +75,7 @@
                 window.location.href = target;
             }
 
-            document.getElementById('en-btn').addEventListener('click', function(){ choose('en'); });
+            document.getElementById('he-btn').addEventListener('click', function(){ choose('he'); });
             document.getElementById('en-btn').addEventListener('click', function(){ choose('en'); });
             // hook manual link so it saves current language if possible
             document.getElementById('manual-link').addEventListener('click', function(){ try{ localStorage.setItem('siteLang','en') }catch(e){} });

@@ -4,19 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oriya's Table | Modern Recipes</title>
+    <meta name="description" content="Oriya's Table - home-cooked recipes in Hebrew and English: pastas, Asian dishes, Middle Eastern classics and more.">
+    <meta name="theme-color" content="#4a8f7a">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oriya's Table">
+    <meta property="og:title" content="Oriya's Table | Modern Recipes">
+    <meta property="og:description" content="Home-cooked recipes in Hebrew and English. I write, you cook.">
+    <meta property="og:image" content="https://oriyastablekitchen.vercel.app/og-image.jpg">
+    <meta property="og:url" content="https://oriyastablekitchen.vercel.app/oriya%20table.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="oriyas table.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <script src="i18n/i18n.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="i18n/i18n.js"></script>
 </head>
 <body>
     <nav class="navbar">
         <div class="container nav-container">
-            <div class="logo">Oriya's Table</div>
+            <a href="oriya table.html" class="logo">Oriya's Table</a>
             <ul class="nav-links">
-                <li><a href="#" data-section="recipes-section" class="active" data-i18n="nav.recipes">Recipes</a></li>
-                <li><a href="#" data-section="about-section" data-i18n="nav.about">About Me</a></li>
-                <li><a href="#" data-section="gallery-section" data-i18n="nav.gallery">Gallery</a></li>
+                <li><a href="oriya table.html" data-section="recipes-section" class="active" data-i18n="nav.recipes">Recipes</a></li>
+                <li><a href="oriya table.html?section=about-section" data-section="about-section" data-i18n="nav.about">About Me</a></li>
+                <li><a href="oriya table.html?section=gallery-section" data-section="gallery-section" data-i18n="nav.gallery">Gallery</a></li>
+                <li><button type="button" class="lang-toggle" data-lang-toggle data-i18n-aria="lang.toggle" aria-label="Switch language">עברית</button></li>
             </ul>
         </div>
     </nav>
@@ -26,37 +37,27 @@
         <header class="hero">
             <div class="container">
                 <h1 data-i18n="hero.title">Explore the Flavors</h1>
-                <p class="tagline" data-i18n="hero.tagline">Simple, Fresh, and Delicious Savory & Asian Inspired Cooking</p>
+                <p class="tagline" data-i18n="hero.tagline">Simple, Fresh, and Delicious Savory &amp; Asian Inspired Cooking</p>
             </div>
         </header>
 
         <main class="container">
             <div class="search-container">
-                <input type="text" id="recipe-search" data-i18n-placeholder="search.placeholder" placeholder="Search recipes (e.g. Thai, Salmon, Tofu)...">
+                <input type="search" id="recipe-search" data-i18n-placeholder="search.placeholder" placeholder="Search recipes (e.g. Thai, Salmon, Majadra)..." aria-label="Search recipes">
             </div>
 
             <section class="filters" aria-label="Recipe filters">
                 <div class="filter-group">
                     <label class="filter-label" for="dietary-filter" data-i18n="filters.dietary">Dietary</label>
-                    <select id="dietary-filter" class="filter-select">
-                            <option value="all" data-i18n="filters.options.all">All</option>
-                            <option value="dairy" data-i18n="filters.options.dairy">Dairy</option>
-                            <option value="parve" data-i18n="filters.options.parve">Parve</option>
-                            <option value="meat" data-i18n="filters.options.meat">Meat</option>
-                    </select>
+                    <select id="dietary-filter" class="filter-select"></select>
                 </div>
                 <div class="filter-group">
-                        <label class="filter-label" for="cuisine-filter" data-i18n="filters.cuisine">Cuisine</label>
-                    <select id="cuisine-filter" class="filter-select">
-                            <option value="all" data-i18n="filters.options.all">All</option>
-                            <option value="italian" data-i18n="filters.options.italian">Italian</option>
-                            <option value="asian" data-i18n="filters.options.asian">Asian</option>
-                            <option value="middle-eastern" data-i18n="filters.options.middle-eastern">Middle Eastern</option>
-                    </select>
+                    <label class="filter-label" for="cuisine-filter" data-i18n="filters.cuisine">Cuisine</label>
+                    <select id="cuisine-filter" class="filter-select"></select>
                 </div>
             </section>
 
-            <section id="recipe-grid" class="recipe-grid">
+            <section id="recipe-grid" class="recipe-grid" aria-live="polite">
                 <div class="loading" data-i18n="loading">Loading delicious recipes...</div>
             </section>
         </main>
@@ -67,12 +68,12 @@
         <div class="container section-padding">
             <div class="about-grid">
                 <div class="about-text">
-                    <h2 class="section-title">About Me</h2>
-                    <p>Welcome to Oriya's Table! I'm a passionate home cook with a love for bold flavors and fresh ingredients. This space is where I share my favorite recipes, specifically focused on savory main dishes and Asian-inspired cuisine.</p>
-                    <p>Cooking for me is an art and a way to bring people together. I hope these recipes inspire you to get into the kitchen and try something new!</p>
+                    <h2 class="section-title" data-i18n="about.title">About Me</h2>
+                    <p data-i18n="about.p1">Welcome to Oriya's Table! I'm a passionate home cook with a love for bold flavors and fresh ingredients. This space is where I share my favorite recipes, specifically focused on savory main dishes and Asian-inspired cuisine.</p>
+                    <p data-i18n="about.p2">Cooking for me is an art and a way to bring people together. I hope these recipes inspire you to get into the kitchen and try something new!</p>
                 </div>
                 <div class="about-image">
-                    <img src="me.jpeg" alt="Oriya" class="about-photo">
+                    <img src="me.jpeg" alt="Oriya" class="about-photo" loading="lazy">
                 </div>
             </div>
         </div>
@@ -81,18 +82,19 @@
     <!-- GALLERY SECTION -->
     <section id="gallery-section" class="content-section" style="display: none;">
         <div class="container section-padding">
-            <h2 class="section-title">Food Gallery</h2>
+            <h2 class="section-title" data-i18n="gallery.title">Food Gallery</h2>
             <div id="gallery-grid" class="gallery-grid"></div>
         </div>
     </section>
 
     <footer>
         <div class="container">
-            <p>&copy; 2026 Oriya's Table. Built with passion.</p>
+            <p data-i18n="footer.copy">&copy; 2026 Oriya's Table. Built with passion.</p>
         </div>
     </footer>
 
     <script src="recipes.js"></script>
+    <script src="recipe-translations.js"></script>
     <script src="oriya table.js"></script>
 </body>
 </html>

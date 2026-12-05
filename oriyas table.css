@@ -635,8 +635,8 @@ footer {
     .stats-grid {
         grid-template-columns: 1fr;
     }
-    .hero h1, .recipe-title {
-        font-size: 2.2rem !important;
+    .hero h1, .detail-title {
+        font-size: 2.1rem !important;
     }
 }
 
@@ -649,7 +649,156 @@ footer {
     direction: rtl;
 }
 
-[dir="rtl"] .hero { text-align: right; }
-[dir="rtl"] .tagline { text-align: right; }
+[dir="rtl"] .hero { text-align: center; }
+[dir="rtl"] .tagline { text-align: center; }
 [dir="rtl"] .about-text { padding-left: 0; padding-right: 24px; }
 [dir="rtl"] .view-btn { align-self: flex-end; }
+
+
+/* ==========================================
+   Additions (Dec 2026): language switch, Hebrew,
+   recipe page layout, sub-headings, polish
+   ========================================== */
+html[lang="he"] body,
+[lang="he"] .recipe-title,
+[lang="he"] .detail-title,
+[lang="he"] .section-title,
+html[lang="he"] .hero h1 {
+    font-family: 'Heebo', 'Inter', Arial, sans-serif;
+}
+
+a.logo { text-decoration: none; color: inherit; }
+
+.nav-links { align-items: center; }
+
+.lang-toggle {
+    border: 1.5px solid var(--accent-color);
+    background: transparent;
+    color: var(--accent-color);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: 'Heebo', 'Inter', sans-serif;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+.lang-toggle:hover,
+.lang-toggle:focus-visible {
+    background: var(--accent-color);
+    color: #fff;
+}
+
+a.recipe-img-container,
+a.gallery-item { display: block; }
+
+#recipe-search { -webkit-appearance: none; appearance: none; }
+
+/* Recipe detail page */
+.recipe-page { padding-top: 40px; }
+.back-row { margin-bottom: 30px; }
+.back-link { font-weight: 600; }
+
+.detail-title-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 10px 0 15px;
+}
+.detail-title {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    line-height: 1.2;
+    margin: 0;
+    flex: 1 1 320px;
+}
+.translate-btn {
+    flex-shrink: 0;
+    margin-top: 8px;
+}
+.detail-description {
+    color: #666;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    max-width: 800px;
+    margin-bottom: 35px;
+    text-align: start;
+}
+.stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.detail-img-container { margin-bottom: 50px; }
+.column-hint {
+    font-size: 0.9rem;
+    color: #888;
+    margin-bottom: 20px;
+}
+.list-subheading {
+    list-style: none;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin: 22px 0 12px;
+    font-size: 1.02rem;
+}
+.list-subheading:first-child { margin-top: 0; }
+.recipe-footer-cta {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid #eee;
+}
+.recipe-footer-cta p {
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+}
+.recipe-footer-cta a,
+#error-view a { text-decoration: none; display: inline-block; }
+.error-text { margin-bottom: 30px; color: #666; }
+
+@media (max-width: 600px) {
+    .nav-container { gap: 10px; }
+    .logo { font-size: 1.25rem; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 0.85rem; }
+    .lang-toggle { padding: 5px 10px; font-size: 0.8rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px; }
+    .detail-title-row { flex-direction: column; }
+    .translate-btn { margin-top: 0; }
+}
+
+@media (max-width: 380px) {
+    .nav-links a { font-size: 0.78rem; }
+    .nav-links { gap: 9px; }
+}
+
+/* RTL details */
+[dir="rtl"] .checkbox-custom:after { left: 6px; }
+[dir="rtl"] .detail-description { text-align: right; }
+[dir="ltr"] .detail-description { text-align: left; }
+
+/* Phone layout fixes */
+.logo, .nav-links a { white-space: nowrap; }
+@media (max-width: 600px) {
+    .detail-title { flex: 0 0 auto; width: 100%; }
+}
+@media (max-width: 430px) {
+    .logo { font-size: 1.05rem; }
+    .nav-links { gap: 10px; }
+    .nav-links a { font-size: 0.78rem; }
+    .lang-toggle { padding: 4px 9px; font-size: 0.75rem; }
+}
+@media (max-width: 360px) {
+    .logo { font-size: 0.95rem; }
+    .nav-links { gap: 7px; }
+    .nav-links a { font-size: 0.72rem; }
+}
+@media (max-width: 340px) {
+    .navbar .container { padding-left: 10px; padding-right: 10px; }
+    .nav-links { gap: 6px; }
+    .lang-toggle { padding: 3px 7px; }
+}

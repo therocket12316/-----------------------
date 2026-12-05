@@ -1,36 +1,44 @@
 /**
- * Oriya's Table - Recipe detail controller.
- * Fetches the recipe ID from the query parameter (?id=X),
- * retrieves the corresponding recipe data, and populates the page.
+ * Oriya's Table - Recipe detail page.
+ * Reads ?id=X, shows the recipe in the visitor's language when a built-in translation
+ * exists (recipe-translations.js), and lets the visitor switch between the original
+ * and the translation instantly.
  */
 
-function formatCategoryLabel(categoryValue) {
-    const categoryLabels = {
-        dairy: 'Dairy',
-        parve: 'Parve',
-        meat: 'Meat',
-        italian: 'Italian',
-        asian: 'Asian',
-        'middle-eastern': 'Middle Eastern'
-    };
-
-    return categoryLabels[categoryValue] || categoryValue;
+function t(key, fallback) {
+    return window.i18n ? window.i18n.t(key, fallback) : (fallback || key);
 }
 
-function buildCategoryBadges(recipe) {
-    return [recipe.dietaryCategory, recipe.cuisineCategory]
-        .map((categoryValue) => `<span class="recipe-category-badge">${formatCategoryLabel(categoryValue)}</span>`)
-        .join('');
+function siteLang() {
+    return (window.i18n && window.i18n.lang) || 'en';
+}
+
+function escapeHtml(text) {
+    return String(text == null ? '' : text)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function categoryKey(value) {
+    return 'filters.options.' + String(value).toLowerCase().replace(/\s+/g, '-');
+}
+
+function formatCategoryLabel(categoryValue) {
+    if (!categoryValue) return '';
+    const option = [...recipeCategories.dietary, ...recipeCategories.cuisine]
+        .find((item) => item.value === categoryValue);
+    return t(categoryKey(categoryValue), option ? option.label : categoryValue);
+}
+
+function isSubheading(line) {
+    return /:\s*$/.test(line);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const params = new URLSearchParams(window.location.search);
-    const recipeIdStr = params.get('id');
-    const recipeId = parseInt(recipeIdStr, 10);
-
+    const recipeId = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
+    const recipe = recipes.find((item) => item.id === recipeId);
     const recipeView = document.getElementById('recipe-view');
     const errorView = document.getElementById('error-view');
-    const recipe = recipes.find((item) => item.id === recipeId);
 
     if (!recipe) {
         if (recipeView) recipeView.style.display = 'none';
@@ -38,206 +46,106 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    document.title = `${recipe.title} | Oriya's Table`;
-
-    const elements = {
+    const el = {
+        content: document.getElementById('recipe-content-area'),
         title: document.getElementById('detail-title'),
         category: document.getElementById('detail-category'),
         description: document.getElementById('detail-description'),
-        prep: document.getElementById('stat-prep'),
-        cook: document.getElementById('stat-cook'),
-        servings: document.getElementById('stat-servings'),
-        difficulty: document.getElementById('stat-difficulty'),
-        placeholderSpan: document.querySelector('#detail-img-placeholder span'),
-        ingredientsList: document.getElementById('ingredients-list'),
-        instructionsList: document.getElementById('instructions-list')
+        stats: document.getElementById('stats-grid'),
+        image: document.getElementById('detail-img-placeholder'),
+        ingredients: document.getElementById('ingredients-list'),
+        instructions: document.getElementById('instructions-list'),
+        toggle: document.getElementById('translate-btn')
     };
 
-    if (elements.title) elements.title.textContent = recipe.title;
-    if (elements.category) elements.category.innerHTML = buildCategoryBadges(recipe);
-    if (elements.description) elements.description.textContent = recipe.description || "A delicious savory recipe perfect for any table.";
-    if (elements.prep) elements.prep.textContent = recipe.prepTime || "N/A";
-    if (elements.cook) elements.cook.textContent = recipe.cookTime || "N/A";
-    if (elements.servings) elements.servings.textContent = recipe.servings || "N/A";
-    if (elements.difficulty) elements.difficulty.textContent = recipe.difficulty || "Easy";
+    const originalLang = getRecipeLang(recipe);
+    const otherLang = originalLang === 'he' ? 'en' : 'he';
+    const hasTranslation = Boolean(getRecipeTranslation(recipe, otherLang));
+    // Start in the visitor's language when possible.
+    let showing = getRecipeView(recipe, siteLang()).displayLang;
 
-    const detailImageContainer = document.getElementById('detail-img-placeholder');
-    if (detailImageContainer) {
-        const imageValue = recipe.image || '';
-        const isImageFile = /\.(png|jpe?g|gif|webp|svg)$/i.test(imageValue);
+    function render() {
+        const view = getRecipeView(recipe, showing);
+        const dir = view.displayLang === 'he' ? 'rtl' : 'ltr';
 
-        if (imageValue && isImageFile) {
-            detailImageContainer.innerHTML = `<img src="${encodeURI(imageValue)}" alt="${recipe.title}" />`;
-        } else if (elements.placeholderSpan) {
-            elements.placeholderSpan.textContent = imageValue || 'Recipe Image';
+        document.title = `${view.title} | ${siteLang() === 'he' ? 'השולחן של אוריה' : "Oriya's Table"}`;
+        if (el.content) {
+            el.content.setAttribute('dir', dir);
+            el.content.setAttribute('lang', view.displayLang);
         }
-    }
-
-    if (elements.ingredientsList) {
-        elements.ingredientsList.innerHTML = '';
-        recipe.ingredients.forEach((ingredient, index) => {
-            const li = document.createElement('li');
-            li.className = 'checkbox-item';
-            li.innerHTML = `
-                <label class="checkbox-label">
-                    <input type="checkbox" id="ing-${index}">
-                    <span class="checkbox-custom"></span>
-                    <span class="ingredient-text">${ingredient}</span>
-                </label>
-            `;
-            elements.ingredientsList.appendChild(li);
-        });
-    }
-
-    if (elements.instructionsList) {
-        elements.instructionsList.innerHTML = '';
-        recipe.instructions.forEach((instruction, index) => {
-            const li = document.createElement('li');
-            li.className = 'step-item';
-            li.innerHTML = `
-                <div class="step-num">${index + 1}</div>
-                <div class="step-text">${instruction}</div>
-            `;
-            elements.instructionsList.appendChild(li);
-        });
-    }
-
-    // Translation controls
-    const translateBtn = document.getElementById('translate-btn');
-    const viewOriginalBtn = document.getElementById('view-original-btn');
-    const currentLang = (function(){ try{ return localStorage.getItem('siteLang') || 'en'; }catch(e){ return 'en'; } })();
-
-    // If page should be shown in another language automatically, attempt to load cached translation
-    const cacheKey = `translated_recipe_${recipe.id}_${currentLang}`;
-    const cached = (function(){ try{ return JSON.parse(localStorage.getItem(cacheKey)||'null'); }catch(e){return null;} })();
-    if(currentLang && currentLang !== 'en' && cached){
-        // apply cached translation
-        if(elements.title) elements.title.textContent = cached.title || elements.title.textContent;
-        if(elements.description) elements.description.textContent = cached.description || elements.description.textContent;
-        if(elements.ingredientsList && cached.ingredients){
-            elements.ingredientsList.innerHTML = '';
-            cached.ingredients.forEach((ingredient, index) => {
-                const li = document.createElement('li');
-                li.className = 'checkbox-item';
-                li.innerHTML = `
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="ing-${index}">
-                        <span class="checkbox-custom"></span>
-                        <span class="ingredient-text">${ingredient}</span>
-                    </label>
-                `;
-                elements.ingredientsList.appendChild(li);
-            });
+        if (el.title) el.title.textContent = view.title;
+        if (el.description) {
+            el.description.textContent = view.description || '';
+            el.description.style.display = view.description ? '' : 'none';
         }
-        if(elements.instructionsList && cached.instructions){
-            elements.instructionsList.innerHTML = '';
-            cached.instructions.forEach((instruction, index) => {
-                const li = document.createElement('li');
-                li.className = 'step-item';
-                li.innerHTML = `
-                    <div class="step-num">${index + 1}</div>
-                    <div class="step-text">${instruction}</div>
-                `;
-                elements.instructionsList.appendChild(li);
-            });
+        if (el.category) {
+            el.category.innerHTML = [recipe.dietaryCategory, recipe.cuisineCategory]
+                .filter(Boolean)
+                .map((value) => `<span class="recipe-category-badge">${escapeHtml(formatCategoryLabel(value))}</span>`)
+                .join('');
         }
-        // show 'Original' button
-        if(viewOriginalBtn) viewOriginalBtn.style.display = 'inline-block';
-    }
 
-    if(translateBtn){
-        translateBtn.addEventListener('click', async function(){
-            var target = currentLang && currentLang !== 'en' ? currentLang : (confirm('Translate to Hebrew? OK=Hebrew, Cancel=English') ? 'he' : 'en');
-            if(target === 'en') return;
-            if(!confirm('Translate this recipe to ' + (target==='he'?'Hebrew':'English') + '?')) return;
-            translateBtn.disabled = true; translateBtn.textContent = 'Translating...';
-            try{
-                // collect pieces and translate sequentially
-                const translated = { title:'', description:'', ingredients:[], instructions:[] };
-                translated.title = await window.i18n.translateText(recipe.title, target);
-                translated.description = await window.i18n.translateText(recipe.description||'', target);
-                for(const ing of recipe.ingredients){
-                    translated.ingredients.push(await window.i18n.translateText(ing, target));
-                }
-                for(const inst of recipe.instructions){
-                    translated.instructions.push(await window.i18n.translateText(inst, target));
-                }
-                // apply
-                if(elements.title) elements.title.textContent = translated.title || elements.title.textContent;
-                if(elements.description) elements.description.textContent = translated.description || elements.description.textContent;
-                if(elements.ingredientsList){
-                    elements.ingredientsList.innerHTML = '';
-                    translated.ingredients.forEach((ingredient, index) => {
-                        const li = document.createElement('li');
-                        li.className = 'checkbox-item';
-                        li.innerHTML = `
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="ing-${index}">
-                                <span class="checkbox-custom"></span>
-                                <span class="ingredient-text">${ingredient}</span>
-                            </label>
-                        `;
-                        elements.ingredientsList.appendChild(li);
-                    });
-                }
-                if(elements.instructionsList){
-                    elements.instructionsList.innerHTML = '';
-                    translated.instructions.forEach((instruction, index) => {
-                        const li = document.createElement('li');
-                        li.className = 'step-item';
-                        li.innerHTML = `
-                            <div class="step-num">${index + 1}</div>
-                            <div class="step-text">${instruction}</div>
-                        `;
-                        elements.instructionsList.appendChild(li);
-                    });
-                }
-                // cache
-                try{ localStorage.setItem(cacheKey, JSON.stringify(translated)); }catch(e){/* ignore */}
-                if(viewOriginalBtn) viewOriginalBtn.style.display = 'inline-block';
-            }catch(e){
-                alert('Translation failed. See console for details.');
-                console.error(e);
-            }finally{
-                translateBtn.disabled = false;
-                translateBtn.textContent = 'Translate';
-            }
-        });
-    }
+        if (el.stats) {
+            const stats = [
+                ['recipe.prep', 'Prep Time', view.prepTime],
+                ['recipe.cook', 'Cook Time', view.cookTime],
+                ['recipe.total', 'Total Time', view.totalTime],
+                ['recipe.servings', 'Servings', view.servings],
+                ['recipe.difficulty', 'Difficulty', view.difficulty]
+            ].filter((item) => item[2] !== undefined && item[2] !== null && item[2] !== '');
+            el.stats.innerHTML = stats.map(([key, fallback, value]) => `
+                <div class="stat-card">
+                    <span class="stat-label">${escapeHtml(t(key, fallback))}</span>
+                    <span class="stat-value">${escapeHtml(value)}</span>
+                </div>`).join('');
+            el.stats.style.display = stats.length ? '' : 'none';
+            el.stats.dataset.count = String(stats.length);
+        }
 
-    if(viewOriginalBtn){
-        viewOriginalBtn.addEventListener('click', function(){
-            // reload original content from recipe object
-            if(elements.title) elements.title.textContent = recipe.title;
-            if(elements.description) elements.description.textContent = recipe.description || '';
-            if(elements.ingredientsList){
-                elements.ingredientsList.innerHTML = '';
-                recipe.ingredients.forEach((ingredient, index) => {
-                    const li = document.createElement('li');
-                    li.className = 'checkbox-item';
-                    li.innerHTML = `
+        if (el.ingredients) {
+            el.ingredients.innerHTML = view.ingredients.map((line, index) => isSubheading(line)
+                ? `<li class="list-subheading">${escapeHtml(line)}</li>`
+                : `<li class="checkbox-item">
                         <label class="checkbox-label">
                             <input type="checkbox" id="ing-${index}">
                             <span class="checkbox-custom"></span>
-                            <span class="ingredient-text">${ingredient}</span>
+                            <span class="ingredient-text">${escapeHtml(line)}</span>
                         </label>
-                    `;
-                    elements.ingredientsList.appendChild(li);
-                });
+                    </li>`).join('');
+        }
+
+        if (el.instructions) {
+            let step = 0;
+            el.instructions.innerHTML = view.instructions.map((line) => {
+                if (isSubheading(line)) return `<li class="list-subheading">${escapeHtml(line)}</li>`;
+                step += 1;
+                return `<li class="step-item"><div class="step-num">${step}</div><div class="step-text">${escapeHtml(line)}</div></li>`;
+            }).join('');
+        }
+
+        if (el.toggle) {
+            el.toggle.style.display = hasTranslation ? '' : 'none';
+            if (hasTranslation) {
+                const target = showing === originalLang ? otherLang : originalLang;
+                el.toggle.textContent = target === 'he' ? 'תרגם לעברית' : 'Translate to English';
+                el.toggle.setAttribute('lang', target);
             }
-            if(elements.instructionsList){
-                elements.instructionsList.innerHTML = '';
-                recipe.instructions.forEach((instruction, index) => {
-                    const li = document.createElement('li');
-                    li.className = 'step-item';
-                    li.innerHTML = `
-                        <div class="step-num">${index + 1}</div>
-                        <div class="step-text">${instruction}</div>
-                    `;
-                    elements.instructionsList.appendChild(li);
-                });
-            }
-            viewOriginalBtn.style.display = 'none';
+        }
+    }
+
+    if (el.image) {
+        if (/\.(png|jpe?g|gif|webp|svg)$/i.test(recipe.image || '')) {
+            el.image.innerHTML = `<img src="${encodeURI(recipe.image)}" alt="${escapeHtml(getRecipeView(recipe, showing).title)}" decoding="async" />`;
+        }
+    }
+
+    if (el.toggle) {
+        el.toggle.addEventListener('click', () => {
+            showing = showing === originalLang ? otherLang : originalLang;
+            render();
         });
     }
+
+    render();
+    document.addEventListener('i18n:ready', render);
 });
