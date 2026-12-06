@@ -18,6 +18,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
     <script src="i18n/i18n.js"></script>
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -53,6 +55,11 @@
                     <button id="translate-btn" type="button" class="filter-btn translate-btn" style="display:none;">Translate</button>
                 </div>
                 <p id="detail-description" class="detail-description"></p>
+                <div class="recipe-actions">
+                    <a id="share-wa" class="action-btn action-wa" href="#" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> <span data-i18n="share.whatsapp">Share on WhatsApp</span></a>
+                    <button id="share-more" type="button" class="action-btn"><span aria-hidden="true">🔗</span> <span id="share-more-label" data-i18n="share.link">Share link</span></button>
+                    <button id="add-to-list" type="button" class="action-btn action-shop"><span aria-hidden="true">🛒</span> <span id="add-to-list-label" data-i18n="shop.add">Add to shopping list</span></button>
+                </div>
             </div>
 
             <div id="stats-grid" class="stats-grid"></div>
@@ -64,7 +71,7 @@
             <div class="recipe-columns">
                 <div class="ingredients-column">
                     <h3 class="column-title" data-i18n="recipe.ingredientsTitle">Ingredients</h3>
-                    <p class="column-hint" data-i18n="recipe.ingredientsHint">Tick off ingredients as you prepare them:</p>
+                    <p class="column-hint" data-i18n="recipe.ingredientsHint">Tick what you already have at home — the rest goes to your shopping list:</p>
                     <ul id="ingredients-list" class="checklist"></ul>
                 </div>
                 <div class="instructions-column">
@@ -93,6 +100,7 @@
 
     <script src="recipes.js"></script>
     <script src="recipe-translations.js"></script>
+    <script src="shopping-list.js"></script>
     <script src="recipe.js"></script>
 </body>
 </html>

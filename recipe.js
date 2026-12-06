@@ -146,6 +146,94 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // ---------- Share ----------
+    const pageUrl = `https://oriyastablekitchen.vercel.app/recipe.html?id=${encodeURIComponent(recipe.id)}`;
+    const shareWa = document.getElementById('share-wa');
+    const shareMore = document.getElementById('share-more');
+    const shareMoreLabel = document.getElementById('share-more-label');
+
+    function updateShare() {
+        const view = getRecipeView(recipe, showing);
+        const intro = siteLang() === 'he' ? 'מתכון מהשולחן של אוריה 🍽️' : "A recipe from Oriya's Table 🍽️";
+        if (shareWa) shareWa.href = `https://wa.me/?text=${encodeURIComponent(`${intro}\n${view.title}\n${pageUrl}`)}`;
+    }
+    if (shareMore) {
+        shareMore.addEventListener('click', async () => {
+            const view = getRecipeView(recipe, showing);
+            if (navigator.share) {
+                try { await navigator.share({ title: view.title, url: pageUrl }); } catch (e) { /* cancelled */ }
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(pageUrl);
+                if (shareMoreLabel) {
+                    shareMoreLabel.textContent = t('share.copied', 'Link copied ✓');
+                    setTimeout(() => { shareMoreLabel.textContent = t('share.link', 'Share link'); }, 1800);
+                }
+            } catch (e) { /* clipboard unavailable */ }
+        });
+    }
+
+    // ---------- Shopping list ----------
+    const addBtn = document.getElementById('add-to-list');
+    const addLabel = document.getElementById('add-to-list-label');
+    if (addBtn && window.shoppingList) {
+        addBtn.addEventListener('click', () => {
+            const view = getRecipeView(recipe, showing);
+            // Ticked ingredients = "I already have it", so they are skipped.
+            const lines = [];
+            view.ingredients.forEach((line, index) => {
+                if (isSubheading(line)) return;
+                const box = document.getElementById(`ing-${index}`);
+                if (!box || !box.checked) lines.push(line);
+            });
+            const added = window.shoppingList.add(recipe.id, view.title, lines);
+            if (addLabel) {
+                addLabel.textContent = added
+                    ? t('shop.added', 'Added ✓ ({n})').replace('{n}', added)
+                    : t('shop.already', 'Already in your list ✓');
+                setTimeout(() => { addLabel.textContent = t('shop.add', 'Add to shopping list'); }, 2200);
+            }
+            window.shoppingList.open();
+        });
+    }
+
+    // ---------- Google recipe info (structured data) ----------
+    function updateStructuredData() {
+        const view = getRecipeView(recipe, getRecipeLang(recipe));
+        const data = {
+            '@context': 'https://schema.org',
+            '@type': 'Recipe',
+            name: view.title,
+            image: [`https://oriyastablekitchen.vercel.app/${encodeURI(recipe.image || '')}`],
+            author: { '@type': 'Person', name: 'Oriya Peretz' },
+            description: view.description || view.title,
+            inLanguage: getRecipeLang(recipe),
+            recipeCuisine: recipe.cuisineCategory || undefined,
+            recipeYield: view.servings ? String(view.servings) : undefined,
+            recipeIngredient: view.ingredients.filter((l) => !isSubheading(l)),
+            recipeInstructions: view.instructions.filter((l) => !isSubheading(l)).map((text) => ({ '@type': 'HowToStep', text })),
+            url: pageUrl
+        };
+        let tag = document.getElementById('recipe-jsonld');
+        if (!tag) {
+            tag = document.createElement('script');
+            tag.type = 'application/ld+json';
+            tag.id = 'recipe-jsonld';
+            document.head.appendChild(tag);
+        }
+        tag.textContent = JSON.stringify(data);
+        const canonical = document.querySelector('link[rel="canonical"]') || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'canonical' }));
+        canonical.href = pageUrl;
+    }
+
+    const baseRender = render;
+    render = function () {
+        baseRender();
+        updateShare();
+    };
+
     render();
+    updateStructuredData();
     document.addEventListener('i18n:ready', render);
 });
