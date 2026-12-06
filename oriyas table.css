@@ -849,3 +849,13 @@ html[dir="rtl"] .shop-fab{right:auto;left:20px}
 .shop-btn-ghost{color:#b05a4a;border-color:#f0d2cc}
 body.shop-open{overflow:hidden}
 @media print{.shop-fab,.shop-panel,.shop-backdrop{display:none!important}}
+
+/* ---------- Language choice, once per visit ---------- */
+.lang-gate{position:fixed;inset:0;z-index:2000;background:rgba(30,40,36,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.lang-gate-card{background:#fbf9f5;border-radius:18px;padding:28px 26px;width:min(360px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.lang-gate-brand{margin:0 0 6px;font-family:'Playfair Display',serif;font-size:1.6rem;color:#2f5e50}
+.lang-gate-q{margin:0 0 20px;color:#555;line-height:1.5}
+.lang-gate-btns{display:flex;gap:12px}
+.lang-gate-btns button{flex:1;padding:13px 10px;border-radius:12px;border:2px solid #4a8f7a;background:#fff;color:#2f5e50;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer}
+.lang-gate-btns button:hover,.lang-gate-btns button:focus-visible{background:#4a8f7a;color:#fff}
+body.lang-gate-open{overflow:hidden}

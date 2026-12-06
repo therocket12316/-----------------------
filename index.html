@@ -62,7 +62,8 @@
             var forceChooser = qs('choose') === '1';
             try{
                 var lang = localStorage.getItem('siteLang');
-                if(lang && !forceChooser){
+                var chosenThisVisit = sessionStorage.getItem('siteLangChosen') === '1';
+                if(lang && chosenThisVisit && !forceChooser){
                     if(lang === 'he') document.documentElement.lang = 'he';
                     else document.documentElement.lang = 'en';
                     window.location.href = target;
@@ -71,7 +72,7 @@
             }catch(e){/* ignore localStorage errors */}
 
             function choose(l){
-                try{ localStorage.setItem('siteLang', l); }catch(e){}
+                try{ localStorage.setItem('siteLang', l); sessionStorage.setItem('siteLangChosen','1'); }catch(e){}
                 if(l === 'he') document.documentElement.lang = 'he';
                 else document.documentElement.lang = 'en';
                 // redirect to main page
@@ -81,7 +82,7 @@
             document.getElementById('he-btn').addEventListener('click', function(){ choose('he'); });
             document.getElementById('en-btn').addEventListener('click', function(){ choose('en'); });
             // hook manual link so it saves current language if possible
-            document.getElementById('manual-link').addEventListener('click', function(){ try{ localStorage.setItem('siteLang','en') }catch(e){} });
+            document.getElementById('manual-link').addEventListener('click', function(){ try{ localStorage.setItem('siteLang','en'); sessionStorage.setItem('siteLangChosen','1'); }catch(e){} });
         })();
     </script>
 </body>
