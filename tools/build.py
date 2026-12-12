@@ -54,6 +54,9 @@ I18N = {lang: json.loads(read(f'i18n/{lang}.json')) for lang in ('he', 'en')}
 TIPS = json.loads(subprocess.check_output(
     ['node', '-e', "const t=require('./tips-data.js');process.stdout.write(JSON.stringify(t))"], cwd=ROOT))
 TEMPLATE = read('recipe.html')
+# generated pages never need the hidden "recipe not found" block (Google would read its text)
+TEMPLATE, _n_err = re.subn(r'\s*<!-- Not found -->\s*<section id="error-view".*?</section>', '', TEMPLATE, count=1, flags=re.S)
+assert _n_err == 1, 'error-view block not found in template'
 
 
 def t(lang, key, fallback=''):
@@ -186,9 +189,6 @@ def build_recipe_page(r, lang):
     page = TEMPLATE
     page = replace_head(page, head_block(title, desc, url, image, lang, alternates, jsonld, 'article'))
     page = set_html_tag(page, lang, f' data-recipe-id="{r["id"]}"')
-    # the static page always has its recipe, so drop the hidden "not found" block (Google would read its text)
-    page, n_err = re.subn(r'\s*<!-- Not found -->\s*<section id="error-view".*?</section>', '', page, count=1, flags=re.S)
-    assert n_err == 1, 'error-view block not found in template'
     page = translate_ui(page, lang)
     page = absolutize(page)
 
