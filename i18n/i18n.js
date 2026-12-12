@@ -11,11 +11,14 @@
 */
 (function (window, document) {
     var SUPPORTED = ['en', 'he'];
-    var lang = 'en';
+    // Visitor's saved choice first; otherwise the page's own language (recipe pages
+    // under /he/ and /en/ set data-page-lang); otherwise English.
+    var pageLang = document.documentElement.getAttribute('data-page-lang');
+    var lang = SUPPORTED.indexOf(pageLang) !== -1 ? pageLang : 'en';
     try {
         var stored = localStorage.getItem('siteLang');
         if (SUPPORTED.indexOf(stored) !== -1) lang = stored;
-    } catch (e) { /* storage blocked: keep English */ }
+    } catch (e) { /* storage blocked: keep the page language */ }
 
     // Set language + direction immediately to avoid a flash of the wrong layout.
     document.documentElement.lang = lang;
@@ -113,7 +116,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         wireLangToggle();
         showLangChooser();
-        fetch('i18n/' + lang + '.json')
+        fetch('/i18n/' + lang + '.json')
             .then(function (r) { return r.json(); })
             .then(finish)
             .catch(function () { finish({}); });

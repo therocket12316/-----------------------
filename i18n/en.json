@@ -1,6 +1,6 @@
 {
   "nav.recipes": "Recipes",
-  "nav.about": "About Me",
+  "nav.about": "About",
   "nav.gallery": "Gallery",
   "hero.title": "Explore the Flavors",
   "hero.tagline": "Simple, Fresh, and Delicious Savory & Asian Inspired Cooking",
@@ -56,5 +56,13 @@
   "shop.sendWhatsapp": "Send on WhatsApp",
   "shop.copy": "Copy list",
   "shop.copied": "Copied ✓",
-  "shop.clear": "Clear all"
+  "shop.clear": "Clear all",
+  "footer.tips": "Cooking tips",
+  "footer.accessibility": "Accessibility statement",
+  "footer.privacy": "Privacy policy",
+  "footer.terms": "Terms of use",
+  "footer.navLabel": "Site information",
+  "a11y.skip": "Skip to content",
+  "recipe.aiImage": "Illustration image, created with AI",
+  "nav.tips": "Tips"
 }

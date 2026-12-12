@@ -116,13 +116,13 @@ function buildRecipeCardMarkup(recipe) {
 
     return `
         <article class="recipe-card">
-            <a class="recipe-img-container" href="recipe.html?id=${recipe.id}" tabindex="-1" aria-hidden="true">
+            <a class="recipe-img-container" href="${recipePageUrl(recipe, siteLang())}" tabindex="-1" aria-hidden="true">
                 ${buildRecipeImageMarkup(view)}
             </a>
             <div class="recipe-content">
                 <div class="recipe-category-badges">${badges}</div>
                 <h2 class="recipe-title" dir="${dir}" lang="${view.displayLang}">${escapeHtml(view.title)}</h2>
-                <a href="recipe.html?id=${recipe.id}" class="view-btn">${escapeHtml(t('card.view', 'View Recipe'))}</a>
+                <a href="${recipePageUrl(recipe, siteLang())}" class="view-btn">${escapeHtml(t('card.view', 'View Recipe'))}</a>
             </div>
         </article>
     `;
@@ -147,7 +147,7 @@ function renderGallery() {
         if (isImageFile(recipe.image) && !seen.has(recipe.image)) {
             seen.add(recipe.image);
             const view = getRecipeView(recipe, siteLang());
-            items.push(`<a class="gallery-item" href="recipe.html?id=${recipe.id}"><img src="${encodeURI(recipe.image)}" alt="${escapeHtml(view.title)}" loading="lazy" decoding="async" /></a>`);
+            items.push(`<a class="gallery-item" href="${recipePageUrl(recipe, siteLang())}"><img src="${encodeURI(recipe.image)}" alt="${escapeHtml(view.title)}" loading="lazy" decoding="async" /></a>`);
         }
     });
     extraGalleryImages.forEach((file) => {

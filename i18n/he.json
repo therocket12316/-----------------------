@@ -56,5 +56,13 @@
   "shop.sendWhatsapp": "שליחה בוואטסאפ",
   "shop.copy": "העתקת הרשימה",
   "shop.copied": "הועתק ✓",
-  "shop.clear": "ניקוי הכול"
+  "shop.clear": "ניקוי הכול",
+  "footer.tips": "טיפים לבישול",
+  "footer.accessibility": "הצהרת נגישות",
+  "footer.privacy": "מדיניות פרטיות",
+  "footer.terms": "תנאי שימוש",
+  "footer.navLabel": "מידע על האתר",
+  "a11y.skip": "דילוג לתוכן",
+  "recipe.aiImage": "תמונה להמחשה, נוצרה בבינה מלאכותית",
+  "nav.tips": "טיפים"
 }

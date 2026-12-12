@@ -35,8 +35,16 @@ function isSubheading(line) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const recipeId = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
+    // Recipe pages (/he/recipe/..., /en/recipe/...) carry their id on <html>;
+    // the old recipe.html?id=N address forwards to the matching page.
+    const pageId = document.documentElement.getAttribute('data-recipe-id');
+    const queryId = new URLSearchParams(window.location.search).get('id');
+    const recipeId = parseInt(pageId || queryId, 10);
     const recipe = recipes.find((item) => item.id === recipeId);
+    if (recipe && !pageId && typeof recipePageUrl === 'function') {
+        window.location.replace(recipePageUrl(recipe, siteLang()));
+        return;
+    }
     const recipeView = document.getElementById('recipe-view');
     const errorView = document.getElementById('error-view');
 
@@ -135,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (el.image) {
         if (/\.(png|jpe?g|gif|webp|svg)$/i.test(recipe.image || '')) {
-            el.image.innerHTML = `<img src="${encodeURI(recipe.image)}" alt="${escapeHtml(getRecipeView(recipe, showing).title)}" decoding="async" />`;
+            el.image.innerHTML = `<img src="/${encodeURI(recipe.image)}" alt="${escapeHtml(getRecipeView(recipe, showing).title)}" decoding="async" />`;
         }
     }
 
@@ -147,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- Share ----------
-    const pageUrl = `https://oriyastablekitchen.vercel.app/recipe.html?id=${encodeURIComponent(recipe.id)}`;
+    const pageUrl = `https://oriyastablekitchen.vercel.app${recipePageUrl(recipe, siteLang())}`;
     const shareWa = document.getElementById('share-wa');
     const shareMore = document.getElementById('share-more');
     const shareMoreLabel = document.getElementById('share-more-label');
@@ -234,6 +242,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     render();
-    updateStructuredData();
+    if (!pageId) updateStructuredData();
     document.addEventListener('i18n:ready', render);
 });
