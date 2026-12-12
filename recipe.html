@@ -14,22 +14,21 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="stylesheet" href="oriyas table.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="fonts/fonts.css">
     <script src="i18n/i18n.js"></script>
-    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script src="va-init.js"></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content" data-i18n="a11y.skip">Skip to content</a>
     <nav class="navbar">
         <div class="container nav-container">
-            <a href="oriya table.html" class="logo">Oriya's Table</a>
+            <a href="/" class="logo">Oriya's Table</a>
             <ul class="nav-links">
-                <li><a href="oriya table.html" data-i18n="nav.recipes">Recipes</a></li>
-                <li><a href="oriya table.html?section=about-section" data-i18n="nav.about">About</a></li>
-                <li><a href="oriya table.html?section=gallery-section" data-i18n="nav.gallery">Gallery</a></li>
+                <li><a href="/" data-i18n="nav.recipes">Recipes</a></li>
+                <li><a href="/?section=about-section" data-i18n="nav.about">About</a></li>
+                <li><a href="/?section=gallery-section" data-i18n="nav.gallery">Gallery</a></li>
                 <li><a href="tips.html" data-i18n="nav.tips">Tips</a></li>
                 <li><button type="button" class="lang-toggle" data-lang-toggle data-i18n-aria="lang.toggle" aria-label="Switch language">עברית</button></li>
             </ul>
@@ -40,14 +39,14 @@
     <section id="error-view" class="content-section container section-padding" style="display: none; text-align: center;">
         <h2 class="section-title" data-i18n="recipe.notFound.title">Recipe Not Found</h2>
         <p class="error-text" data-i18n="recipe.notFound.desc">Oops! We couldn't find the recipe you're looking for.</p>
-        <a href="oriya table.html" class="filter-btn" data-i18n="recipe.back">&larr; Back to Recipes</a>
+        <a href="/" class="filter-btn" data-i18n="recipe.back">&larr; Back to Recipes</a>
     </section>
 
     <!-- Recipe -->
     <main id="main-content" tabindex="-1">
     <section id="recipe-view" class="content-section container recipe-page">
         <div class="back-row">
-            <a href="oriya table.html" class="view-btn back-link" data-i18n="recipe.back">&larr; Back to Recipes</a>
+            <a href="/" class="view-btn back-link" data-i18n="recipe.back">&larr; Back to Recipes</a>
         </div>
 
         <div id="recipe-content-area">
@@ -87,7 +86,7 @@
 
         <div class="recipe-footer-cta">
             <p data-i18n="recipe.howDidIt">How did it turn out?</p>
-            <a href="oriya table.html" class="filter-btn" data-i18n="recipe.exploreMore">Explore More Recipes</a>
+            <a href="/" class="filter-btn" data-i18n="recipe.exploreMore">Explore More Recipes</a>
         </div>
     </section>
     </main>

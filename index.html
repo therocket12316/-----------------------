@@ -1,89 +1,391 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl" data-page-lang="he">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oriya's Table</title>
-    <meta name="description" content="Oriya's Table - home-cooked recipes in Hebrew and English. I write, you cook.">
+    <title>השולחן של אוריה | מתכונים ביתיים בעברית ובאנגלית</title>
+    <meta name="description" content="מתכונים ביתיים של אוריה: פסטות, מנות אסייתיות, אוכל מזרח תיכוני, מרקים ועוד. עם רשימת קניות וטיפים לבישול.">
+    <link rel="canonical" href="https://oriyastablekitchen.vercel.app/">
+    <link rel="alternate" hreflang="he" href="https://oriyastablekitchen.vercel.app/">
+    <link rel="alternate" hreflang="en" href="https://oriyastablekitchen.vercel.app/en/">
+    <link rel="alternate" hreflang="x-default" href="https://oriyastablekitchen.vercel.app/">
     <meta name="theme-color" content="#4a8f7a">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Oriya's Table">
-    <meta property="og:title" content="Oriya's Table | Modern Recipes">
-    <meta property="og:description" content="Home-cooked recipes in Hebrew and English. I write, you cook.">
+    <meta property="og:locale" content="he_IL">
+    <meta property="og:title" content="השולחן של אוריה | מתכונים ביתיים בעברית ובאנגלית">
+    <meta property="og:description" content="מתכונים ביתיים של אוריה: פסטות, מנות אסייתיות, אוכל מזרח תיכוני, מרקים ועוד. עם רשימת קניות וטיפים לבישול.">
     <meta property="og:image" content="https://oriyastablekitchen.vercel.app/og-image.jpg">
     <meta property="og:url" content="https://oriyastablekitchen.vercel.app/">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <!-- Removed automatic redirect so user can choose language on first visit -->
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f7f7f7;
-            color: #333;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            text-align: center;
-        }
-        .redirect-box {
-            max-width: 420px;
-            padding: 24px;
-            background: white;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
-            border-radius: 18px;
-        }
-        a {
-            color: #2f6a57;
-            text-decoration: none;
-            font-weight: 700;
-        }
-    </style>
-    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Oriya's Table", "alternateName": "השולחן של אוריה", "url": "https://oriyastablekitchen.vercel.app/", "inLanguage": "he"}</script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/site.css">
+    <link rel="stylesheet" href="/fonts/fonts.css">
+    <script src="/i18n/i18n.js"></script>
+    <script src="/va-init.js"></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-    <div class="redirect-box" id="chooser">
-        <h1>Oriya's Table</h1>
-        <p>Please choose a language / אנא בחר שפה</p>
-        <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;">
-            <button id="he-btn" type="button" lang="he" style="padding:12px 22px;border-radius:8px;border:0;background:#2f6a57;color:white;font-weight:700;font-size:1rem;cursor:pointer;">עברית</button>
-            <button id="en-btn" type="button" lang="en" style="padding:12px 22px;border-radius:8px;border:0;background:#3a7663;color:white;font-weight:700;font-size:1rem;cursor:pointer;">English</button>
+    <a class="skip-link" href="#main-content" data-i18n="a11y.skip">דילוג לתוכן</a>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo">Oriya's Table</a>
+            <ul class="nav-links">
+                <li><a href="/" data-section="recipes-section" class="active" data-i18n="nav.recipes">מתכונים</a></li>
+                <li><a href="/?section=about-section" data-section="about-section" data-i18n="nav.about">עליי</a></li>
+                <li><a href="/?section=gallery-section" data-section="gallery-section" data-i18n="nav.gallery">גלריה</a></li>
+                <li><a href="/tips.html" data-i18n="nav.tips">טיפים</a></li>
+                <li><button type="button" class="lang-toggle" data-lang-toggle data-i18n-aria="lang.toggle" aria-label="החלפת שפה">עברית</button></li>
+            </ul>
         </div>
-        <p style="margin-top:14px;font-size:0.9rem;"><a id="manual-link" href="oriya%20table.html">Continue in English &rarr;</a></p>
-    </div>
-    <script>
-        (function(){
-            var target = 'oriya%20table.html';
-            // If user already chose a language and did not force the chooser, go straight to the site
-            function qs(name){ return new URLSearchParams(window.location.search).get(name); }
-            var forceChooser = qs('choose') === '1';
-            try{
-                var lang = localStorage.getItem('siteLang');
-                var chosenThisVisit = sessionStorage.getItem('siteLangChosen') === '1';
-                if(lang && chosenThisVisit && !forceChooser){
-                    if(lang === 'he') document.documentElement.lang = 'he';
-                    else document.documentElement.lang = 'en';
-                    window.location.href = target;
-                    return;
-                }
-            }catch(e){/* ignore localStorage errors */}
+    </nav>
 
-            function choose(l){
-                try{ localStorage.setItem('siteLang', l); sessionStorage.setItem('siteLangChosen','1'); }catch(e){}
-                if(l === 'he') document.documentElement.lang = 'he';
-                else document.documentElement.lang = 'en';
-                // redirect to main page
-                window.location.href = target;
-            }
+    <!-- RECIPES SECTION -->
+    <section id="recipes-section" class="content-section">
+        <header class="hero">
+            <div class="container">
+                <h1 data-i18n="hero.title">גלו את הטעמים</h1>
+                <p class="tagline" data-i18n="hero.tagline">בישול פשוט, טרי וטעים — מנות עיקריות והשראה אסייתית</p>
+            </div>
+        </header>
 
-            document.getElementById('he-btn').addEventListener('click', function(){ choose('he'); });
-            document.getElementById('en-btn').addEventListener('click', function(){ choose('en'); });
-            // hook manual link so it saves current language if possible
-            document.getElementById('manual-link').addEventListener('click', function(){ try{ localStorage.setItem('siteLang','en'); sessionStorage.setItem('siteLangChosen','1'); }catch(e){} });
-        })();
-    </script>
+        <main class="container" id="main-content" tabindex="-1">
+            <div class="search-container">
+                <input type="search" id="recipe-search" data-i18n-placeholder="search.placeholder" placeholder="חיפוש מתכונים (למשל: תאי, סלמון, מג׳דרה)..." aria-label="Search recipes">
+            </div>
+
+            <section class="filters" aria-label="Recipe filters">
+                <div class="filter-group">
+                    <label class="filter-label" for="dietary-filter" data-i18n="filters.dietary">כשרות</label>
+                    <select id="dietary-filter" class="filter-select"></select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="cuisine-filter" data-i18n="filters.cuisine">מטבח</label>
+                    <select id="cuisine-filter" class="filter-select"></select>
+                </div>
+            </section>
+
+            <section id="recipe-grid" class="recipe-grid" aria-live="polite">
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/27-dairy-free-mashed-potatoes.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/dairy-free-mashed-potatoes.jpg" alt="פירה פרווה" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">פרווה</span><span class="recipe-category-badge">צרפתי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פירה פרווה</h2>
+                <a href="/he/recipe/27-dairy-free-mashed-potatoes.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/26-slow-cooked-shabbat-chicken.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/slow-cooked-shabbat-chicken.jpg" alt="עוף לשבת בבישול ארוך" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">מזרח תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">עוף לשבת בבישול ארוך</h2>
+                <a href="/he/recipe/26-slow-cooked-shabbat-chicken.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/25-plain-white-rice.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/plain-white-rice.jpg" alt="מתכון לאורז רגיל לבן" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">פרווה</span><span class="recipe-category-badge">מזרח תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">מתכון לאורז רגיל לבן</h2>
+                <a href="/he/recipe/25-plain-white-rice.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/24-quick-sweet-potato-cream-pasta.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/quick-sweet-potato-cream-pasta.jpg" alt="פסטה שמנת בטטה של דירת שירות" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פסטה שמנת בטטה של דירת שירות</h2>
+                <a href="/he/recipe/24-quick-sweet-potato-cream-pasta.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/23-classic-french-onion-soup.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/classic-french-onion-soup.jpg" alt="מרק בצל צרפתי קלאסי" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">צרפתי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">מרק בצל צרפתי קלאסי</h2>
+                <a href="/he/recipe/23-classic-french-onion-soup.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/22-majadra-rice-with-vegetables.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/majadra-rice-with-vegetables.jpg" alt="אורז מג&#x27;דרה עם ירקות" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">פרווה</span><span class="recipe-category-badge">מזרח תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">אורז מג&#x27;דרה עם ירקות</h2>
+                <a href="/he/recipe/22-majadra-rice-with-vegetables.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/21-tilapia-in-lemon-garlic-butter-and-white-wine-sauce.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/tilapia-in-lemon-garlic-butter-and-white-wine-sauce.jpg" alt="דג מושט ברוטב חמאת שום לימון ויין לבן" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">ים תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">דג מושט ברוטב חמאת שום לימון ויין לבן</h2>
+                <a href="/he/recipe/21-tilapia-in-lemon-garlic-butter-and-white-wine-sauce.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/20-pasta-in-tomato-cream-and-caramelized-onion-sauce.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/pasta-in-tomato-cream-and-caramelized-onion-sauce.jpg" alt="פסטה ברוטב עגבניות, שמנת ובצל מקורמל" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פסטה ברוטב עגבניות, שמנת ובצל מקורמל</h2>
+                <a href="/he/recipe/20-pasta-in-tomato-cream-and-caramelized-onion-sauce.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/19-asian-chicken-thigh-stew.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/asian-chicken-thigh-stew.jpg" alt="תבשיל פרגיות אסייתי" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">אסייתי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">תבשיל פרגיות אסייתי</h2>
+                <a href="/he/recipe/19-asian-chicken-thigh-stew.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/18-rose-pasta-with-caramelized-onions.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/rose-pasta-with-caramelized-onions.jpg" alt="פסטה רוזה בצל מקורמל" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פסטה רוזה בצל מקורמל</h2>
+                <a href="/he/recipe/18-rose-pasta-with-caramelized-onions.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/17-the-3-flavor-burger-bitter-salty-sweet.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/the-3-flavor-burger-bitter-salty-sweet.jpg" alt="המבורגר 3 הטעמים (מר, מלוח, מתוק)" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">אמריקאי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">המבורגר 3 הטעמים (מר, מלוח, מתוק)</h2>
+                <a href="/he/recipe/17-the-3-flavor-burger-bitter-salty-sweet.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/16-pickled-vegetable-salad.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/pickled-vegetable-salad.jpg" alt="סלט חמוצים" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">פרווה</span><span class="recipe-category-badge">מזרח תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">סלט חמוצים</h2>
+                <a href="/he/recipe/16-pickled-vegetable-salad.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/15-grilled-chicken-thighs.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/grilled-chicken-thighs.jpg" alt="פרגיות על האש" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">מזרח תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פרגיות על האש</h2>
+                <a href="/he/recipe/15-grilled-chicken-thighs.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/14-classic-italian-bolognese.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/classic-italian-bolognese.jpg" alt="בולונז איטלקי קלאסי" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">בולונז איטלקי קלאסי</h2>
+                <a href="/he/recipe/14-classic-italian-bolognese.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/13-one-pot-pasta-with-tomato-sauce-and-sausages.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/one-pot-pasta-with-tomato-sauce-and-sausages.jpg" alt="פסטה בסיר אחד ברוטב עגבניות ונקניקיות" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פסטה בסיר אחד ברוטב עגבניות ונקניקיות</h2>
+                <a href="/he/recipe/13-one-pot-pasta-with-tomato-sauce-and-sausages.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/12-beef-stew-with-red-wine-mushrooms-and-chestnuts.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/beef-stew-with-red-wine-mushrooms-and-chestnuts.jpg" alt="תבשיל בקר ביין אדום, פטריות וערמונים" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">מזרח תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">תבשיל בקר ביין אדום, פטריות וערמונים</h2>
+                <a href="/he/recipe/12-beef-stew-with-red-wine-mushrooms-and-chestnuts.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/11-traditional-pad-thai.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/traditional-pad-thai.jpg" alt="פאד תאי מסורתי" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">אסייתי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פאד תאי מסורתי</h2>
+                <a href="/he/recipe/11-traditional-pad-thai.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/10-cucumber-salad.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/cucumber-salad.jpg" alt="סלט מלפפונים" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">פרווה</span><span class="recipe-category-badge">מזרח תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">סלט מלפפונים</h2>
+                <a href="/he/recipe/10-cucumber-salad.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/9-slow-braised-beef-with-root-vegetables-and-red-wine.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/slow-braised-beef-with-root-vegetables-and-red-wine.jpg" alt="צלי בקר בבישול איטי עם ירקות שורש ויין אדום" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">בשרי</span><span class="recipe-category-badge">מזרח תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">צלי בקר בבישול איטי עם ירקות שורש ויין אדום</h2>
+                <a href="/he/recipe/9-slow-braised-beef-with-root-vegetables-and-red-wine.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/8-creamy-sweet-potato-pasta-with-parmesan.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/creamy-sweet-potato-pasta-with-parmesan.jpg" alt="פסטה בטטה קרמית עם פרמזן" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פסטה בטטה קרמית עם פרמזן</h2>
+                <a href="/he/recipe/8-creamy-sweet-potato-pasta-with-parmesan.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/7-ditalini-pasta-with-cherry-tomato-cream-and-burrata.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/ditalini-pasta-with-cherry-tomato-cream-and-burrata.jpg" alt="פסטה דיטליני בשמנת עגבניות שרי ובוראטה" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פסטה דיטליני בשמנת עגבניות שרי ובוראטה</h2>
+                <a href="/he/recipe/7-ditalini-pasta-with-cherry-tomato-cream-and-burrata.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/6-tender-crispy-salmon.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/tender-crispy-salmon.jpg" alt="סלמון פריך ועסיסי" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">דגים</span><span class="recipe-category-badge">ים תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">סלמון פריך ועסיסי</h2>
+                <a href="/he/recipe/6-tender-crispy-salmon.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/5-rich-creamy-orange-vegetable-soup.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/rich-creamy-orange-vegetable-soup.jpg" alt="מרק ירקות כתום עשיר וקרמי" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">ים תיכוני</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">מרק ירקות כתום עשיר וקרמי</h2>
+                <a href="/he/recipe/5-rich-creamy-orange-vegetable-soup.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/4-garlic-butter-and-cheese-pull-apart-focaccia-rolls.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/garlic-butter-and-cheese-pull-apart-focaccia-rolls.jpg" alt="לחמניות פוקאצ׳ה נשלפות בחמאת שום וגבינה" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">לחמניות פוקאצ׳ה נשלפות בחמאת שום וגבינה</h2>
+                <a href="/he/recipe/4-garlic-butter-and-cheese-pull-apart-focaccia-rolls.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/3-creamy-mushroom-risotto.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/creamy-mushroom-risotto.jpg" alt="ריזוטו פטריות קרמי" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">ריזוטו פטריות קרמי</h2>
+                <a href="/he/recipe/3-creamy-mushroom-risotto.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/2-teriyaki-glazed-salmon.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/teriyaki-glazed-salmon.jpg" alt="סלמון בזיגוג טריאקי" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">דגים</span><span class="recipe-category-badge">אסייתי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">סלמון בזיגוג טריאקי</h2>
+                <a href="/he/recipe/2-teriyaki-glazed-salmon.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="/he/recipe/1-french-onion-pasta.html" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/images/french-onion-pasta.jpg" alt="פסטה בצל צרפתית" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges"><span class="recipe-category-badge">חלבי</span><span class="recipe-category-badge">איטלקי</span></div>
+                <h2 class="recipe-title" dir="rtl" lang="he">פסטה בצל צרפתית</h2>
+                <a href="/he/recipe/1-french-onion-pasta.html" class="view-btn">למתכון</a>
+            </div>
+        </article>
+            </section>
+        </main>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about-section" class="content-section" style="display: none;">
+        <div class="container section-padding">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2 class="section-title" data-i18n="about.title">עליי</h2>
+                    <p data-i18n="about.p1">ברוכים הבאים לשולחן של אוריה! אני בשלן ביתי שאוהב טעמים נועזים וחומרי גלם טריים. כאן אני משתף את המתכונים האהובים עליי, בעיקר מנות עיקריות ומטבח בהשראה אסייתית.</p>
+                    <p data-i18n="about.p2">בשבילי בישול הוא אמנות ודרך לחבר בין אנשים. מקווה שהמתכונים האלה ייתנו לכם השראה להיכנס למטבח ולנסות משהו חדש!</p>
+                </div>
+                <div class="about-image">
+                    <img src="/me.jpeg" alt="Oriya" class="about-photo" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY SECTION -->
+    <section id="gallery-section" class="content-section" style="display: none;">
+        <div class="container section-padding">
+            <h2 class="section-title" data-i18n="gallery.title">גלריית אוכל</h2>
+            <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a class="social-link" href="https://chat.whatsapp.com/GzqaNeNrDICKNz6nxsxWej" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span data-i18n="social.whatsapp">הצטרפו לקבוצת המתכונים בוואטסאפ</span></a>
+                <a class="social-link" href="https://www.instagram.com/oriyas_table/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a>
+                <a class="social-link" href="https://www.tiktok.com/@oriyas_kitchen" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.1a6.2 6.2 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.7a4.5 4.5 0 0 1-4.4-4.7z"/></svg><span>TikTok</span></a>
+            </div>
+            <nav class="footer-links" aria-label="מידע על האתר" data-i18n-aria="footer.navLabel">
+                <a href="/tips.html" data-i18n="footer.tips">טיפים לבישול</a>
+                <a href="/accessibility.html" data-i18n="footer.accessibility">הצהרת נגישות</a>
+                <a href="/privacy.html" data-i18n="footer.privacy">מדיניות פרטיות</a>
+                <a href="/terms.html" data-i18n="footer.terms">תנאי שימוש</a>
+            </nav>
+            <p data-i18n="footer.copy">© 2026 השולחן של אוריה. נבנה באהבה.</p>
+        </div>
+    </footer>
+
+    <script src="/recipes.js"></script>
+    <script src="/recipe-translations.js"></script>
+    <script src="/shopping-list.js"></script>
+    <script src="/main.js"></script>
 </body>
 </html>

@@ -682,6 +682,114 @@ const recipeTranslations = {
             'Cooking the stock: Add the hot stock, thyme, bay leaf and black pepper. Bring to a boil, lower the heat, cover and cook for about 30–60 minutes. Adjust the seasoning with salt and pepper.',
             'Gratinating and serving: Lightly toast the baguette slices in the oven or a toaster. Ladle the soup into heat-proof bowls, top with a baguette slice and sprinkle generously with grated cheese. Put under the oven grill for a few minutes until the cheese is bubbling and golden.'
         ]
+    } },
+    24: { en: {
+        "title": "Quick Sweet Potato Cream Pasta",
+        "description": "Don't put oil in the water, and don't drain the pasta!!! Draining washes away the starches that make the sauce creamy, and oil stops the sauce from sticking to the pasta.",
+        "ingredients": [
+            "Half a small sweet potato (just eyeball it)",
+            "Half a white onion, chopped or sliced into half-moons (your choice)",
+            "250ml cooking cream",
+            "1 package pasta (preferably penne)",
+            "Salt and pepper",
+            "2 tbsp date syrup / teriyaki (you can also mix them)"
+        ],
+        "instructions": [
+            "Put the sweet potato in a pot of lukewarm water and cook for up to 10 minutes after it boils, or until a knife goes halfway into the sweet potato (but not all the way).",
+            "Meanwhile, preheat the oven to 150°C.",
+            "Cut the sweet potato into small cubes or thin rounds, your choice...",
+            "Put it in a bowl and mix with the date syrup or teriyaki.",
+            "Spread the sweet potato on a baking tray lined with baking paper and put it in the oven until it browns a little.",
+            "While the sweet potato is in the oven, cook the pasta and save a cup of the pasta water. (Don't put oil in the water, and don't drain the pasta!!! Draining washes away the starches that make the sauce creamy, and oil stops the sauce from sticking to the pasta.)",
+            "In a pan, fry the onion until caramelized.",
+            "Add the sweet potato and stir/toss.",
+            "Add the cream, and once it comes to a boil, add the pasta water you set aside.",
+            "Once it turns creamy, add the pasta and keep stirring a little until all the pasta is coated in sauce.",
+            "Enjoy!"
+        ]
+    } },
+    25: { en: {
+        "title": "Plain White Rice",
+        "description": "Turns out that for some reason people don't know how to make rice, so I'm here to set things straight",
+        "ingredients": [
+            "1 cup rice",
+            "2 tbsp olive oil",
+            "2½ cups boiling-hot water",
+            "1 heaped tsp salt",
+            "You can also add ½ tsp ground black pepper.",
+            "Optional basic add-ins (not together, usually one at a time):",
+            "1 bay leaf (always recommended, with everything)",
+            "2 tsp chicken soup powder",
+            "1 tsp turmeric + ½ tsp cumin"
+        ],
+        "instructions": [
+            "Turn the heat up to the highest setting.",
+            "Put olive oil in the pot and let it get to smoking.",
+            "Add the rice and stir well for about 2 minutes (keep stirring, with a folding motion).",
+            "Add the add-ins of your choice and the boiling water, and stir well.",
+            "Cover with the lid and wait for it to come to a boil.",
+            "Once it boils, turn the heat down to the lowest setting and stir every 2 minutes.",
+            "After about 10 minutes the rice should be ready; judge by eye and check that no water is left.",
+            "Take the pot off the heat, turn it off, and leave it covered for about 15 minutes.",
+            "Enjoy!!!"
+        ]
+    } },
+    26: { en: {
+        "title": "Slow-Cooked Shabbat Chicken",
+        "description": "Enjoy!! You have fall-apart, delicious chicken for Shabbat!!!",
+        "ingredients": [
+            "For the chicken marinade:",
+            "2 kg chicken thighs and drumsticks",
+            "2 tbsp whole-grain Dijon mustard",
+            "2 tbsp date syrup",
+            "2 tbsp thyme",
+            "2 tsp chicken grill seasoning",
+            "Salt and pepper",
+            "400g finely chopped tomatoes",
+            "½ tsp nutmeg",
+            "For cooking:",
+            "1 white onion, sliced into half-moons",
+            "3 whole garlic cloves",
+            "Half a bell pepper, thinly sliced",
+            "6 cherry tomatoes, halved",
+            "1 tbsp date syrup",
+            "(You can also add thin potatoes; I chose not to)"
+        ],
+        "instructions": [
+            "After rinsing the chicken, put all the marinade ingredients in a bowl over the chicken.",
+            "Mix well with your hands and rub everything over every part of the chicken.",
+            "Set the chicken and marinade aside to sit together for about half an hour.",
+            "Put a little olive oil in a sauté pan and heat until the oil is very hot.",
+            "Fry the onion a little until translucent.",
+            "Add the rest of the vegetables, stir and fry for a few minutes.",
+            "Place the chicken pieces (without pouring in the marinade) on top of the vegetables and fry on both sides until lightly browned.",
+            "Add 4 cups of water to the marinade, mix well and pour it over the chicken.",
+            "Cover and cook over low heat for about 1¼ hours / until tender and falling apart. (Of course, make sure it doesn't stick or run out of water.)"
+        ]
+    } },
+    27: { en: {
+        "title": "Dairy-Free Mashed Potatoes",
+        "description": "Goes great with steaks, schnitzels and the like.",
+        "ingredients": [
+            "2 kg potatoes",
+            "200ml soy or rice cream (Alpro)",
+            "A pinch of nutmeg",
+            "Salt and pepper",
+            "1 tbsp olive oil",
+            "50g margarine / dairy-free butter"
+        ],
+        "instructions": [
+            "Peel the potatoes and cut them into small cubes.",
+            "Boil them in water for about 30 minutes or until soft, save half a cup of the cooking water, and pour out the rest.",
+            "Mash the potatoes well in a separate bowl.",
+            "Meanwhile, bring the cream to a boil in a pot with the spices and a tablespoon of olive oil (keep stirring).",
+            "When the cream comes to a boil, add the mash and mix well.",
+            "Add a little of the saved water at a time until the texture is soft and smooth.",
+            "Turn off the heat, add cubes of dairy-free butter or margarine and mix.",
+            "Best served on a bed of good sauce that adds more flavour to the mash.",
+            "Goes great with steaks, schnitzels and the like.",
+            "If you like, you can swap everything for dairy ingredients and make a dairy mash..."
+        ]
     } }
 };
 

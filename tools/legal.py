@@ -1,6 +1,6 @@
 # Text of the legal pages (Hebrew + English). Used by tools/build.py.
 # Keep it true to how the site works: no accounts, no forms, no ads,
-# Vercel Web Analytics (cookieless, aggregated), Google Fonts, data saved only in the browser.
+# Vercel Web Analytics (cookieless, aggregated), self-hosted fonts, data saved only in the browser.
 
 CONTACT_HE = '<a href="https://ig.me/m/oriyas_table" target="_blank" rel="noopener">הודעה פרטית באינסטגרם (@oriyas_table)</a>'
 CONTACT_EN = '<a href="https://ig.me/m/oriyas_table" target="_blank" rel="noopener">a direct message on Instagram (@oriyas_table)</a>'
@@ -61,7 +61,7 @@ LEGAL_PAGES = {
         <h2>שירותים חיצוניים</h2>
         <ul>
             <li><strong>אחסון:</strong> האתר מאוחסן אצל Vercel, שעשויה לקבל מידע טכני רגיל (כמו כתובת IP) כדי להציג לכם את האתר ולהגן עליו.</li>
-            <li><strong>גופנים:</strong> הגופנים באתר נטענים מ-Google Fonts, ולכן הדפדפן שלכם פונה לשרתים של Google.</li>
+            <li><strong>גופנים:</strong> הגופנים שמורים באתר עצמו, כך שהדפדפן לא פונה בשבילם לאף שרת חיצוני.</li>
             <li><strong>קישורים:</strong> כפתורי וואטסאפ, אינסטגרם וטיקטוק מובילים לשירותים חיצוניים שיש להם מדיניות פרטיות משלהם.</li>
         </ul>
         <h2>שאלות ובקשות</h2>
@@ -78,7 +78,7 @@ LEGAL_PAGES = {
         <h2>Outside services</h2>
         <ul>
             <li><strong>Hosting:</strong> the site is hosted by Vercel, which may receive ordinary technical information (such as your IP address) to serve and protect the site.</li>
-            <li><strong>Fonts:</strong> the site's fonts load from Google Fonts, so your browser contacts Google's servers.</li>
+            <li><strong>Fonts:</strong> the fonts are stored on the site itself, so your browser does not contact any outside server for them.</li>
             <li><strong>Links:</strong> the WhatsApp, Instagram and TikTok buttons lead to outside services with their own privacy policies.</li>
         </ul>
         <h2>Questions and requests</h2>

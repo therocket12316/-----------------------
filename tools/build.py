@@ -172,7 +172,7 @@ def build_recipe_page(r, lang):
         '@type': 'Recipe',
         'name': view['title'],
         'image': [image],
-        'author': {'@type': 'Person', 'name': 'Oriya', 'url': SITE + '/oriya%20table.html'},
+        'author': {'@type': 'Person', 'name': 'Oriya', 'url': SITE + '/'},
         'description': desc,
         'inLanguage': shown,
         'recipeIngredient': [l for l in view['ingredients'] if not is_sub(l)],
@@ -237,6 +237,80 @@ def build_recipe_page(r, lang):
     return page
 
 
+# ---------------------------------------------------------------- home page ("/" in Hebrew, "/en/" in English)
+HOME_TEMPLATE = read('tools/home-template.html')
+HOME_URL = {'he': '/', 'en': '/en/'}
+
+
+def home_card(r, lang):
+    view = r['views'][lang]
+    shown = view['displayLang']
+    d = 'rtl' if shown == 'he' else 'ltr'
+    badges = ''.join(f'<span class="recipe-category-badge">{esc(category_label(lang, v))}</span>'
+                     for v in (r['dietaryCategory'], r['cuisineCategory']) if v)
+    url = esc(view['url'])
+    return f'''
+        <article class="recipe-card">
+            <a class="recipe-img-container" href="{url}" tabindex="-1" aria-hidden="true">
+                <div class="recipe-img-placeholder"><img src="/{esc(encode_uri(r['image']))}" alt="{esc(view['title'])}" loading="lazy" decoding="async" /></div>
+            </a>
+            <div class="recipe-content">
+                <div class="recipe-category-badges">{badges}</div>
+                <h2 class="recipe-title" dir="{d}" lang="{shown}">{esc(view['title'])}</h2>
+                <a href="{url}" class="view-btn">{esc(t(lang, 'card.view', 'View Recipe'))}</a>
+            </div>
+        </article>'''
+
+
+def build_home(lang):
+    if lang == 'he':
+        title = "השולחן של אוריה | מתכונים ביתיים בעברית ובאנגלית"
+        desc = 'מתכונים ביתיים של אוריה: פסטות, מנות אסייתיות, אוכל מזרח תיכוני, מרקים ועוד. עם רשימת קניות וטיפים לבישול.'
+    else:
+        title = "Oriya's Table | Home-cooked recipes in Hebrew and English"
+        desc = 'Home-cooked recipes by Oriya: pastas, Asian dishes, Middle Eastern classics, soups and more, with a shopping list and cooking tips.'
+    alternates = [('he', SITE + '/'), ('en', SITE + '/en/'), ('x-default', SITE + '/')]
+    jsonld = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': "Oriya's Table",
+              'alternateName': 'השולחן של אוריה', 'url': SITE + '/', 'inLanguage': lang}
+    page = replace_head(HOME_TEMPLATE, head_block(title, desc, SITE + HOME_URL[lang], SITE + '/og-image.jpg', lang, alternates, jsonld))
+    page = set_html_tag(page, lang)
+    page = translate_ui(page, lang)
+    page = re.sub(r'(data-i18n-placeholder="([^"]+)"[^>]*?placeholder=")[^"]*"',
+                  lambda m: m.group(1) + esc(t(lang, m.group(2), '')) + '"', page)
+    cards = ''.join(home_card(r, lang) for r in reversed(RECIPES))  # newest first, like main.js
+    page = fill_slot(page, r'(<section id="recipe-grid"[^>]*>).*?(\s*</section>)', cards)
+    return absolutize(page)
+
+
+def build_redirects():
+    # old address of the home page -> "/" (keeps ?section=... for old shared links)
+    write('oriya table.html', '''<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://oriyastablekitchen.vercel.app/">
+    <meta http-equiv="refresh" content="0; url=/">
+    <title>Oriya's Table</title>
+    <script src="/redirect-home.js"></script>
+</head>
+<body><p><a href="/">Oriya's Table</a></p></body>
+</html>
+''')
+    page = content_shell('''        <div class="page-content">
+        <div data-only="he" lang="he" dir="rtl">
+        <h1>העמוד לא נמצא</h1>
+        <p>אולי הקישור השתנה. אפשר לחזור <a href="/">לכל המתכונים</a> או לקרוא את <a href="/tips.html">הטיפים לבישול</a>.</p>
+        </div>
+        <div data-only="en" lang="en" dir="ltr">
+        <h1>Page not found</h1>
+        <p>The link may have changed. Go back to <a href="/">all the recipes</a> or read the <a href="/tips.html">cooking tips</a>.</p>
+        </div>
+        </div>''', "העמוד לא נמצא | Page not found – Oriya's Table", 'Page not found.', '404.html')
+    page = page.replace('<link rel="canonical" href="https://oriyastablekitchen.vercel.app/404.html">', '<meta name="robots" content="noindex">')
+    write('404.html', page)
+
+
 # ---------------------------------------------------------------- content pages (tips + legal)
 def content_shell(main_html, title, desc, path, image=SITE + '/og-image.jpg', default_lang='he', jsonld=None):
     page = TEMPLATE
@@ -250,52 +324,47 @@ def content_shell(main_html, title, desc, path, image=SITE + '/og-image.jpg', de
     return absolutize(page)
 
 
-def tip_line(recipe, ref, lang):
-    view = recipe['views'][lang]
-    arr = [view['description']] if ref['field'] == 'description' else view[ref['field']]
-    return arr[ref['line']] if ref['line'] < len(arr) else ''
-
-
 def build_tips():
     by_id = {r['id']: r for r in RECIPES}
     parts = {'he': [], 'en': []}
     count = 0
     for topic in TIPS['tipTopics']:
-        refs = [x for x in TIPS['tips'] if x['topic'] == topic['key'] and x['recipe'] in by_id]
-        if not refs:
+        items = [t for t in TIPS['tips'] if t['topic'] == topic['key']]
+        if not items:
             continue
         for lang in ('he', 'en'):
             cards = []
-            for ref in refs:
-                r = by_id[ref['recipe']]
-                text = tip_line(r, ref, lang)
-                assert text, f'tip points to an empty line: {ref}'
-                shown = r['views'][lang]['displayLang']
-                d = 'rtl' if shown == 'he' else 'ltr'
-                from_label = 'מתוך:' if lang == 'he' else 'From:'
+            for t in items:
+                missing = [i for i in t['recipes'] if i not in by_id]
+                assert not missing, f'tip links to missing recipes {missing}: {t[lang]["title"]}'
+                assert t[lang]['title'] and t[lang]['body'], t
+                links = ', '.join(f'<a href="{esc(by_id[i]["views"][lang]["url"])}">{esc(by_id[i]["views"][lang]["title"])}</a>'
+                                  for i in t['recipes'])
+                label = 'במתכונים:' if lang == 'he' else 'Used in:'
                 cards.append(f'''            <article class="tip-card">
-                <blockquote lang="{shown}" dir="{d}">{esc(text)}</blockquote>
-                <p class="tip-from">{from_label} <a href="{esc(r['views'][lang]['url'])}">{esc(r['views'][lang]['title'])}</a></p>
+                <h3>{esc(t[lang]['title'])}</h3>
+                <p>{esc(t[lang]['body'])}</p>
+                <p class="tip-from">{label} {links}</p>
             </article>''')
             parts[lang].append(f'''        <section class="tip-group" aria-labelledby="tips-{topic['key']}-{lang}">
             <h2 id="tips-{topic['key']}-{lang}">{esc(topic[lang])}</h2>
 {chr(10).join(cards)}
         </section>''')
-        count += len(refs)
+        count += len(items)
     main = f'''        <div class="page-content">
         <div data-only="he" lang="he" dir="rtl">
         <h1>טיפים לבישול</h1>
-        <p class="updated">כל הטיפים שכתבתי בתוך המתכונים בקבוצת הוואטסאפ, במקום אחד. לחצו על שם המתכון כדי לראות אותו במלואו.</p>
+        <p class="updated">הטכניקות שאני משתמש בהן במתכונים שלי, כל אחת מוסברת כך שתעבוד גם בלי המתכון. בכל טיפ יש קישור למתכונים שמשתמשים בו.</p>
 {chr(10).join(parts['he'])}
         </div>
         <div data-only="en" lang="en" dir="ltr">
         <h1>Cooking tips</h1>
-        <p class="updated">Every tip I wrote inside my recipes in the WhatsApp group, in one place. Tap a recipe name to see it in full.</p>
+        <p class="updated">The techniques I use in my recipes, each explained so it works even without the recipe. Every tip links to the recipes that use it.</p>
 {chr(10).join(parts['en'])}
         </div>
         </div>'''
     page = content_shell(main, "טיפים לבישול | Cooking tips – השולחן של אוריה · Oriya's Table",
-                         'טיפים לבישול ביתי מתוך המתכונים של אוריה: פסטה, בצל מקורמל, ציר, דגים, סלטים ועוד. Home-cooking tips from Oriya\'s recipes.',
+                         'טיפים לבישול ביתי: קרמול בצל, מי פסטה לרוטב קרמי, צריבה, מרינדה, צמצום, שום קונפי ועוד. Home-cooking tips: caramelized onions, pasta water, searing, marinades and more.',
                          'tips.html')
     write('tips.html', page)
     return count
@@ -320,12 +389,16 @@ def build_legal():
 
 
 def build_sitemap():
-    urls = [(SITE + '/', None), (SITE + '/oriya%20table.html', None), (SITE + '/tips.html', None)]
+    urls = [(SITE + '/tips.html', None)]
     urls += [(SITE + '/' + p, None) for p in LEGAL_PAGES]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for loc, _ in urls:
         out.append(f'  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod></url>')
+    home_alts = (f'<xhtml:link rel="alternate" hreflang="he" href="{SITE}/"/><xhtml:link rel="alternate" hreflang="en" href="{SITE}/en/"/>'
+                 f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/"/>')
+    for loc in (SITE + '/', SITE + '/en/'):
+        out.append(f'  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod>{home_alts}</url>')
     for r in RECIPES:
         alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE + r["views"][l]["url"]}"/>' for l in ('he', 'en'))
         alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE + r["views"][r["lang"]]["url"]}"/>'
@@ -333,7 +406,7 @@ def build_sitemap():
             out.append(f'  <url><loc>{SITE + r["views"][l]["url"]}</loc><lastmod>{TODAY}</lastmod>{alts}</url>')
     out.append('</urlset>')
     write('sitemap.xml', '\n'.join(out) + '\n')
-    return len(urls) + 2 * len(RECIPES)
+    return len(urls) + 2 + 2 * len(RECIPES)
 
 
 if __name__ == '__main__':
@@ -346,6 +419,9 @@ if __name__ == '__main__':
     for r in RECIPES:
         for lang in ('he', 'en'):
             write(r['views'][lang]['url'].lstrip('/'), build_recipe_page(r, lang))
+    write('index.html', build_home('he'))
+    write('en/index.html', build_home('en'))
+    build_redirects()
     tips_count = build_tips()
     build_legal()
     n = build_sitemap()

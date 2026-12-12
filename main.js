@@ -14,8 +14,8 @@ const contentSections = Array.from(document.querySelectorAll('.content-section')
 
 /* Extra photos shown in the gallery besides the recipe pictures. */
 const extraGalleryImages = [
-    'כנפיים על האש.jpeg',
-    'פרגיות על האש.jpeg'
+    'images/grilled-chicken-wings.jpg',
+    'images/grilled-chicken-skewers.jpg'
 ];
 
 let activeDietaryFilter = 'all';
@@ -103,7 +103,7 @@ function buildRecipeImageMarkup(view) {
     if (!isImageFile(view.image)) {
         return `<div class="recipe-img-placeholder"><span>${escapeHtml(view.title)}</span></div>`;
     }
-    return `<div class="recipe-img-placeholder"><img src="${encodeURI(view.image)}" alt="${escapeHtml(view.title)}" loading="lazy" decoding="async" /></div>`;
+    return `<div class="recipe-img-placeholder"><img src="/${encodeURI(view.image)}" alt="${escapeHtml(view.title)}" loading="lazy" decoding="async" /></div>`;
 }
 
 function buildRecipeCardMarkup(recipe) {
@@ -147,13 +147,13 @@ function renderGallery() {
         if (isImageFile(recipe.image) && !seen.has(recipe.image)) {
             seen.add(recipe.image);
             const view = getRecipeView(recipe, siteLang());
-            items.push(`<a class="gallery-item" href="${recipePageUrl(recipe, siteLang())}"><img src="${encodeURI(recipe.image)}" alt="${escapeHtml(view.title)}" loading="lazy" decoding="async" /></a>`);
+            items.push(`<a class="gallery-item" href="${recipePageUrl(recipe, siteLang())}"><img src="/${encodeURI(recipe.image)}" alt="${escapeHtml(view.title)}" loading="lazy" decoding="async" /></a>`);
         }
     });
     extraGalleryImages.forEach((file) => {
         if (!seen.has(file)) {
             seen.add(file);
-            items.push(`<div class="gallery-item"><img src="${encodeURI(file)}" alt="${escapeHtml(file.replace(/\.[^.]+$/, ''))}" loading="lazy" decoding="async" /></div>`);
+            items.push(`<div class="gallery-item"><img src="/${encodeURI(file)}" alt="${escapeHtml(file.split('/').pop().replace(/\.[^.]+$/, '').replace(/-/g, ' '))}" loading="lazy" decoding="async" /></div>`);
         }
     });
     galleryGridElement.innerHTML = items.join('');
@@ -168,7 +168,7 @@ function switchSection(sectionId, push) {
         link.classList.toggle('active', link.getAttribute('data-section') === sectionId);
     });
     if (push) {
-        const url = sectionId === 'recipes-section' ? 'oriya table.html' : `oriya table.html?section=${sectionId}`;
+        const url = sectionId === 'recipes-section' ? location.pathname : `${location.pathname}?section=${sectionId}`;
         history.pushState({ section: sectionId }, '', url);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
