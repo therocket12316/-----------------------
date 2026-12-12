@@ -186,6 +186,9 @@ def build_recipe_page(r, lang):
     page = TEMPLATE
     page = replace_head(page, head_block(title, desc, url, image, lang, alternates, jsonld, 'article'))
     page = set_html_tag(page, lang, f' data-recipe-id="{r["id"]}"')
+    # the static page always has its recipe, so drop the hidden "not found" block (Google would read its text)
+    page, n_err = re.subn(r'\s*<!-- Not found -->\s*<section id="error-view".*?</section>', '', page, count=1, flags=re.S)
+    assert n_err == 1, 'error-view block not found in template'
     page = translate_ui(page, lang)
     page = absolutize(page)
 
