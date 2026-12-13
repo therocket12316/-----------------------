@@ -313,7 +313,7 @@ HOME_URL = {'he': '/', 'en': '/en/'}
 BRAND = {
     '@type': 'Organization', '@id': SITE + '/#organization',
     'name': "Oriya's Table", 'alternateName': ['Oriyas Table', 'השולחן של אוריה', 'oriyas_table', 'oriyas_kitchen'],
-    'url': SITE + '/', 'logo': SITE + '/apple-touch-icon.png',
+    'url': SITE + '/', 'logo': SITE + '/icon-512.png',
     'description': "Oriya's Table (השולחן של אוריה) is Oriya's home-cooking recipe site, Instagram and TikTok, in Hebrew and English.",
     'sameAs': ['https://www.instagram.com/oriyas_table/', 'https://www.tiktok.com/@oriyas_kitchen'],
 }
