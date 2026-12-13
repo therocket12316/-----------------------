@@ -136,6 +136,39 @@ def is_sub(line):
     return bool(re.search(r':\s*$', line))
 
 
+def iso_duration(text):
+    """Turns an English time like '20 mins', '1.5 hours' or '4 hrs 15 mins' into the
+    ISO 8601 form Google wants ('PT20M', 'PT1H30M', 'PT4H15M'). Returns None if unclear."""
+    if not text:
+        return None
+    s = str(text).lower()
+    hours = sum(float(n) for n in re.findall(r'(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b', s))
+    mins = sum(float(n) for n in re.findall(r'(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)\b', s))
+    if not re.search(r'\d', s) or (hours == 0 and mins == 0 and not re.search(r'\b0\s*(?:minutes?|mins?)\b', s)):
+        return None
+    total = round(hours * 60 + mins)
+    h, m = divmod(total, 60)
+    return 'PT' + (f'{h}H' if h else '') + (f'{m}M' if m or not h else '')
+
+
+def step_name(text):
+    """A short summary of one step for Google ('name' in HowToStep): its first part, up to 8 words."""
+    first = re.split(r'[.,;:(]|\s+(?:and|until|then)\s+', text, maxsplit=1)[0].strip()
+    words = first.split()
+    return ' '.join(words[:8]) + ('…' if len(words) > 8 else '')
+
+
+def recipe_steps(instructions, url):
+    """recipeInstructions for Google: each step with its text, a short name, and a link to it on the page."""
+    steps, n = [], 0
+    for line in instructions:
+        if is_sub(line):
+            continue
+        n += 1
+        steps.append({'@type': 'HowToStep', 'name': step_name(line), 'text': line, 'url': f'{url}#step-{n}'})
+    return steps
+
+
 def short_description(view):
     items = [l for l in view['ingredients'] if not is_sub(l)][:4]
     if view['description'] and len(view['description']) >= 70:
@@ -176,9 +209,21 @@ def build_recipe_page(r, lang):
         'description': desc,
         'inLanguage': shown,
         'recipeIngredient': [l for l in view['ingredients'] if not is_sub(l)],
-        'recipeInstructions': [{'@type': 'HowToStep', 'text': l} for l in view['instructions'] if not is_sub(l)],
+        'recipeInstructions': recipe_steps(view['instructions'], url),
         'url': url,
     }
+    # Times for Google, in ISO 8601 (PT20M = 20 minutes). The English view always has English
+    # wording, so it is the one we read, whichever language this page is in.
+    times = r['views']['en']
+    prep, cook = iso_duration(times['prepTime']), iso_duration(times['cookTime'])
+    total = iso_duration(times['totalTime'])
+    if prep and cook:
+        jsonld['prepTime'], jsonld['cookTime'] = prep, cook
+        if not total:
+            minutes = sum(int(x) * (60 if u == 'H' else 1) for d in (prep, cook) for x, u in re.findall(r'(\d+)([HM])', d))
+            total = iso_duration(f'{minutes} mins')
+    if total:
+        jsonld['totalTime'] = total
     if r['cuisineCategory']:
         jsonld['recipeCuisine'] = category_label('en', r['cuisineCategory'])
     if r['dietaryCategory']:
@@ -230,7 +275,7 @@ def build_recipe_page(r, lang):
             steps.append(f'<li class="list-subheading">{esc(line)}</li>')
         else:
             n += 1
-            steps.append(f'<li class="step-item"><div class="step-num">{n}</div><div class="step-text">{esc(line)}</div></li>')
+            steps.append(f'<li class="step-item" id="step-{n}"><div class="step-num">{n}</div><div class="step-text">{esc(line)}</div></li>')
     page = fill_slot(page, r'(<ol id="instructions-list" class="steps-list">)(</ol>)', ''.join(steps))
     page = page.replace('<a id="share-wa" class="action-btn action-wa" href="#"',
                         f'<a id="share-wa" class="action-btn action-wa" href="https://wa.me/?text={urllib.parse.quote(view["title"] + " " + url)}"', 1)

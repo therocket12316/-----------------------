@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
             el.instructions.innerHTML = view.instructions.map((line) => {
                 if (isSubheading(line)) return `<li class="list-subheading">${escapeHtml(line)}</li>`;
                 step += 1;
-                return `<li class="step-item"><div class="step-num">${step}</div><div class="step-text">${escapeHtml(line)}</div></li>`;
+                return `<li class="step-item" id="step-${step}"><div class="step-num">${step}</div><div class="step-text">${escapeHtml(line)}</div></li>`;
             }).join('');
         }
 
