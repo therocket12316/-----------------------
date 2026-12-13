@@ -456,6 +456,9 @@ const recipeTranslations = {
     16: { en: {
         title: 'Pickled Vegetable Salad',
         description: 'The longer it sits, the tastier it gets (up to about two or three days).',
+        prepTime: '20 mins',
+        cookTime: '0 mins',
+        totalTime: '3 hrs 20 mins (incl. 3 hrs in the fridge)',
         ingredients: [
             'Ingredients:',
             'Kohlrabi',
@@ -481,6 +484,8 @@ const recipeTranslations = {
     17: { en: {
         title: 'The 3-Flavor Burger (Bitter, Salty, Sweet)',
         description: 'I invented this today, just go with it.',
+        prepTime: '15 mins',
+        cookTime: '15 mins',
         ingredients: [
             'Plum sauce',
             '3 thin mango slices (right? it looks like cheddar)',
@@ -504,6 +509,8 @@ const recipeTranslations = {
     18: { en: {
         title: 'Rosé Pasta with Caramelized Onions',
         description: 'Creamy rosé pasta with slow-caramelized onions, balsamic glaze and Parmesan.',
+        prepTime: '15 mins',
+        cookTime: '1 hour 15 mins',
         ingredients: [
             '500g pasta',
             '1 cup white wine',
@@ -537,6 +544,8 @@ const recipeTranslations = {
         title: 'Asian Chicken Thigh Stew',
         description: 'Working time: 3 hours (most of it is just resting).',
         totalTime: '3 hours',
+        prepTime: '2 hours (incl. marinating)',
+        cookTime: '1 hour',
         ingredients: [
             'For the marinade:',
             '1kg chicken thighs',
@@ -575,6 +584,8 @@ const recipeTranslations = {
         title: 'Pasta in Tomato, Cream and Caramelized Onion Sauce',
         description: 'My tip: don\'t skip the pasta cooking water - it helps the sauce cling to the pasta and gives it that creamy texture.',
         totalTime: 'About 40 mins',
+        prepTime: '10 mins',
+        cookTime: '30 mins',
         ingredients: [
             '4 large white onions, thinly sliced',
             '3 tbsp white flour',
@@ -604,6 +615,8 @@ const recipeTranslations = {
     21: { en: {
         title: 'Tilapia in Lemon Garlic Butter and White Wine Sauce',
         description: 'Bon appétit!!!!',
+        prepTime: '35 mins (incl. soaking)',
+        cookTime: '15 mins',
         ingredients: [
             'For the soak:',
             '½ lemon',
@@ -633,6 +646,8 @@ const recipeTranslations = {
     22: { en: {
         title: 'Majadra Rice with Vegetables',
         description: 'That\'s it - a simple, quick recipe. Highly recommended!',
+        prepTime: '2 hrs 15 mins (incl. soaking the lentils)',
+        cookTime: '40 mins',
         ingredients: [
             '1 white onion (chopped or in half-moons, however you like)',
             '2 medium potatoes',
@@ -659,6 +674,8 @@ const recipeTranslations = {
         title: 'Classic French Onion Soup',
         description: 'It didn\'t photograph its best, but with lots of cheese it\'s just perfect.',
         totalTime: '2 hours',
+        prepTime: '15 mins',
+        cookTime: '1 hr 45 mins',
         ingredients: [
             'For the soup:',
             '3/4 kg white onions (thinly sliced)',
@@ -686,6 +703,8 @@ const recipeTranslations = {
     24: { en: {
         "title": "Quick Sweet Potato Cream Pasta",
         "description": "Don't put oil in the water, and don't drain the pasta!!! Draining washes away the starches that make the sauce creamy, and oil stops the sauce from sticking to the pasta.",
+        "prepTime": "10 mins",
+        "cookTime": "25 mins",
         "ingredients": [
             "Half a small sweet potato (just eyeball it)",
             "Half a white onion, chopped or sliced into half-moons (your choice)",
@@ -711,6 +730,8 @@ const recipeTranslations = {
     25: { en: {
         "title": "Plain White Rice",
         "description": "Turns out that for some reason people don't know how to make rice, so I'm here to set things straight",
+        "prepTime": "5 mins",
+        "cookTime": "30 mins",
         "ingredients": [
             "1 cup rice",
             "2 tbsp olive oil",
@@ -737,6 +758,8 @@ const recipeTranslations = {
     26: { en: {
         "title": "Slow-Cooked Shabbat Chicken",
         "description": "Enjoy!! You have fall-apart, delicious chicken for Shabbat!!!",
+        "prepTime": "45 mins (incl. marinating)",
+        "cookTime": "1.5 hours",
         "ingredients": [
             "For the chicken marinade:",
             "2 kg chicken thighs and drumsticks",
@@ -770,6 +793,8 @@ const recipeTranslations = {
     27: { en: {
         "title": "Dairy-Free Mashed Potatoes",
         "description": "Goes great with steaks, schnitzels and the like.",
+        "prepTime": "15 mins",
+        "cookTime": "35 mins",
         "ingredients": [
             "2 kg potatoes",
             "200ml soy or rice cream (Alpro)",

@@ -26,6 +26,7 @@ TODAY = date.today().isoformat()
 import sys
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from legal import LEGAL_PAGES, LEGAL_UPDATED  # noqa: E402
+from nutrition import per_serving  # noqa: E402
 
 
 def read(path):
@@ -141,7 +142,7 @@ def iso_duration(text):
     ISO 8601 form Google wants ('PT20M', 'PT1H30M', 'PT4H15M'). Returns None if unclear."""
     if not text:
         return None
-    s = str(text).lower()
+    s = re.sub(r'\(.*?\)', '', str(text).lower())  # ignore notes like '(incl. 3 hrs in the fridge)'
     hours = sum(float(n) for n in re.findall(r'(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b', s))
     mins = sum(float(n) for n in re.findall(r'(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)\b', s))
     if not re.search(r'\d', s) or (hours == 0 and mins == 0 and not re.search(r'\b0\s*(?:minutes?|mins?)\b', s)):
@@ -224,6 +225,18 @@ def build_recipe_page(r, lang):
             total = iso_duration(f'{minutes} mins')
     if total:
         jsonld['totalTime'] = total
+    # Nutrition per serving, an estimate worked out from the ingredients (tools/nutrition.py)
+    nutrition = per_serving(r['id'])
+    if nutrition:
+        jsonld['nutrition'] = {
+            '@type': 'NutritionInformation',
+            'servingSize': '1 serving',
+            'calories': f"{nutrition['calories']} calories",
+            'proteinContent': f"{nutrition['protein']} g",
+            'carbohydrateContent': f"{nutrition['carbs']} g",
+            'fatContent': f"{nutrition['fat']} g",
+        }
+    jsonld['publisher'] = {'@id': SITE + '/#organization'}
     if r['cuisineCategory']:
         jsonld['recipeCuisine'] = category_label('en', r['cuisineCategory'])
     if r['dietaryCategory']:
@@ -258,6 +271,15 @@ def build_recipe_page(r, lang):
                          f'<span class="stat-value">{esc(v)}</span></div>' for k, f, v in stats)
     page = page.replace(f'<div id="stats-grid" class="stats-grid"></div>',
                         f'<div id="stats-grid" class="stats-grid" data-count="{len(stats)}"{"" if stats else " style=\"display:none\""}>{stats_html}</div>', 1)
+    if nutrition:
+        cells = [('recipe.calories', 'Calories', nutrition['calories'], t(lang, 'recipe.kcal', 'kcal')),
+                 ('recipe.protein', 'Protein', nutrition['protein'], t(lang, 'recipe.grams', 'g')),
+                 ('recipe.carbs', 'Carbs', nutrition['carbs'], t(lang, 'recipe.grams', 'g')),
+                 ('recipe.fat', 'Fat', nutrition['fat'], t(lang, 'recipe.grams', 'g'))]
+        grid = ''.join(f'<div class="nutrition-item"><span class="nutrition-value">{v} {esc(unit)}</span>'
+                       f'<span class="nutrition-label">{esc(t(lang, k, f))}</span></div>' for k, f, v, unit in cells)
+        page = fill_slot(page, r'(<div id="nutrition-grid" class="nutrition-grid">)(</div>)', grid)
+        page = page.replace('<section id="nutrition-box" class="nutrition-box" hidden>', '<section id="nutrition-box" class="nutrition-box">', 1)
     if r['image']:
         page = fill_slot(page, r'(<div id="detail-img-placeholder" class="recipe-img-placeholder">)(</div>)',
                          f'<img src="/{encode_uri(r["image"])}" alt="{esc(view["title"])}" decoding="async" />')
@@ -286,6 +308,16 @@ def build_recipe_page(r, lang):
 HOME_TEMPLATE = read('tools/home-template.html')
 HOME_URL = {'he': '/', 'en': '/en/'}
 
+# Who is behind the site, so Google can tie the name "Oriya's Table" to this site and its
+# Instagram and TikTok accounts (shown on the home page as structured data).
+BRAND = {
+    '@type': 'Organization', '@id': SITE + '/#organization',
+    'name': "Oriya's Table", 'alternateName': ['Oriyas Table', 'השולחן של אוריה', 'oriyas_table', 'oriyas_kitchen'],
+    'url': SITE + '/', 'logo': SITE + '/apple-touch-icon.png',
+    'description': "Oriya's Table (השולחן של אוריה) is Oriya's home-cooking recipe site, Instagram and TikTok, in Hebrew and English.",
+    'sameAs': ['https://www.instagram.com/oriyas_table/', 'https://www.tiktok.com/@oriyas_kitchen'],
+}
+
 
 def home_card(r, lang):
     view = r['views'][lang]
@@ -309,14 +341,16 @@ def home_card(r, lang):
 
 def build_home(lang):
     if lang == 'he':
-        title = "השולחן של אוריה | מתכונים ביתיים בעברית ובאנגלית"
+        title = "השולחן של אוריה (Oriya's Table) | מתכונים ביתיים בעברית ובאנגלית"
         desc = 'מתכונים ביתיים של אוריה: פסטות, מנות אסייתיות, אוכל מזרח תיכוני, מרקים ועוד. עם רשימת קניות וטיפים לבישול.'
     else:
         title = "Oriya's Table | Home-cooked recipes in Hebrew and English"
         desc = 'Home-cooked recipes by Oriya: pastas, Asian dishes, Middle Eastern classics, soups and more, with a shopping list and cooking tips.'
     alternates = [('he', SITE + '/'), ('en', SITE + '/en/'), ('x-default', SITE + '/')]
-    jsonld = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': "Oriya's Table",
-              'alternateName': 'השולחן של אוריה', 'url': SITE + '/', 'inLanguage': lang}
+    jsonld = {'@context': 'https://schema.org', '@graph': [BRAND, {
+        '@type': 'WebSite', '@id': SITE + '/#website', 'name': "Oriya's Table",
+        'alternateName': ['Oriyas Table', 'השולחן של אוריה', 'המתכונים של אוריה'],
+        'url': SITE + '/', 'inLanguage': lang, 'publisher': {'@id': SITE + '/#organization'}}]}
     page = replace_head(HOME_TEMPLATE, head_block(title, desc, SITE + HOME_URL[lang], SITE + '/og-image.jpg', lang, alternates, jsonld))
     page = set_html_tag(page, lang)
     page = translate_ui(page, lang)

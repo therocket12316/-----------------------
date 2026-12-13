@@ -664,6 +664,10 @@ const recipes = [
         filterCategories: ['parve', 'Middle Eastern'],
         image: 'images/pickled-vegetable-salad.jpg',
         description: 'ככל שיותר זמן - יותר טעים (על גבול היומיים שלוש)',
+        prepTime: '20 דק׳',
+        cookTime: '0 דק׳',
+        totalTime: '3 שעות ו-20 דק׳ (כולל 3 שעות במקרר)',
+        servings: 6,
         ingredients: [
             'מצרכים:',
             'קולורבי',
@@ -696,6 +700,9 @@ const recipes = [
         filterCategories: ['meat', 'american'],
         image: 'images/the-3-flavor-burger-bitter-salty-sweet.jpg',
         description: 'המצאתי היום, תזרמו או משו',
+        prepTime: '15 דק׳',
+        cookTime: '15 דק׳',
+        servings: 1,
         ingredients: [
             'רוטב שזיפים',
             '3 פרוסות מנגו דקות (נכון זה נראה כמו צ\'דר??)',
@@ -726,6 +733,9 @@ const recipes = [
         filterCategories: ['dairy', 'italian'],
         image: 'images/rose-pasta-with-caramelized-onions.jpg',
         description: 'פסטה רוזה קרמית עם בצל מקורמל לאט, קרם בלסמי ופרמז\'ן.',
+        prepTime: '15 דק׳',
+        cookTime: 'שעה ורבע',
+        servings: 5,
         ingredients: [
             'פסטה 500 גרם',
             'כוס יין לבן',
@@ -767,6 +777,8 @@ const recipes = [
         description: 'זמן עבודה: 3 שעות (רוב הזמן זה פשוט נח)',
         totalTime: '3 שעות',
         servings: 6,
+        prepTime: 'שעתיים (כולל השריה במרינדה)',
+        cookTime: 'שעה',
         ingredients: [
             'למרינדה:',
             '1 קילו פרגיות',
@@ -813,6 +825,8 @@ const recipes = [
         description: 'טיפ שלי: אל תוותרו על מי בישול הפסטה – הם עוזרים לרוטב להתחבר לפסטה ונותנים לו את המרקם הקרמי.',
         totalTime: 'כ-40 דקות',
         servings: '4–5',
+        prepTime: '10 דק׳',
+        cookTime: '30 דק׳',
         ingredients: [
             '4 בצל לבן גדול, פרוס דק',
             '3 כפות קמח לבן',
@@ -849,6 +863,9 @@ const recipes = [
         filterCategories: ['dairy', 'fish', 'mediterranean'],
         image: 'images/tilapia-in-lemon-garlic-butter-and-white-wine-sauce.jpg',
         description: 'בתאבון!!!!',
+        prepTime: '35 דק׳ (כולל השריה)',
+        cookTime: '15 דק׳',
+        servings: 3,
         ingredients: [
             'להשרייה:',
             '½ לימון',
@@ -885,6 +902,9 @@ const recipes = [
         filterCategories: ['parve', 'Middle Eastern'],
         image: 'images/majadra-rice-with-vegetables.jpg',
         description: 'זהו, מתכון פשוט ומהיר, ממליץ ממש!',
+        prepTime: 'שעתיים ורבע (כולל השריית עדשים)',
+        cookTime: '40 דק׳',
+        servings: 6,
         ingredients: [
             '1 בצל לבן (קצוץ או קשתות, איך שבא לכם)',
             '2 תפוח אדמה בינוני',
@@ -919,6 +939,8 @@ const recipes = [
         description: 'לא הצטלם הכי יפה, אבל כשהוא עם מלא גבינה הוא פשוט מושי מושלם',
         totalTime: '2 שעות',
         servings: 3,
+        prepTime: '15 דק׳',
+        cookTime: 'שעה ו-45 דק׳',
         ingredients: [
             'מצרכים למרק:',
             '3/4 ק"ג בצל לבן (פרוסים דק)',
@@ -956,6 +978,9 @@ const recipes = [
         ],
         "image": "images/quick-sweet-potato-cream-pasta.jpg",
         "description": "לא לשים שמן במים, ולא לסנן את הפסטה!!! הסינון מוציא את העמילנים שגורמים לרוטב להיות קרמי והשמן לא מאפשר לרוטב לדבוק בפסטה.",
+        "prepTime": "10 דק׳",
+        "cookTime": "25 דק׳",
+        "servings": 4,
         "ingredients": [
             "חצי בטטה קטנה (לפי העין פשוט)",
             "חצי בצל לבן קצוץ/קשתות (לבחירה)",
@@ -991,6 +1016,9 @@ const recipes = [
         ],
         "image": "images/plain-white-rice.jpg",
         "description": "מסתבר שמשום מה אנשים לא יודעים להכין אורז, אז אני כאן כדי ליישר את ההדורים",
+        "prepTime": "5 דק׳",
+        "cookTime": "30 דק׳",
+        "servings": 3,
         "ingredients": [
             "כוס אורז",
             "2 כפות שמן זית",
@@ -1027,6 +1055,9 @@ const recipes = [
         ],
         "image": "images/slow-cooked-shabbat-chicken.jpg",
         "description": "בתאבוןןן!! יש לכם עוף מתפרק וטעים לשבת!!!",
+        "prepTime": "45 דק׳ (כולל השריה במרינדה)",
+        "cookTime": "שעה וחצי",
+        "servings": 6,
         "ingredients": [
             "מצרכים למרינדה לעוף:",
             "2 קילו משולשים ורגליים עוף",
@@ -1070,6 +1101,9 @@ const recipes = [
         ],
         "image": "images/dairy-free-mashed-potatoes.jpg",
         "description": "הולך מעולה עם סטייקים, שניצלים וכדומה.",
+        "prepTime": "15 דק׳",
+        "cookTime": "35 דק׳",
+        "servings": 8,
         "ingredients": [
             "2 קילו תפוחי אדמה",
             "200 מ\"ל שמנת סויה או אורז של alpro",
