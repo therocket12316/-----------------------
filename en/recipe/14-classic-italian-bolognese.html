@@ -85,6 +85,7 @@
                 </div>
                 <div class="instructions-column">
                     <h3 class="column-title" data-i18n="recipe.instructionsTitle">Step-by-Step Instructions</h3>
+                    <button type="button" id="cook-mode-btn" class="cook-mode-btn" hidden><span aria-hidden="true">🍳</span> <span data-i18n="recipe.cookMode">Cook mode: one step at a time</span></button>
                     <ol id="instructions-list" class="steps-list"><li class="step-item" id="step-1"><div class="step-num">1</div><div class="step-text">Brown the ground beef in a pot until it develops a deep brown color.</div></li><li class="step-item" id="step-2"><div class="step-num">2</div><div class="step-text">Add the chopped onion, carrot, celery, and garlic, and cook for 2 minutes while stirring.</div></li><li class="step-item" id="step-3"><div class="step-num">3</div><div class="step-text">Pour in the wine and scrape up the browned bits from the bottom of the pot.</div></li><li class="step-item" id="step-4"><div class="step-num">4</div><div class="step-text">Add the tomato paste, pasta sauce, crushed tomatoes, and pasta water.</div></li><li class="step-item" id="step-5"><div class="step-num">5</div><div class="step-text">Simmer over low heat for 1 hour and 30 minutes, stirring every 5 minutes, until the sauce is thick and rich.</div></li></ol>
                 </div>
             </div>
@@ -95,6 +96,24 @@
             <a href="/" class="filter-btn" data-i18n="recipe.exploreMore">Explore More Recipes</a>
         </div>
     </section>
+    <div id="cook-mode" class="cook-mode" role="dialog" aria-modal="true" aria-labelledby="cook-step-label" hidden>
+        <div class="cook-top">
+            <button type="button" id="cook-ingredients-btn" class="cook-chip" aria-expanded="false" data-i18n="recipe.cookIngredients">Ingredients</button>
+            <span id="cook-step-label" class="cook-step-label"></span>
+            <button type="button" id="cook-exit" class="cook-close" aria-label="Exit cook mode" data-i18n-aria="recipe.cookExit">&times;</button>
+        </div>
+        <div class="cook-progress" aria-hidden="true"><div id="cook-progress-bar" class="cook-progress-bar"></div></div>
+        <div id="cook-ingredients" class="cook-ingredients" hidden><ul id="cook-ingredients-list"></ul></div>
+        <div class="cook-body" aria-live="polite">
+            <p id="cook-section" class="cook-section"></p>
+            <p id="cook-text" class="cook-text"></p>
+        </div>
+        <p id="cook-note" class="cook-note"></p>
+        <div class="cook-nav">
+            <button type="button" id="cook-prev" class="cook-btn" data-i18n="recipe.cookPrev">Back</button>
+            <button type="button" id="cook-next" class="cook-btn cook-btn-primary"></button>
+        </div>
+    </div>
     </main>
 
     <footer>

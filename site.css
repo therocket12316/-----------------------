@@ -929,3 +929,31 @@ footer, footer p, .footer-links a { color: #5f5f5f; }
 .nutrition-label{font-size:.75rem;color:#888;letter-spacing:.5px}
 .nutrition-note{font-size:.8rem;color:#999;margin:14px 0 0}
 @media (max-width:600px){.nutrition-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* Cook mode: one big step at a time, screen kept on */
+.cook-mode-btn{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;padding:10px 18px;border-radius:999px;border:2px solid #2f6a57;background:#2f6a57;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.cook-mode-btn:hover,.cook-mode-btn:focus-visible{background:#245343;border-color:#245343}
+.cook-mode-btn[hidden],.cook-mode[hidden],.cook-ingredients[hidden],.cook-section[hidden]{display:none}
+body.cook-open{overflow:hidden}
+.cook-mode{position:fixed;inset:0;z-index:2000;background:var(--bg-color);display:flex;flex-direction:column;padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+.cook-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cook-step-label{font-weight:600;color:#2f6a57;font-size:1rem}
+.cook-chip{font:inherit;font-size:.95rem;padding:8px 14px;border-radius:999px;border:2px solid #2f6a57;background:transparent;color:#2f6a57;cursor:pointer}
+.cook-chip[aria-expanded="true"]{background:#2f6a57;color:#fff}
+.cook-close{font:inherit;font-size:2rem;line-height:1;width:48px;height:48px;border-radius:50%;border:0;background:#eef3f1;color:#2f6a57;cursor:pointer}
+.cook-progress{height:6px;background:#e4ece8;border-radius:999px;margin:14px 0 10px;overflow:hidden}
+.cook-progress-bar{height:100%;width:0;background:#3a7663;border-radius:999px;transition:width .25s ease}
+.cook-ingredients{max-height:38vh;overflow:auto;background:var(--card-bg);box-shadow:var(--shadow);border-radius:12px;padding:12px 18px;margin-bottom:10px}
+.cook-ingredients ul{list-style:none;margin:0;padding:0}
+.cook-ingredients li{padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:1.05rem}
+.cook-ingredients li:last-child{border-bottom:0}
+.cook-ingredients .cook-ing-sub{font-weight:700;color:#2f6a57;border-bottom:0;padding-top:10px}
+.cook-body{flex:1;display:flex;flex-direction:column;justify-content:center;overflow:auto;padding:10px 4px}
+.cook-section{font-weight:700;color:#3a7663;font-size:1.05rem;margin:0 0 10px}
+.cook-text{font-size:clamp(1.45rem,4.6vw,2.3rem);line-height:1.5;color:#222;margin:0;cursor:pointer}
+.cook-note{font-size:.85rem;color:#5f5f5f;text-align:center;margin:8px 0}
+.cook-nav{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.cook-btn{font:inherit;font-size:1.1rem;font-weight:600;min-height:58px;border-radius:14px;border:2px solid #2f6a57;background:transparent;color:#2f6a57;cursor:pointer}
+.cook-btn:disabled{opacity:.35;cursor:default}
+.cook-btn-primary{background:#2f6a57;color:#fff}
+.cook-btn-primary:hover,.cook-btn-primary:focus-visible{background:#245343}

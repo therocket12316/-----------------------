@@ -324,7 +324,7 @@ const recipes = [
     description: 'A beautiful pasta dish for a special date night.',
     prepTime: '45 mins',
     cookTime: '20 mins',
-    servings: 2,
+    servings: 4,
     difficulty: 'Easy',
     ingredients: [
         '450g ditalini pasta',

@@ -113,7 +113,7 @@ RECIPES = {
              ('carrot', 400), ('oil', 54), ('butter', 57), ('cooking_cream', 500)]),
     6: (4, [('egg', 50), ('teriyaki', 120), ('mustard', 10), ('mayo', 14), ('bread_crumbs', 110),
             ('cornstarch', 16), ('sesame_seeds', 9), ('salmon', 600), ('oil', 5)]),
-    7: (2, [('pasta_dry', 450), ('cherry_tomatoes', 250), ('garlic', 16), ('oil', 59), ('wine', 120),
+    7: (4, [('pasta_dry', 450), ('cherry_tomatoes', 250), ('garlic', 16), ('oil', 59), ('wine', 120),
             ('tomato_sauce', 120), ('heavy_cream', 240), ('parmesan', 60), ('burrata', 125)]),
     8: (4, [('sweet_potato', 150), ('date_syrup', 40), ('garlic', 8), ('shallot', 80), ('cooking_cream', 250),
             ('pasta_dry', 500), ('wine', 120), ('parmesan', 80), ('oil', 13.5)]),  # 1 package pasta = 500 g

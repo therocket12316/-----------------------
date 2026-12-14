@@ -72,8 +72,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Start in the visitor's language when possible.
     let showing = getRecipeView(recipe, siteLang()).displayLang;
 
+    let currentView = null;
+
     function render() {
         const view = getRecipeView(recipe, showing);
+        currentView = view;
         const dir = view.displayLang === 'he' ? 'rtl' : 'ltr';
 
         document.title = `${view.title} | ${siteLang() === 'he' ? 'השולחן של אוריה' : "Oriya's Table"}`;
@@ -235,10 +238,157 @@ document.addEventListener('DOMContentLoaded', () => {
         canonical.href = pageUrl;
     }
 
+    // ---------- Cook mode: one big step at a time, screen kept on ----------
+    const cook = {
+        btn: document.getElementById('cook-mode-btn'),
+        box: document.getElementById('cook-mode'),
+        label: document.getElementById('cook-step-label'),
+        bar: document.getElementById('cook-progress-bar'),
+        section: document.getElementById('cook-section'),
+        text: document.getElementById('cook-text'),
+        note: document.getElementById('cook-note'),
+        prev: document.getElementById('cook-prev'),
+        next: document.getElementById('cook-next'),
+        exit: document.getElementById('cook-exit'),
+        ingBtn: document.getElementById('cook-ingredients-btn'),
+        ingBox: document.getElementById('cook-ingredients'),
+        ingList: document.getElementById('cook-ingredients-list')
+    };
+    let cookSteps = [];
+    let cookIndex = 0;
+    let wakeLock = null;
+    let screenOn = false;
+
+    function cookIsOpen() {
+        return cook.box && !cook.box.hidden;
+    }
+
+    function buildCookSteps(view) {
+        const out = [];
+        let section = '';
+        view.instructions.forEach((line) => {
+            if (isSubheading(line)) { section = line.replace(/:\s*$/, ''); return; }
+            out.push({ text: line, section });
+        });
+        return out;
+    }
+
+    function fillCookIngredients(view) {
+        cook.ingList.innerHTML = view.ingredients.map((line) => isSubheading(line)
+            ? `<li class="cook-ing-sub">${escapeHtml(line)}</li>`
+            : `<li>${escapeHtml(line)}</li>`).join('');
+    }
+
+    function showCookStep() {
+        const total = cookSteps.length;
+        const step = cookSteps[cookIndex];
+        if (!step) return;
+        cook.label.textContent = t('recipe.cookStep', 'Step {n} of {total}')
+            .replace('{n}', cookIndex + 1).replace('{total}', total);
+        cook.section.textContent = step.section;
+        cook.section.hidden = !step.section;
+        cook.text.textContent = step.text;
+        cook.bar.style.width = `${((cookIndex + 1) / total) * 100}%`;
+        cook.prev.disabled = cookIndex === 0;
+        const last = cookIndex === total - 1;
+        cook.next.textContent = last ? t('recipe.cookDone', 'Done, enjoy!') : t('recipe.cookNext', 'Next step');
+        cook.note.textContent = screenOn
+            ? t('recipe.cookScreenOn', 'Your screen will stay on while cook mode is open.')
+            : t('recipe.cookScreenOff', 'Tip: tap the big text or swipe to move between steps.');
+    }
+
+    async function keepScreenOn() {
+        if (!('wakeLock' in navigator)) return false;
+        try {
+            wakeLock = await navigator.wakeLock.request('screen');
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function syncCookView() {
+        const dir = currentView.displayLang === 'he' ? 'rtl' : 'ltr';
+        cook.box.setAttribute('dir', dir);
+        cook.box.setAttribute('lang', currentView.displayLang);
+        cookSteps = buildCookSteps(currentView);
+        cookIndex = Math.min(cookIndex, Math.max(cookSteps.length - 1, 0));
+        fillCookIngredients(currentView);
+        showCookStep();
+    }
+
+    async function openCook() {
+        if (!currentView) return;
+        cookIndex = 0;
+        cook.ingBox.hidden = true;
+        cook.ingBtn.setAttribute('aria-expanded', 'false');
+        cook.box.hidden = false;
+        document.body.classList.add('cook-open');
+        syncCookView();
+        cook.next.focus();
+        screenOn = await keepScreenOn();
+        showCookStep();
+    }
+
+    function closeCook() {
+        cook.box.hidden = true;
+        document.body.classList.remove('cook-open');
+        if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+        const target = document.getElementById(`step-${cookIndex + 1}`);
+        if (target) target.scrollIntoView({ block: 'center' });
+        cook.btn.focus();
+    }
+
+    function moveCook(delta) {
+        const nextIndex = cookIndex + delta;
+        if (nextIndex >= cookSteps.length) { closeCook(); return; }
+        if (nextIndex < 0) return;
+        cookIndex = nextIndex;
+        showCookStep();
+    }
+
+    if (cook.btn && cook.box) {
+        cook.btn.hidden = false;
+        cook.btn.addEventListener('click', openCook);
+        cook.exit.addEventListener('click', closeCook);
+        cook.next.addEventListener('click', () => moveCook(1));
+        cook.prev.addEventListener('click', () => moveCook(-1));
+        cook.text.addEventListener('click', () => moveCook(1));
+        cook.ingBtn.addEventListener('click', () => {
+            cook.ingBox.hidden = !cook.ingBox.hidden;
+            cook.ingBtn.setAttribute('aria-expanded', String(!cook.ingBox.hidden));
+        });
+        document.addEventListener('keydown', (event) => {
+            if (!cookIsOpen()) return;
+            const rtl = cook.box.getAttribute('dir') === 'rtl';
+            if (event.key === 'Escape') closeCook();
+            else if (event.key === 'ArrowRight') moveCook(rtl ? -1 : 1);
+            else if (event.key === 'ArrowLeft') moveCook(rtl ? 1 : -1);
+        });
+        let touchX = null;
+        cook.box.addEventListener('touchstart', (event) => { touchX = event.touches[0].clientX; }, { passive: true });
+        cook.box.addEventListener('touchend', (event) => {
+            if (touchX === null) return;
+            const dx = event.changedTouches[0].clientX - touchX;
+            touchX = null;
+            if (Math.abs(dx) < 60) return;
+            const rtl = cook.box.getAttribute('dir') === 'rtl';
+            const forward = rtl ? dx > 0 : dx < 0;
+            moveCook(forward ? 1 : -1);
+        });
+        // The browser lets go of the screen lock when the tab is hidden; take it back on return.
+        document.addEventListener('visibilitychange', async () => {
+            if (cookIsOpen() && document.visibilityState === 'visible' && screenOn) {
+                screenOn = await keepScreenOn();
+            }
+        });
+    }
+
     const baseRender = render;
     render = function () {
         baseRender();
         updateShare();
+        if (cookIsOpen()) syncCookView();
     };
 
     render();

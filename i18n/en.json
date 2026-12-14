@@ -72,5 +72,14 @@
   "footer.navLabel": "Site information",
   "a11y.skip": "Skip to content",
   "recipe.aiImage": "Illustration image, created with AI",
-  "nav.tips": "Tips"
+  "nav.tips": "Tips",
+  "recipe.cookMode": "Cook mode: one step at a time",
+  "recipe.cookIngredients": "Ingredients",
+  "recipe.cookExit": "Exit cook mode",
+  "recipe.cookPrev": "Back",
+  "recipe.cookNext": "Next step",
+  "recipe.cookDone": "Done, enjoy!",
+  "recipe.cookStep": "Step {n} of {total}",
+  "recipe.cookScreenOn": "Your screen will stay on while cook mode is open.",
+  "recipe.cookScreenOff": "Tip: tap the big text or swipe to move between steps."
 }

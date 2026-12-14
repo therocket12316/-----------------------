@@ -72,5 +72,14 @@
   "footer.navLabel": "מידע על האתר",
   "a11y.skip": "דילוג לתוכן",
   "recipe.aiImage": "תמונה להמחשה, נוצרה בבינה מלאכותית",
-  "nav.tips": "טיפים"
+  "nav.tips": "טיפים",
+  "recipe.cookMode": "מצב בישול: שלב אחד בכל פעם",
+  "recipe.cookIngredients": "מצרכים",
+  "recipe.cookExit": "יציאה ממצב בישול",
+  "recipe.cookPrev": "הקודם",
+  "recipe.cookNext": "לשלב הבא",
+  "recipe.cookDone": "סיימתם, בתאבון!",
+  "recipe.cookStep": "שלב {n} מתוך {total}",
+  "recipe.cookScreenOn": "המסך יישאר דלוק כל עוד מצב הבישול פתוח.",
+  "recipe.cookScreenOff": "טיפ: הקישו על הטקסט או החליקו כדי לעבור בין השלבים."
 }
