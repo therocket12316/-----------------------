@@ -815,6 +815,31 @@ const recipeTranslations = {
             "Goes great with steaks, schnitzels and the like.",
             "If you like, you can swap everything for dairy ingredients and make a dairy mash..."
         ]
+    } },
+    28: { en: {
+        "title": "Basic Knafeh",
+        "description": "Serve with crushed pistachios on top, good ice cream and maybe a chocolate milk on the side!!!",
+        "ingredients": [
+            "Sugar syrup (half a cup of water, half a cup of sugar, heat until it melts, then into the fridge)",
+            "Crushed pistachios",
+            "200g ricotta",
+            "200g mozzarella",
+            "Half a package of kadaif pastry strands",
+            "100g butter"
+        ],
+        "instructions": [
+            "Make the syrup at least an hour ahead and chill it.",
+            "Pull the kadaif strands apart.",
+            "Warm the butter in the microwave for a minute and stir until liquid.",
+            "Pour the butter over the strands and mix well.",
+            "Take a 28 cm pan and lay down a layer of the strands (half of what you prepared).",
+            "Mix the cheeses and spread a layer over the strands.",
+            "Put another layer of strands over the cheese, and turn the heat on to medium-high.",
+            "Close the lid for 5 minutes.",
+            "After 5 minutes / once the bottom is golden, flip it with a plate and wait another 5 minutes.",
+            "Pour the sugar syrup over it and let it cook for another 2 minutes.",
+            "Serve with crushed pistachios on top, good ice cream and maybe a chocolate milk on the side!!!"
+        ]
     } }
 };
 

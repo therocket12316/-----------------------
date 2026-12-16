@@ -118,7 +118,12 @@ const tips = [
       he: { title: 'סדר הרכבה של המבורגר',
             body: 'מלמטה למעלה: לחמנייה, רוטב, עלים (חסה או כרוב) כדי שהלחמנייה התחתונה לא תהיה לחה, חמוצים וירקות, קציצה, תוספות מיוחדות כמו ריבת בצל או שום קונפי, ביצת עין תמיד למעלה. את הרטבים הסמיכים, כמו טחינה, מורחים על הלחמנייה העליונה.' },
       en: { title: 'How to build a burger',
-            body: 'From the bottom up: bun, sauce, leaves (lettuce or cabbage) so the bottom bun does not get soggy, pickles and vegetables, patty, special toppings like onion jam or garlic confit, and a fried egg always on top. Spread thick sauces, like tahini, on the top bun.' } }
+            body: 'From the bottom up: bun, sauce, leaves (lettuce or cabbage) so the bottom bun does not get soggy, pickles and vegetables, patty, special toppings like onion jam or garlic confit, and a fried egg always on top. Spread thick sauces, like tahini, on the top bun.' } },
+    { topic: 'flavor', recipes: [28],
+      he: { title: 'סירופ קר על מאפה חם',
+            body: 'מכינים סירופ סוכר (מים וסוכר בכמות שווה, מחממים רק עד שהסוכר נמס) לפחות שעה מראש ומקררים במקרר. כשהמאפה חם ופריך, שופכים עליו את הסירופ הקר. ההבדל בטמפרטורה עוזר למאפה לספוג את הסירופ ועדיין להישאר פריך, במקום להפוך לרך ודביק.' },
+      en: { title: 'Cold syrup on hot pastry',
+            body: 'Make the sugar syrup (equal parts water and sugar, heated just until the sugar dissolves) at least an hour ahead and chill it in the fridge. While the pastry is hot and crisp, pour the cold syrup over it. The temperature difference helps the pastry soak up the syrup and still stay crisp, instead of turning soft and sticky.' } }
 ];
 
 if (typeof module !== 'undefined') module.exports = { tipTopics, tips };
