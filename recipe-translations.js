@@ -840,6 +840,38 @@ const recipeTranslations = {
             "Pour the sugar syrup over it and let it cook for another 2 minutes.",
             "Serve with crushed pistachios on top, good ice cream and maybe a chocolate milk on the side!!!"
         ]
+    } },
+    29: { en: {
+        "title": "Fettuccine in Tomato Sauce with Dark Chocolate",
+        "description": "A rich, creamy sauce with a kick from black pepper (and a cool little secret that balances the acidity of the tomatoes)",
+        "ingredients": [
+            "For the pasta:",
+            "400g fettuccine",
+            "Salt for the cooking water",
+            "For the sauce:",
+            "2 tbsp olive oil",
+            "2 shallots, cut into wedges",
+            "2 garlic cloves, thinly sliced",
+            "A pinch of nutmeg",
+            "Salt",
+            "1½ tsp coarsely ground black pepper (yes, a lot, it's part of the sauce's character)",
+            "400g finely chopped tomatoes in tomato juice",
+            "3 tbsp tomato paste",
+            "3-4 fresh basil leaves, chopped",
+            "4 squares of dark chocolate",
+            "20g butter"
+        ],
+        "instructions": [
+            "Fry the shallots in the olive oil over medium heat until they soften and turn lightly golden.",
+            "Add the garlic slices and fry briefly, just until fragrant (don't brown them, or they'll turn bitter).",
+            "Add the nutmeg, salt and black pepper and stir for half a minute so the spices open up in the oil.",
+            "Add the chopped tomatoes and the tomato paste and cook over low-medium heat until the sauce thickens.",
+            "Add the chopped basil and stir.",
+            "Cook the fettuccine in boiling salted water according to the package, one minute less than the time given. Save a cup of the cooking water (don't pour it out, it binds the sauce to the pasta).",
+            "Move the pasta straight into the sauce with a little of the cooking water and stir for about a minute, until the sauce coats all the fettuccine.",
+            "Add the dark chocolate squares and the butter, and stir over low heat until they melt completely into the sauce (the chocolate cuts the acidity and adds depth, the butter adds creaminess). Taste and adjust the salt and pepper.",
+            "Enjoy!!! (best served with parmesan)"
+        ]
     } }
 };
 
