@@ -1,17 +1,372 @@
 {
   "cleanUrls": false,
   "redirects": [
-    { "source": "/oriya%20table.html", "destination": "/", "permanent": true }
+    {
+      "source": "/oriya%20table.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "1"
+        }
+      ],
+      "destination": "/en/recipe/1-french-onion-pasta.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "2"
+        }
+      ],
+      "destination": "/en/recipe/2-teriyaki-glazed-salmon.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "3"
+        }
+      ],
+      "destination": "/en/recipe/3-creamy-mushroom-risotto.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "4"
+        }
+      ],
+      "destination": "/en/recipe/4-garlic-butter-and-cheese-pull-apart-focaccia-rolls.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "5"
+        }
+      ],
+      "destination": "/en/recipe/5-rich-creamy-orange-vegetable-soup.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "6"
+        }
+      ],
+      "destination": "/en/recipe/6-tender-crispy-salmon.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "7"
+        }
+      ],
+      "destination": "/en/recipe/7-ditalini-pasta-with-cherry-tomato-cream-and-burrata.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "8"
+        }
+      ],
+      "destination": "/en/recipe/8-creamy-sweet-potato-pasta-with-parmesan.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "9"
+        }
+      ],
+      "destination": "/en/recipe/9-slow-braised-beef-with-root-vegetables-and-red-wine.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "10"
+        }
+      ],
+      "destination": "/en/recipe/10-cucumber-salad.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "11"
+        }
+      ],
+      "destination": "/en/recipe/11-traditional-pad-thai.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "12"
+        }
+      ],
+      "destination": "/en/recipe/12-beef-stew-with-red-wine-mushrooms-and-chestnuts.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "13"
+        }
+      ],
+      "destination": "/en/recipe/13-one-pot-pasta-with-tomato-sauce-and-sausages.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "14"
+        }
+      ],
+      "destination": "/en/recipe/14-classic-italian-bolognese.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "15"
+        }
+      ],
+      "destination": "/en/recipe/15-grilled-chicken-thighs.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "16"
+        }
+      ],
+      "destination": "/he/recipe/16-pickled-vegetable-salad.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "17"
+        }
+      ],
+      "destination": "/he/recipe/17-the-3-flavor-burger-bitter-salty-sweet.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "18"
+        }
+      ],
+      "destination": "/he/recipe/18-rose-pasta-with-caramelized-onions.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "19"
+        }
+      ],
+      "destination": "/he/recipe/19-asian-chicken-thigh-stew.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "20"
+        }
+      ],
+      "destination": "/he/recipe/20-pasta-in-tomato-cream-and-caramelized-onion-sauce.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "21"
+        }
+      ],
+      "destination": "/he/recipe/21-tilapia-in-lemon-garlic-butter-and-white-wine-sauce.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "22"
+        }
+      ],
+      "destination": "/he/recipe/22-majadra-rice-with-vegetables.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "23"
+        }
+      ],
+      "destination": "/he/recipe/23-classic-french-onion-soup.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "24"
+        }
+      ],
+      "destination": "/he/recipe/24-quick-sweet-potato-cream-pasta.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "25"
+        }
+      ],
+      "destination": "/he/recipe/25-plain-white-rice.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "26"
+        }
+      ],
+      "destination": "/he/recipe/26-slow-cooked-shabbat-chicken.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "27"
+        }
+      ],
+      "destination": "/he/recipe/27-dairy-free-mashed-potatoes.html",
+      "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "28"
+        }
+      ],
+      "destination": "/he/recipe/28-basic-knafeh.html",
+      "permanent": true
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        }
       ]
     }
   ]

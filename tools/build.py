@@ -23,6 +23,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://oriyastablekitchen.vercel.app'
 TODAY = date.today().isoformat()
 
+# The brand in both languages, and every other way people may type it, so search engines
+# tie all of them to this site (structured data, keywords and visible text use these).
+BRAND_EN = "Oriya's Table"
+BRAND_HE = 'השולחן של אוריה'
+BRAND_ALT = ['השולחן של אוריה', 'Oriyas Table', 'Oriya Table', "Oriya's Kitchen", 'שולחן של אוריה',
+             'המתכונים של אוריה', 'oriyas_table', 'oriyas_kitchen']
+BRAND_KEYWORDS = [BRAND_HE, BRAND_EN, 'Oriyas Table', 'שולחן של אוריה', 'המתכונים של אוריה', 'oriyas_table',
+                  'oriyas_kitchen']
+
 import sys
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from legal import LEGAL_PAGES, LEGAL_UPDATED  # noqa: E402
@@ -90,10 +99,11 @@ def translate_ui(text, lang):
     return text
 
 
-def head_block(title, description, canonical, image, lang, alternates=None, jsonld=None, og_type='website'):
+def head_block(title, description, canonical, image, lang, alternates=None, jsonld=None, og_type='website', keywords=None):
     lines = [
         f'<title>{esc(title)}</title>',
         f'    <meta name="description" content="{esc(description)}">',
+        f'    <meta name="keywords" content="{esc(", ".join(dedupe(keywords or BRAND_KEYWORDS)))}">',
         f'    <link rel="canonical" href="{esc(canonical)}">',
     ]
     for alt_lang, href in (alternates or []):
@@ -103,6 +113,7 @@ def head_block(title, description, canonical, image, lang, alternates=None, json
         f'    <meta property="og:type" content="{og_type}">',
         '    <meta property="og:site_name" content="Oriya\'s Table">',
         f'    <meta property="og:locale" content="{"he_IL" if lang == "he" else "en_US"}">',
+        f'    <meta property="og:locale:alternate" content="{"en_US" if lang == "he" else "he_IL"}">',
         f'    <meta property="og:title" content="{esc(title)}">',
         f'    <meta property="og:description" content="{esc(description)}">',
         f'    <meta property="og:image" content="{esc(image)}">',
@@ -112,6 +123,16 @@ def head_block(title, description, canonical, image, lang, alternates=None, json
     if jsonld:
         lines.append('    <script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/') + '</script>')
     return '\n'.join(lines)
+
+
+def dedupe(items):
+    seen, out = set(), []
+    for item in items:
+        key = item.strip().lower()
+        if item.strip() and key not in seen:
+            seen.add(key)
+            out.append(item.strip())
+    return out
 
 
 def replace_head(page, block):
@@ -189,6 +210,9 @@ def category_label(lang, value):
     return t(lang, key, value)
 
 
+HOME_URL = {'he': '/', 'en': '/en/'}
+
+
 # ---------------------------------------------------------------- recipe pages
 def build_recipe_page(r, lang):
     view = r['views'][lang]
@@ -237,6 +261,15 @@ def build_recipe_page(r, lang):
             'fatContent': f"{nutrition['fat']} g",
         }
     jsonld['publisher'] = {'@id': SITE + '/#organization'}
+    jsonld['isPartOf'] = {'@id': SITE + '/#website'}
+    other_title = r['views']['en' if lang == 'he' else 'he']['title']
+    titles = dedupe([r['views']['he']['title'], r['views']['en']['title']])
+    if other_title and other_title != view['title']:
+        jsonld['alternateName'] = other_title
+    cats = [category_label(l, v) for v in (r['cuisineCategory'], r['dietaryCategory']) if v for l in ('he', 'en')]
+    keywords = dedupe(titles + [f"מתכון {x}" for x in titles[:1]] + [f"{titles[-1]} recipe"] + cats
+                      + [BRAND_HE, BRAND_EN, 'מתכון', 'recipe'])
+    jsonld['keywords'] = ', '.join(keywords)
     if r['cuisineCategory']:
         jsonld['recipeCuisine'] = category_label('en', r['cuisineCategory'])
     if r['dietaryCategory']:
@@ -245,7 +278,12 @@ def build_recipe_page(r, lang):
         jsonld['recipeYield'] = str(view['servings'])
 
     page = TEMPLATE
-    page = replace_head(page, head_block(title, desc, url, image, lang, alternates, jsonld, 'article'))
+    home = SITE + HOME_URL[lang]
+    crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': site_name, 'item': home},
+        {'@type': 'ListItem', 'position': 2, 'name': view['title'], 'item': url}]}
+    graph = {'@context': 'https://schema.org', '@graph': [{k: v for k, v in jsonld.items() if k != '@context'}, crumbs]}
+    page = replace_head(page, head_block(title, desc, url, image, lang, alternates, graph, 'article', keywords))
     page = set_html_tag(page, lang, f' data-recipe-id="{r["id"]}"')
     page = translate_ui(page, lang)
     page = absolutize(page)
@@ -306,13 +344,12 @@ def build_recipe_page(r, lang):
 
 # ---------------------------------------------------------------- home page ("/" in Hebrew, "/en/" in English)
 HOME_TEMPLATE = read('tools/home-template.html')
-HOME_URL = {'he': '/', 'en': '/en/'}
 
 # Who is behind the site, so Google can tie the name "Oriya's Table" to this site and its
 # Instagram and TikTok accounts (shown on the home page as structured data).
 BRAND = {
     '@type': 'Organization', '@id': SITE + '/#organization',
-    'name': "Oriya's Table", 'alternateName': ['Oriyas Table', 'השולחן של אוריה', 'oriyas_table', 'oriyas_kitchen'],
+    'name': BRAND_EN, 'alternateName': BRAND_ALT,
     'url': SITE + '/', 'logo': SITE + '/icon-512.png',
     'description': "Oriya's Table (השולחן של אוריה) is Oriya's home-cooking recipe site, Instagram and TikTok, in Hebrew and English.",
     'sameAs': ['https://www.instagram.com/oriyas_table/', 'https://www.tiktok.com/@oriyas_kitchen'],
@@ -342,16 +379,23 @@ def home_card(r, lang):
 def build_home(lang):
     if lang == 'he':
         title = "השולחן של אוריה (Oriya's Table) | מתכונים ביתיים בעברית ובאנגלית"
-        desc = 'מתכונים ביתיים של אוריה: פסטות, מנות אסייתיות, אוכל מזרח תיכוני, מרקים ועוד. עם רשימת קניות וטיפים לבישול.'
+        desc = ("השולחן של אוריה (Oriya's Table) – אתר המתכונים הביתיים של אוריה: פסטות, מנות אסייתיות, "
+                'אוכל מזרח תיכוני, מרקים ועוד, עם רשימת קניות וטיפים לבישול.')
     else:
-        title = "Oriya's Table | Home-cooked recipes in Hebrew and English"
-        desc = 'Home-cooked recipes by Oriya: pastas, Asian dishes, Middle Eastern classics, soups and more, with a shopping list and cooking tips.'
+        title = "Oriya's Table (השולחן של אוריה) | Home-cooked recipes in Hebrew and English"
+        desc = ("Oriya's Table (השולחן של אוריה) – Oriya's home-cooking recipe site: pastas, Asian dishes, "
+                'Middle Eastern classics, soups and more, with a shopping list and cooking tips.')
+    keywords = BRAND_KEYWORDS + (['מתכונים', 'מתכונים ביתיים', 'מתכונים בעברית', 'מתכונים קלים', 'פסטה', 'מתכונים אסייתיים',
+                                  'אוכל מזרח תיכוני', 'מרקים', 'home recipes'] if lang == 'he' else
+                                 ['recipes', 'home cooking recipes', 'Israeli home cooking', 'pasta recipes', 'Asian recipes',
+                                  'Middle Eastern recipes', 'soups', 'מתכונים'])
     alternates = [('he', SITE + '/'), ('en', SITE + '/en/'), ('x-default', SITE + '/')]
     jsonld = {'@context': 'https://schema.org', '@graph': [BRAND, {
         '@type': 'WebSite', '@id': SITE + '/#website', 'name': "Oriya's Table",
-        'alternateName': ['Oriyas Table', 'השולחן של אוריה', 'המתכונים של אוריה'],
+        'alternateName': [n for n in BRAND_ALT if '_' not in n],
         'url': SITE + '/', 'inLanguage': lang, 'publisher': {'@id': SITE + '/#organization'}}]}
-    page = replace_head(HOME_TEMPLATE, head_block(title, desc, SITE + HOME_URL[lang], SITE + '/og-image.jpg', lang, alternates, jsonld))
+    page = replace_head(HOME_TEMPLATE, head_block(title, desc, SITE + HOME_URL[lang], SITE + '/og-image.jpg', lang, alternates,
+                                                  jsonld, keywords=keywords))
     page = set_html_tag(page, lang)
     page = translate_ui(page, lang)
     page = re.sub(r'(data-i18n-placeholder="([^"]+)"[^>]*?placeholder=")[^"]*"',
@@ -359,6 +403,20 @@ def build_home(lang):
     cards = ''.join(home_card(r, lang) for r in reversed(RECIPES))  # newest first, like main.js
     page = fill_slot(page, r'(<section id="recipe-grid"[^>]*>).*?(\s*</section>)', cards)
     return absolutize(page)
+
+
+def build_vercel_redirects():
+    path = os.path.join(ROOT, 'vercel.json')
+    with open(path, encoding='utf-8') as fh:
+        config = json.load(fh)
+    keep = [r for r in config.get('redirects', []) if r.get('source') != '/recipe.html']
+    for r in RECIPES:
+        keep.append({'source': '/recipe.html', 'has': [{'type': 'query', 'key': 'id', 'value': str(r['id'])}],
+                     'destination': r['views'][r['lang']]['url'], 'permanent': True})
+    config['redirects'] = keep
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(json.dumps(config, ensure_ascii=False, indent=2) + '\n')
+    return len(RECIPES)
 
 
 def build_redirects():
@@ -471,18 +529,21 @@ def build_sitemap():
     urls = [(SITE + '/tips.html', None)]
     urls += [(SITE + '/' + p, None) for p in LEGAL_PAGES]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"'
+           ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for loc, _ in urls:
         out.append(f'  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod></url>')
     home_alts = (f'<xhtml:link rel="alternate" hreflang="he" href="{SITE}/"/><xhtml:link rel="alternate" hreflang="en" href="{SITE}/en/"/>'
                  f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/"/>')
     for loc in (SITE + '/', SITE + '/en/'):
-        out.append(f'  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod>{home_alts}</url>')
+        out.append(f'  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod>{home_alts}'
+                   f'<image:image><image:loc>{SITE}/og-image.jpg</image:loc></image:image></url>')
     for r in RECIPES:
         alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE + r["views"][l]["url"]}"/>' for l in ('he', 'en'))
         alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE + r["views"][r["lang"]]["url"]}"/>'
+        img = f'<image:image><image:loc>{SITE}/{encode_uri(r["image"])}</image:loc></image:image>' if r['image'] else ''
         for l in ('he', 'en'):
-            out.append(f'  <url><loc>{SITE + r["views"][l]["url"]}</loc><lastmod>{TODAY}</lastmod>{alts}</url>')
+            out.append(f'  <url><loc>{SITE + r["views"][l]["url"]}</loc><lastmod>{TODAY}</lastmod>{alts}{img}</url>')
     out.append('</urlset>')
     write('sitemap.xml', '\n'.join(out) + '\n')
     return len(urls) + 2 + 2 * len(RECIPES)
@@ -501,6 +562,7 @@ if __name__ == '__main__':
     write('index.html', build_home('he'))
     write('en/index.html', build_home('en'))
     build_redirects()
+    build_vercel_redirects()
     tips_count = build_tips()
     build_legal()
     n = build_sitemap()
