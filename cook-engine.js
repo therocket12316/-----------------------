@@ -73,7 +73,7 @@
     var QTY = '(?:\\d+(?:[.,]\\d+)?(?:\\s*[-–]\\s*\\d+(?:[.,]\\d+)?)?(?:\\s*\\/\\s*\\d+)?\\s*[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛]|' + Object.keys(NUM_WORDS).join('|') + ')';
     var LEAD_QTY_RE = new RegExp('^(' + QTY + ')\\s*(?:(' + UNITS + ')(?=[\\s,.]|$))?\\s*(.*)$', 'i');
     var TRAIL_QTY_RE = new RegExp('^(.*?)\\s*[-–:]?\\s+(' + QTY + ')\\s*(' + UNITS + ')?\\s*$', 'i');
-    var STOP_FIRST = /^(?:של|עם|או|ו|טרי|טריים|טרייה|גדול|גדולה|קטן|קטנה|בינוני|בינונית)$/;
+    var STOP_FIRST = /^(?:של|עם|או|ו|גבעול|גבעולי|חופן|קורט|ענף|ענפי|עלי|קופסה|קופסת|מיכל|חבילה|חבילת|צרור|טרי|טריים|טרייה|גדול|גדולה|קטן|קטנה|בינוני|בינונית)$/;
 
     var HEADER_ING = /^(?:מצרכים|המצרכים|מרכיבים|המרכיבים|רכיבים|חומרים|מה צריך|ingredients?)(?=$|[\s:])[^\n]{0,25}:?$/i;
     var HEADER_STEPS = /^(?:הכנה|ההכנה|אופן ההכנה|אופן הכנה|דרך ההכנה|שלבי הכנה|שלבי ההכנה|שלבים|הוראות|instructions?|method|directions|preparation|steps)(?=$|[\s:])[^\n]{0,25}:?$/i;
@@ -178,9 +178,56 @@
         out.key1 = (words[0] || '').replace(/[^\u0590-\u05FFa-zA-Z'"-]/g, '');
         out.key2 = words.length > 1 ? (out.key1 + ' ' + words[1].replace(/[^\u0590-\u05FFa-zA-Z'"-]/g, '')) : '';
         out.short = clean(out.name.replace(/\s*(?:קצוצ\S*|קצוץ|פרוס\S*|מגורד\S*|מגורר\S*|חתוכ\S*|חתוך|כתוש\S*|מרוסק\S*|קלופ\S*|קלוף|מומס\S*|דק|דקה|גס|גסה|לקוביות|לרצועות|לטבעות|לחצי|לרבעים)(?=\s|$).*$/, ''));
+        out.short = out.short.replace(/[,;:]+$/, '');
         if (!out.short) out.short = out.name;
+        if (!HEB.test(out.name)) englishIngredient(out, noParen);
         return out;
     }
+
+    // ---------- English ingredients ----------
+    var EN_PREP = [
+        { re: /\b(finely |roughly |thinly |coarsely )?(chopped)\b/i, imp: 'Chop', stems: ['chop'] },
+        { re: /\b(finely |roughly |thinly )?(diced)\b/i, imp: 'Dice', stems: ['dice'] },
+        { re: /\b(finely )?(minced)\b/i, imp: 'Mince', stems: ['mince'] },
+        { re: /\b(thinly |finely )?(sliced)\b/i, imp: 'Slice', stems: ['slice'] },
+        { re: /\b(crushed)\b/i, imp: 'Crush', stems: ['crush'] },
+        { re: /\b(finely )?(grated)\b/i, imp: 'Grate', stems: ['grate'] },
+        { re: /\b(peeled)\b/i, imp: 'Peel', stems: ['peel'] }
+    ];
+    // Words too common to tell ingredients apart on their own.
+    var EN_STOP = /^(?:of|and|or|the|a|an|to|for|fresh|large|small|medium|big|extra|virgin|whole|ripe|taste|cloves?|pinch|handful|cups?|tbsp|tsp|tablespoons?|teaspoons?|g|kg|ml|l|grams?|pieces?|water|juice|optional|garnish|serving|in|with|on|into|at|some|about|plus|stalks?|sprigs?|leaf|leaves|squares?|cans?|box|boxes|packages?|bunch|heads?|slices?)$/i;
+
+    function englishIngredient(out, noParen) {
+        var name = clean(out.name);
+        var head = clean(name.split(',')[0]);
+        out.prep = null;
+        EN_PREP.some(function (p) {
+            var pm = name.match(p.re);
+            if (pm) { out.prep = { imp: p.imp, word: pm[0], stems: p.stems, how: clean(pm[0].replace(/chopped|diced|minced|sliced|crushed|grated|peeled/i, '')) }; return true; }
+            return false;
+        });
+        head = clean(head.replace(/\b(?:finely|roughly|thinly|coarsely)?\s*(?:chopped|diced|minced|sliced|crushed|grated|peeled|melted)\b/ig, ' '));
+        head = clean(head.replace(/\bto taste\b|\bfor (?:garnish|serving)\b/ig, ' '));
+        out.short = head || name;
+        out.en = true;
+        out.phrase = out.short.toLowerCase();
+        out.words = out.phrase.split(/[^a-z'-]+/).filter(function (w) { return w && !EN_STOP.test(w); });
+        // The last real word names the ingredient ("penne pasta" is pasta, "rice vinegar" is vinegar).
+        out.head = out.words[out.words.length - 1] || '';
+        out.lead = out.words.length > 1 ? out.words.slice(0, -1).join(' ') : '';
+        out.key1 = out.head;
+        out.key2 = '';
+    }
+
+    function enKeys(ing) {
+        var k = [ing.phrase];
+        if (ing.words.length > 1) k.push(ing.words.join(' '));
+        if (ing.lead && ing.lead.indexOf(' ') !== -1) k.push(ing.lead); // "sweet chili" in "sweet chili sauce"
+        if (ing.head) k.push(ing.head);
+        return k;
+    }
+
+    function enRe(w) { return new RegExp('\\b' + escRe(w) + '(?:s|es)?\\b', 'i'); }
 
     function wordRe(key) {
         // Hebrew glues prefixes (ו ה ב ל מ ש כ) to words; allow up to three of them.
@@ -188,6 +235,7 @@
     }
 
     function mentions(text, ing, all) {
+        if (ing.en) return enKeys(ing).some(function (k) { return enRe(k).test(text); });
         if (!ing.key1 || ing.key1.length < 2) return false;
         var shared = all.filter(function (o) { return o !== ing && o.key1 === ing.key1; }).length > 0;
         if ((shared || ing.key1.length <= 2) && ing.key2) {
@@ -345,6 +393,7 @@
 
         function takeFor(text) {
             var list = [];
+            if (!HEB.test(text)) return takeForEn(text, list);
             ingredients.forEach(function (ing, i) {
                 if (taken[i]) return;
                 if (mentions(text, ing, ingredients)) {
@@ -355,14 +404,49 @@
             return list;
         }
 
+        // English: whole names first ("pasta water"), then single words ("pasta"),
+        // and each match is blanked out so one word never feeds two ingredients.
+        function takeForEn(text, list) {
+            var t = ' ' + text + ' ';
+            var order = ingredients.map(function (ing, i) { return i; }).filter(function (i) { return ingredients[i].en && !taken[i]; });
+            order.sort(function (a, b) { return ingredients[b].words.length - ingredients[a].words.length; });
+            var hit = {};
+            function mark(i, re) { hit[i] = true; taken[i] = true; t = t.replace(re, ' ~ '); }
+            order.forEach(function (i) {
+                var ing = ingredients[i];
+                if (ing.words.length > 1 && enRe(ing.phrase).test(t)) mark(i, new RegExp(enRe(ing.phrase).source, 'ig'));
+            });
+            order.forEach(function (i) {
+                if (hit[i]) return;
+                var ing = ingredients[i];
+                var k = enKeys(ing).slice(1).filter(function (x) { return x && enRe(x).test(t); })[0];
+                if (k) mark(i, new RegExp(enRe(k).source, 'ig'));
+            });
+            ingredients.forEach(function (ing, i) {
+                if (hit[i]) list.push(clean((ing.amount ? ing.amount + ' ' : '') + ing.short));
+            });
+            return list;
+        }
+
         // 1) Prep first: things the ingredient list wants chopped / sliced / grated.
         var allStepText = c.steps.map(function (s) { return s.line; }).join(' ');
         ingredients.forEach(function (ing, i) {
             if (!ing.prep || !ing.key1) return;
             var already = ing.prep.stems.some(function (st) {
-                return new RegExp(escRe(st)).test(allStepText) && mentions(allStepText, ing, ingredients);
+                return new RegExp(escRe(st), 'i').test(allStepText) && mentions(allStepText, ing, ingredients);
             });
             if (already) return;
+            if (ing.en) {
+                taken[i] = true;
+                steps.push({
+                    section: 'Prep',
+                    take: [clean((ing.amount ? ing.amount + ' ' : '') + ing.short)],
+                    text: clean(ing.prep.imp + ' the ' + ing.short + (ing.prep.how ? ' ' + ing.prep.how : '')),
+                    done: "You're done when it's all cut and set aside",
+                    warn: '', tip: ing.tip || '', timer: null, kind: 'prep'
+                });
+                return;
+            }
             var how = clean(ing.name.slice(ing.short.length).replace(ing.prep.word, ''));
             var obj = /^ה/.test(ing.short) || !HEB.test(ing.short) || ing.short.indexOf(' ') !== -1 ? ing.short : 'ה' + ing.short;
             taken[i] = true;
@@ -419,10 +503,25 @@
             });
         });
 
+        // "Salt and pepper to taste" belongs to the last step that seasons, not the pot of pasta water.
+        ingredients.forEach(function (ing, i) {
+            if (!taken[i] || !/לפי הטעם|to taste/i.test(ing.raw)) return;
+            var item = clean((ing.amount ? ing.amount + ' ' : '') + ing.short);
+            var from = -1, to = -1;
+            steps.forEach(function (st, k) {
+                if (st.take.indexOf(item) !== -1) from = k;
+                if (st.kind === 'cook' && mentions(st.text, ing, ingredients)) to = k;
+            });
+            if (from !== -1 && to > from) {
+                steps[from].take.splice(steps[from].take.indexOf(item), 1);
+                steps[to].take.push(item);
+            }
+        });
+
         // 3) Anything never used gets picked up at the first cooking step, so nothing is forgotten.
         var leftover = [];
         ingredients.forEach(function (ing, i) {
-            if (!taken[i] && !/לפי הטעם|לקישוט|להגשה|optional|לא חובה/.test(ing.raw)) leftover.push(ing);
+            if (!taken[i] && !/לפי הטעם|לקישוט|להגשה|optional|לא חובה|to taste|for garnish|for serving/i.test(ing.raw)) leftover.push(ing);
         });
 
         var tipsOut = c.tips.slice();
