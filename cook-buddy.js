@@ -9,7 +9,7 @@
     window.__cookBuddy = true;
 
     var STORE_KEY = 'ot-buddy-last';
-    var SHOW_MS = 4600;        // how long one visit lasts
+    var SHOW_MS = 5200;        // how long one visit lasts
     var STILL_MS = 2600;       // shorter visit when the reader prefers less motion
     var NS = 'http://www.w3.org/2000/svg';
 
