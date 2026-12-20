@@ -2,6 +2,17 @@
   "cleanUrls": false,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "oriyastable.vercel.app"
+        }
+      ],
+      "destination": "https://oriyastablekitchen.vercel.app/:path*",
+      "permanent": true
+    },
+    {
       "source": "/oriya%20table.html",
       "destination": "/",
       "permanent": true
