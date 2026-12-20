@@ -200,9 +200,14 @@
 @keyframes cb-cheer-r { from { transform: rotate(0); } to { transform: rotate(-14deg); } }
 @keyframes cb-cheer-l { from { transform: rotate(0); } to { transform: rotate(14deg); } }
 
-/* Less motion asked for: the chef just appears and goes, no moving parts */
+/* Less motion asked for (e.g. Android "remove animations" or battery saver):
+   the chef still shows, standing still, and just fades in and out. */
 @media (prefers-reduced-motion: reduce) {
-    .cb, .cb.cb-out, .cb svg * { animation: none !important; }
+    .cb svg * { animation: none !important; }
+    .cb { animation: cb-fade-in .6s ease-out both !important; }
+    .cb.cb-out { animation: cb-fade-out .6s ease-in both !important; }
     .cb .cb-steam path, .cb .cb-hearts path, .cb .cb-sparks path { opacity: .9; }
     .cb .cb-cherry, .cb .cb-rise { opacity: 1; transform: none; }
 }
+@keyframes cb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cb-fade-out { from { opacity: 1; } to { opacity: 0; } }

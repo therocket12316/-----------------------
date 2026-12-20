@@ -10,7 +10,7 @@
 
     var STORE_KEY = 'ot-buddy-last';
     var SHOW_MS = 5200;        // how long one visit lasts
-    var STILL_MS = 2600;       // shorter visit when the reader prefers less motion
+    var STILL_MS = 4500;       // visit length when the phone asks for less motion (no movement, just a fade)
     var NS = 'http://www.w3.org/2000/svg';
 
     // Arm: a soft line from inside the body to the hand.
@@ -172,9 +172,8 @@
     function leave() {
         if (!box) return;
         clearTimeout(timer);
-        if (reducedMotion()) { remove(); return; }
         box.classList.add('cb-out');
-        timer = setTimeout(remove, 450);
+        timer = setTimeout(remove, reducedMotion() ? 700 : 450);
     }
 
     function onKey(event) {
@@ -204,8 +203,11 @@
     function start() {
         var css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = '/cook-buddy.css';
-        css.onload = function () { setTimeout(function () { show(pickScene()); }, 500); };
+        css.href = '/cook-buddy.css?v=2';
+        var started = false;
+        function go() { if (started) return; started = true; setTimeout(function () { show(pickScene()); }, 300); }
+        css.onload = go;
+        setTimeout(go, 2500); // never wait forever on the stylesheet
         document.head.appendChild(css);
         // Hide at once if cooking mode opens while the buddy is out.
         document.addEventListener('click', function () {

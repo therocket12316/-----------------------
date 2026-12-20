@@ -458,6 +458,7 @@ def content_shell(main_html, title, desc, path, image=SITE + '/og-image.jpg', de
                   lambda m: f'<main id="main-content" tabindex="-1">\n{main_html}\n    </main>', page, count=1, flags=re.S)
     for script in ('recipes.js', 'recipe-translations.js', 'recipe.js'):
         page = page.replace(f'    <script src="{script}"></script>\n', '')
+    page = re.sub(r'    <script defer src="cook-buddy\.js[^"]*"></script>\n', '', page)
     return absolutize(page)
 
 
