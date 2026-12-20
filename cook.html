@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-page-lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>בשל מתכון משלך: מצב בישול | השולחן של אוריה · Oriya's Table</title>
+    <meta name="description" content="מדביקים מתכון, והוא מתפרק לשלבים קטנים: שלב אחד בכל מסך, כמויות מדויקות, טיימרים והקראה בקול. Paste any recipe and cook it one step at a time.">
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://oriyastablekitchen.vercel.app/cook.html">
+    <meta name="theme-color" content="#4a8f7a">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Oriya's Table">
+    <meta property="og:locale" content="he_IL">
+    <meta property="og:title" content="בשל מתכון משלך, שלב אחד בכל פעם | Oriya's Table">
+    <meta property="og:description" content="מדביקים מתכון, והוא מתפרק לשלבים קטנים: שלב אחד בכל מסך, כמויות מדויקות, טיימרים והקראה בקול.">
+    <meta property="og:image" content="https://oriyastablekitchen.vercel.app/og-image.jpg">
+    <meta property="og:url" content="https://oriyastablekitchen.vercel.app/cook.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/site.css">
+    <link rel="stylesheet" href="/fonts/fonts.css">
+    <link rel="stylesheet" href="/cook-paste.css">
+    <script src="/va-init.js"></script>
+    <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="cp-body">
+    <a class="skip-link" href="#main-content">דילוג לתוכן</a>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="logo">Oriya's Table</a>
+            <ul class="nav-links">
+                <li><a href="/">מתכונים</a></li>
+                <li><a href="/?section=about-section">עליי</a></li>
+                <li><a href="/?section=gallery-section">גלריה</a></li>
+                <li><a href="/tips.html">טיפים</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+    <section class="content-section container recipe-page cp-page">
+
+        <!-- 1. Paste -->
+        <div id="cp-paste" class="cp-screen">
+            <div class="back-row">
+                <a href="/" class="view-btn back-link">&larr; חזרה למתכונים</a>
+            </div>
+            <h1 class="detail-title">בשל מתכון משלך</h1>
+            <p class="detail-description">מדביקים מתכון מכל מקום, והוא מתפרק לשלבים קטנים: מה לקחת, מה לעשות ואיך יודעים שסיימת. אחר כך מבשלים שלב אחד בכל מסך.</p>
+
+            <div id="cp-resume" class="cp-card cp-resume" hidden>
+                <div>
+                    <p class="cp-resume-label">המשך מאיפה שעצרת</p>
+                    <p id="cp-resume-title" class="cp-resume-title"></p>
+                    <p id="cp-resume-step" class="cp-resume-step"></p>
+                </div>
+                <div class="cp-resume-actions">
+                    <button type="button" id="cp-resume-go" class="cook-mode-btn"><span aria-hidden="true">🍳</span> המשך לבשל</button>
+                    <button type="button" id="cp-resume-drop" class="action-btn">סגור</button>
+                </div>
+            </div>
+
+            <form id="cp-form" class="cp-card" novalidate>
+                <label class="cp-label" for="cp-title">שם המנה <span class="cp-optional">(לא חובה)</span></label>
+                <input id="cp-title" class="cp-input" type="text" maxlength="80" autocomplete="off" placeholder="למשל: פסטה שמנת ופטריות">
+                <label class="cp-label" for="cp-text">המתכון</label>
+                <textarea id="cp-text" class="cp-input cp-textarea" rows="10" placeholder="הדבק כאן את המתכון, עם המצרכים ושלבי ההכנה."></textarea>
+                <p id="cp-error" class="cp-error" role="alert" hidden></p>
+                <div class="cp-actions">
+                    <button type="submit" class="cook-mode-btn cp-go"><span aria-hidden="true">🍳</span> פרק לי לשלבים</button>
+                    <button type="button" id="cp-sample" class="action-btn">נסה עם מתכון לדוגמה</button>
+                </div>
+                <p class="cp-privacy">המתכון נשמר רק בטלפון שלך.</p>
+            </form>
+
+            <div id="cp-recent-wrap" class="cp-recent" hidden>
+                <h2 class="column-title">מתכונים אחרונים</h2>
+                <ul id="cp-recent"></ul>
+            </div>
+        </div>
+
+        <!-- 2. Check the steps -->
+        <div id="cp-edit" class="cp-screen" hidden>
+            <div class="back-row">
+                <button type="button" id="cp-edit-back" class="view-btn back-link cp-linkbtn">&larr; חזרה להדבקה</button>
+            </div>
+            <h1 id="cp-edit-h" class="detail-title"></h1>
+            <p id="cp-edit-sub" class="detail-description"></p>
+            <button type="button" id="cp-start" class="cook-mode-btn"><span aria-hidden="true">🍳</span> התחל לבשל</button>
+            <p id="cp-unused" class="cp-note" hidden></p>
+            <h2 class="column-title">השלבים</h2>
+            <ol id="cp-steps" class="steps-list cp-steps"></ol>
+            <button type="button" id="cp-add-step" class="action-btn">+ הוסף שלב</button>
+        </div>
+    </section>
+    </main>
+
+    <!-- 3. Cooking mode: same look as the cook mode on recipe pages -->
+    <div id="cp-cook" class="cook-mode" dir="rtl" lang="he" role="dialog" aria-modal="true" aria-labelledby="cp-count" hidden>
+        <div class="cook-top">
+            <button type="button" id="cp-speak" class="cook-chip" aria-label="הקרא את השלב בקול">🔊 הקרא</button>
+            <span id="cp-count" class="cook-step-label"></span>
+            <button type="button" id="cp-exit" class="cook-close" aria-label="יציאה ממצב בישול">&times;</button>
+        </div>
+        <div class="cook-progress" aria-hidden="true"><div id="cp-bar" class="cook-progress-bar"></div></div>
+        <div id="cp-timers" class="cp-timers" aria-live="polite" hidden></div>
+        <div class="cook-body" aria-live="polite">
+            <p id="cp-section" class="cook-section" hidden></p>
+            <div id="cp-take" class="cp-take" hidden>
+                <p class="cp-take-label">קח עכשיו</p>
+                <ul id="cp-take-list"></ul>
+            </div>
+            <p id="cp-text-big" class="cook-text"></p>
+            <p id="cp-done" class="cp-done" hidden></p>
+            <p id="cp-warn" class="cp-warn" hidden></p>
+            <p id="cp-tip" class="cp-tip" hidden></p>
+            <button type="button" id="cp-timer-btn" class="cook-chip cp-timer-start" hidden></button>
+        </div>
+        <p id="cp-next-up" class="cook-note"></p>
+        <label class="cp-switch">
+            <input type="checkbox" id="cp-auto">
+            <span class="cp-switch-ui" aria-hidden="true"></span>
+            <span>הקראה אוטומטית בכל שלב</span>
+        </label>
+        <div class="cook-nav">
+            <button type="button" id="cp-prev" class="cook-btn">חזור</button>
+            <button type="button" id="cp-next" class="cook-btn cook-btn-primary"></button>
+        </div>
+    </div>
+
+    <!-- 4. Finished -->
+    <div id="cp-finish" class="cook-mode cp-finish" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="cp-finish-h" hidden>
+        <div class="cp-finish-inner">
+            <p class="cp-finish-emoji" aria-hidden="true">🍽️</p>
+            <h2 id="cp-finish-h" class="detail-title">בתאבון!</h2>
+            <p class="detail-description">סיימת את כל השלבים.</p>
+            <button type="button" id="cp-new" class="cook-btn cook-btn-primary">מתכון חדש</button>
+            <button type="button" id="cp-again" class="cook-btn">בשל שוב מההתחלה</button>
+        </div>
+    </div>
+
+    <p id="cp-toast" class="cp-toast" role="status" hidden></p>
+
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a class="social-link" href="https://chat.whatsapp.com/GzqaNeNrDICKNz6nxsxWej" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span data-i18n="social.whatsapp">הצטרפו לקבוצת המתכונים בוואטסאפ</span></a>
+                <a class="social-link" href="https://www.instagram.com/oriyas_table/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a>
+                <a class="social-link" href="https://www.tiktok.com/@oriyas_kitchen" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2-2.8V9.1a6.2 6.2 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.7a4.5 4.5 0 0 1-4.4-4.7z"/></svg><span>TikTok</span></a>
+            </div>
+            <nav class="footer-links" aria-label="מידע על האתר" data-i18n-aria="footer.navLabel">
+                <a href="/cook.html" data-i18n="footer.cook">בשל מתכון משלך</a>
+                <a href="/tips.html" data-i18n="footer.tips">טיפים לבישול</a>
+                <a href="/accessibility.html" data-i18n="footer.accessibility">הצהרת נגישות</a>
+                <a href="/privacy.html" data-i18n="footer.privacy">מדיניות פרטיות</a>
+                <a href="/terms.html" data-i18n="footer.terms">תנאי שימוש</a>
+            </nav>
+            <p data-i18n="footer.copy">© 2026 השולחן של אוריה (Oriya&#x27;s Table). נבנה באהבה.</p>
+        </div>
+    </footer>
+
+    <script src="/cook-engine.js"></script>
+    <script src="/cook-paste.js"></script>
+</body>
+</html>
