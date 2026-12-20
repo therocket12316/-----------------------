@@ -17,25 +17,29 @@
     <meta property="og:url" content="https://oriyastable.vercel.app/cook.html">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="/site.css">
     <link rel="stylesheet" href="/fonts/fonts.css">
     <link rel="stylesheet" href="/cook-paste.css">
+    <script src="/i18n/i18n.js"></script>
     <script src="/va-init.js"></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="cp-body">
-    <a class="skip-link" href="#main-content">דילוג לתוכן</a>
+    <a class="skip-link" href="#main-content" data-i18n="a11y.skip">דילוג לתוכן</a>
     <nav class="navbar">
         <div class="container nav-container">
             <a href="/" class="logo">Oriya's Table</a>
-            <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-menu" aria-label="תפריט"><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span></button>
+            <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-menu" aria-label="תפריט" data-i18n-aria="nav.menu"><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span></button>
             <ul class="nav-links" id="site-menu">
-                <li><a href="/">מתכונים</a></li>
-                <li><a href="/?section=about-section">עליי</a></li>
-                <li><a href="/?section=gallery-section">גלריה</a></li>
-                <li><a href="/tips.html">טיפים</a></li>
-                <li><a href="/cook.html" class="active" aria-current="page">בשל מתכון</a></li>
+                <li><a href="/" data-i18n="nav.recipes">מתכונים</a></li>
+                <li><a href="/?section=about-section" data-i18n="nav.about">עליי</a></li>
+                <li><a href="/?section=gallery-section" data-i18n="nav.gallery">גלריה</a></li>
+                <li><a href="/tips.html" data-i18n="nav.tips">טיפים</a></li>
+                <li><a href="/cook.html" class="active" aria-current="page" data-i18n="nav.cook">בשל מתכון</a></li>
+                <li><button type="button" class="lang-toggle" data-lang-toggle data-i18n-aria="lang.toggle" aria-label="החלפת שפה">English</button></li>
             </ul>
         </div>
     </nav>
@@ -46,38 +50,38 @@
         <!-- 1. Paste -->
         <div id="cp-paste" class="cp-screen">
             <div class="back-row">
-                <a href="/" class="view-btn back-link">&larr; חזרה למתכונים</a>
+                <a href="/" class="view-btn back-link" data-i18n="recipe.back">&rarr; חזרה למתכונים</a>
             </div>
-            <h1 class="detail-title">בשל מתכון משלך</h1>
-            <p class="detail-description">מדביקים מתכון מכל מקום, והוא מתפרק לשלבים קטנים: מה לקחת, מה לעשות ואיך יודעים שסיימת. אחר כך מבשלים שלב אחד בכל מסך.</p>
+            <h1 class="detail-title" data-i18n="cook.h1">בשל מתכון משלך</h1>
+            <p class="detail-description" data-i18n="cook.intro">מדביקים מתכון מכל מקום, והוא מתפרק לשלבים קטנים: מה לקחת, מה לעשות ואיך יודעים שסיימת. אחר כך מבשלים שלב אחד בכל מסך.</p>
 
             <div id="cp-resume" class="cp-card cp-resume" hidden>
                 <div>
-                    <p class="cp-resume-label">המשך מאיפה שעצרת</p>
+                    <p class="cp-resume-label" data-i18n="cook.resume">המשך מאיפה שעצרת</p>
                     <p id="cp-resume-title" class="cp-resume-title"></p>
                     <p id="cp-resume-step" class="cp-resume-step"></p>
                 </div>
                 <div class="cp-resume-actions">
-                    <button type="button" id="cp-resume-go" class="cook-mode-btn"><span aria-hidden="true">🍳</span> המשך לבשל</button>
-                    <button type="button" id="cp-resume-drop" class="action-btn">סגור</button>
+                    <button type="button" id="cp-resume-go" class="cook-mode-btn"><span aria-hidden="true">🍳</span> <span data-i18n="cook.resumeGo">המשך לבשל</span></button>
+                    <button type="button" id="cp-resume-drop" class="action-btn" data-i18n="cook.close">סגור</button>
                 </div>
             </div>
 
             <form id="cp-form" class="cp-card" novalidate>
-                <label class="cp-label" for="cp-title">שם המנה <span class="cp-optional">(לא חובה)</span></label>
-                <input id="cp-title" class="cp-input" type="text" maxlength="80" autocomplete="off" placeholder="למשל: פסטה שמנת ופטריות">
-                <label class="cp-label" for="cp-text">המתכון</label>
-                <textarea id="cp-text" class="cp-input cp-textarea" rows="10" placeholder="הדבק כאן את המתכון, עם המצרכים ושלבי ההכנה."></textarea>
+                <label class="cp-label" for="cp-title"><span data-i18n="cook.titleLabel">שם המנה</span> <span class="cp-optional" data-i18n="cook.optional">(לא חובה)</span></label>
+                <input id="cp-title" class="cp-input" type="text" maxlength="80" autocomplete="off" placeholder="למשל: פסטה שמנת ופטריות" data-i18n-placeholder="cook.titlePh">
+                <label class="cp-label" for="cp-text" data-i18n="cook.textLabel">המתכון</label>
+                <textarea id="cp-text" class="cp-input cp-textarea" rows="10" placeholder="הדבק כאן את המתכון, עם המצרכים ושלבי ההכנה." data-i18n-placeholder="cook.textPh"></textarea>
                 <p id="cp-error" class="cp-error" role="alert" hidden></p>
                 <div class="cp-actions">
-                    <button type="submit" class="cook-mode-btn cp-go"><span aria-hidden="true">🍳</span> פרק לי לשלבים</button>
-                    <button type="button" id="cp-sample" class="action-btn">נסה עם מתכון לדוגמה</button>
+                    <button type="submit" class="cook-mode-btn cp-go"><span aria-hidden="true">🍳</span> <span data-i18n="cook.split">פרק לי לשלבים</span></button>
+                    <button type="button" id="cp-sample" class="action-btn" data-i18n="cook.sample">נסה עם מתכון לדוגמה</button>
                 </div>
-                <p class="cp-privacy">המתכון נשמר רק בטלפון שלך.</p>
+                <p class="cp-privacy" data-i18n="cook.privacy">המתכון נשמר רק בטלפון שלך.</p>
             </form>
 
             <div id="cp-recent-wrap" class="cp-recent" hidden>
-                <h2 class="column-title">מתכונים אחרונים</h2>
+                <h2 class="column-title" data-i18n="cook.recent">מתכונים אחרונים</h2>
                 <ul id="cp-recent"></ul>
             </div>
         </div>
@@ -85,32 +89,32 @@
         <!-- 2. Check the steps -->
         <div id="cp-edit" class="cp-screen" hidden>
             <div class="back-row">
-                <button type="button" id="cp-edit-back" class="view-btn back-link cp-linkbtn">&larr; חזרה להדבקה</button>
+                <button type="button" id="cp-edit-back" class="view-btn back-link cp-linkbtn" data-i18n="cook.editBack">&rarr; חזרה להדבקה</button>
             </div>
             <h1 id="cp-edit-h" class="detail-title"></h1>
             <p id="cp-edit-sub" class="detail-description"></p>
-            <button type="button" id="cp-start" class="cook-mode-btn"><span aria-hidden="true">🍳</span> התחל לבשל</button>
+            <button type="button" id="cp-start" class="cook-mode-btn"><span aria-hidden="true">🍳</span> <span data-i18n="cook.start">התחל לבשל</span></button>
             <p id="cp-unused" class="cp-note" hidden></p>
-            <h2 class="column-title">השלבים</h2>
+            <h2 class="column-title" data-i18n="cook.steps">השלבים</h2>
             <ol id="cp-steps" class="steps-list cp-steps"></ol>
-            <button type="button" id="cp-add-step" class="action-btn">+ הוסף שלב</button>
+            <button type="button" id="cp-add-step" class="action-btn" data-i18n="cook.addStep">+ הוסף שלב</button>
         </div>
     </section>
     </main>
 
     <!-- 3. Cooking mode: same look as the cook mode on recipe pages -->
-    <div id="cp-cook" class="cook-mode" dir="rtl" lang="he" role="dialog" aria-modal="true" aria-labelledby="cp-count" hidden>
+    <div id="cp-cook" class="cook-mode" role="dialog" aria-modal="true" aria-labelledby="cp-count" hidden>
         <div class="cook-top">
-            <button type="button" id="cp-speak" class="cook-chip" aria-label="הקרא את השלב בקול">🔊 הקרא</button>
+            <button type="button" id="cp-speak" class="cook-chip" aria-label="הקרא את השלב בקול" data-i18n-aria="cook.readAria">🔊 <span data-i18n="cook.read">הקרא</span></button>
             <span id="cp-count" class="cook-step-label"></span>
-            <button type="button" id="cp-exit" class="cook-close" aria-label="יציאה ממצב בישול">&times;</button>
+            <button type="button" id="cp-exit" class="cook-close" aria-label="יציאה ממצב בישול" data-i18n-aria="recipe.cookExit">&times;</button>
         </div>
         <div class="cook-progress" aria-hidden="true"><div id="cp-bar" class="cook-progress-bar"></div></div>
         <div id="cp-timers" class="cp-timers" aria-live="polite" hidden></div>
         <div class="cook-body" aria-live="polite">
             <p id="cp-section" class="cook-section" hidden></p>
             <div id="cp-take" class="cp-take" hidden>
-                <p class="cp-take-label">קח עכשיו</p>
+                <p class="cp-take-label" data-i18n="cook.takeNow">קח עכשיו</p>
                 <ul id="cp-take-list"></ul>
             </div>
             <p id="cp-text-big" class="cook-text"></p>
@@ -123,22 +127,22 @@
         <label class="cp-switch">
             <input type="checkbox" id="cp-auto">
             <span class="cp-switch-ui" aria-hidden="true"></span>
-            <span>הקראה אוטומטית בכל שלב</span>
+            <span data-i18n="cook.autoRead">הקראה אוטומטית בכל שלב</span>
         </label>
         <div class="cook-nav">
-            <button type="button" id="cp-prev" class="cook-btn">חזור</button>
+            <button type="button" id="cp-prev" class="cook-btn" data-i18n="cook.prev">חזור</button>
             <button type="button" id="cp-next" class="cook-btn cook-btn-primary"></button>
         </div>
     </div>
 
     <!-- 4. Finished -->
-    <div id="cp-finish" class="cook-mode cp-finish" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="cp-finish-h" hidden>
+    <div id="cp-finish" class="cook-mode cp-finish" role="dialog" aria-modal="true" aria-labelledby="cp-finish-h" hidden>
         <div class="cp-finish-inner">
             <p class="cp-finish-emoji" aria-hidden="true">🍽️</p>
-            <h2 id="cp-finish-h" class="detail-title">בתאבון!</h2>
-            <p class="detail-description">סיימת את כל השלבים.</p>
-            <button type="button" id="cp-new" class="cook-btn cook-btn-primary">מתכון חדש</button>
-            <button type="button" id="cp-again" class="cook-btn">בשל שוב מההתחלה</button>
+            <h2 id="cp-finish-h" class="detail-title" data-i18n="cook.enjoy">בתאבון!</h2>
+            <p class="detail-description" data-i18n="cook.allDone">סיימת את כל השלבים.</p>
+            <button type="button" id="cp-new" class="cook-btn cook-btn-primary" data-i18n="cook.new">מתכון חדש</button>
+            <button type="button" id="cp-again" class="cook-btn" data-i18n="cook.again">בשל שוב מההתחלה</button>
         </div>
     </div>
 

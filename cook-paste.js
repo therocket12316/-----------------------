@@ -7,9 +7,15 @@
     var E = window.CookEngine;
     var KEY = 'cookPaste.v1';
     var $ = function (id) { return document.getElementById(id); };
+    // The page's words follow the site's language switch (i18n.js sets <html lang>).
+    // The recipe itself stays in whatever language it was pasted in.
+    var EN = document.documentElement.lang === 'en';
+    function L(he, en) { return EN ? en : he; }
+    function isHe(t) { return /[\u0590-\u05FF]/.test(t || ''); }
+    function stepOf(n, total) { return L('שלב ' + n + ' מתוך ' + total, 'Step ' + n + ' of ' + total); }
 
-    var SAMPLE_TITLE = 'פסטה שמנת ופטריות';
-    var SAMPLE = [
+    var SAMPLE_TITLE_HE = 'פסטה שמנת ופטריות';
+    var SAMPLE_HE = [
         'מצרכים:',
         '- 250 גרם פסטה פנה',
         '- 1 בצל קצוץ דק',
@@ -27,6 +33,26 @@
         '4. מוסיפים את השמנת ומבשלים על אש נמוכה 3 דקות (לא להרתיח חזק).',
         '5. מוסיפים את הפסטה ומי הפסטה, מערבבים ומתבלים במלח ופלפל.',
         'בתאבון'
+    ].join('\n');
+    var SAMPLE_TITLE_EN = 'Creamy mushroom pasta';
+    var SAMPLE_EN = [
+        'Ingredients:',
+        '- 250 g penne pasta',
+        '- 1 onion, finely chopped',
+        '- 3 garlic cloves, crushed',
+        '- 250 g mushrooms, sliced',
+        '- 2 tbsp olive oil',
+        '- 1 cup heavy cream (250 ml)',
+        '- 1/2 cup pasta water',
+        '- Salt and pepper to taste',
+        '',
+        'Instructions:',
+        '1. Bring a large pot of salted water to a boil and cook the pasta for 8-10 minutes. Save half a cup of the cooking water and drain.',
+        '2. Heat the olive oil in a pan, add the onion and fry until it turns translucent.',
+        '3. Add the garlic and fry for a minute, then add the mushrooms and fry until golden.',
+        '4. Add the cream and cook over low heat for 3 minutes (don\'t let it boil hard).',
+        '5. Add the pasta and the pasta water, stir and season with salt and pepper.',
+        'Enjoy!'
     ].join('\n');
 
     // ---------- state ----------
@@ -60,7 +86,7 @@
         if (cur && cur.started && cur.steps && cur.steps.length) {
             resume.hidden = false;
             $('cp-resume-title').textContent = cur.title;
-            $('cp-resume-step').textContent = 'שלב ' + (cur.index + 1) + ' מתוך ' + cur.steps.length;
+            $('cp-resume-step').textContent = stepOf(cur.index + 1, cur.steps.length);
         } else resume.hidden = true;
 
         var list = $('cp-recent');
@@ -74,7 +100,7 @@
             b.className = 'cp-recent-btn';
             b.textContent = r.title;
             var small = document.createElement('span');
-            small.textContent = r.steps.length + ' שלבים';
+            small.textContent = r.steps.length + L(' שלבים', ' steps');
             b.appendChild(small);
             b.addEventListener('click', function () {
                 state.current = JSON.parse(JSON.stringify(r));
@@ -87,8 +113,8 @@
     }
 
     $('cp-sample').addEventListener('click', function () {
-        $('cp-title').value = SAMPLE_TITLE;
-        $('cp-text').value = SAMPLE;
+        $('cp-title').value = L(SAMPLE_TITLE_HE, SAMPLE_TITLE_EN);
+        $('cp-text').value = L(SAMPLE_HE, SAMPLE_EN);
         $('cp-text').focus();
     });
 
@@ -97,12 +123,12 @@
         var text = $('cp-text').value;
         var err = $('cp-error');
         if (text.replace(/\s/g, '').length < 20) {
-            err.textContent = 'נראה שהמתכון קצר מדי. הדבק את המצרכים ואת שלבי ההכנה.';
+            err.textContent = L('נראה שהמתכון קצר מדי. הדבק את המצרכים ואת שלבי ההכנה.', 'The recipe looks too short. Paste the ingredients and the steps.');
             err.hidden = false; $('cp-text').focus(); return;
         }
         var r = E.parseRecipe(text, $('cp-title').value);
         if (!r.steps.length) {
-            err.textContent = 'לא מצאתי שלבי הכנה. נסה להוסיף שורה "הכנה:" לפני השלבים.';
+            err.textContent = L('לא מצאתי שלבי הכנה. נסה להוסיף שורה "הכנה:" לפני השלבים.', 'I couldn\'t find any steps. Try adding a line that says "Instructions:" before them.');
             err.hidden = false; return;
         }
         err.hidden = true;
@@ -126,11 +152,11 @@
     function renderEdit() {
         var cur = state.current;
         $('cp-edit-h').textContent = cur.title;
-        $('cp-edit-sub').textContent = cur.steps.length + ' שלבים קטנים. אפשר לתקן טקסט או למחוק שלב לפני שמתחילים.';
+        $('cp-edit-sub').textContent = cur.steps.length + L(' שלבים קטנים. אפשר לתקן טקסט או למחוק שלב לפני שמתחילים.', ' small steps. You can fix the text or delete a step before you start.');
         var unused = $('cp-unused');
         if (cur.unused && cur.unused.length) {
             unused.hidden = false;
-            unused.textContent = 'לא מצאתי שלב שמשתמש ב: ' + cur.unused.join(', ') + '. אם צריך, הוסף אותם לשלב המתאים.';
+            unused.textContent = L('לא מצאתי שלב שמשתמש ב: ', 'No step uses: ') + cur.unused.join(', ') + L('. אם צריך, הוסף אותם לשלב המתאים.', '. If you need them, add them to the right step.');
         } else unused.hidden = true;
 
         var ol = $('cp-steps');
@@ -156,14 +182,14 @@
             if (s.take && s.take.length) {
                 var take = document.createElement('p');
                 take.className = 'cp-step-take';
-                take.textContent = 'קח: ' + s.take.join(' · ');
+                take.textContent = L('קח: ', 'Take: ') + s.take.join(' · ');
                 body.appendChild(take);
             }
             var ta = document.createElement('textarea');
             ta.className = 'cp-input cp-step-text';
             ta.rows = 1;
             ta.value = s.text;
-            ta.setAttribute('aria-label', 'טקסט של שלב ' + (i + 1));
+            ta.setAttribute('aria-label', L('טקסט של שלב ', 'Text of step ') + (i + 1));
             ta.addEventListener('input', function () {
                 s.text = ta.value;
                 s.timer = E.findTimer(ta.value) || null;
@@ -179,18 +205,18 @@
             if (s.warn) {
                 var w = document.createElement('p');
                 w.className = 'cp-step-warn';
-                w.textContent = 'זהירות: ' + s.warn;
+                w.textContent = L('זהירות: ', 'Careful: ') + s.warn;
                 body.appendChild(w);
             }
             var del = document.createElement('button');
             del.type = 'button';
             del.className = 'cp-step-del';
-            del.textContent = 'מחק שלב';
-            del.setAttribute('aria-label', 'מחק את שלב ' + (i + 1));
+            del.textContent = L('מחק שלב', 'Delete step');
+            del.setAttribute('aria-label', L('מחק את שלב ', 'Delete step ') + (i + 1));
             del.addEventListener('click', function () {
                 cur.steps.splice(i, 1);
                 save(); renderEdit();
-                toast('השלב נמחק');
+                toast(L('השלב נמחק', 'Step deleted'));
             });
             body.appendChild(del);
             li.appendChild(body);
@@ -240,6 +266,10 @@
         if (!cur || !cur.steps.length) return;
         cur.started = true;
         save();
+        // Steps read in the recipe's own language and direction.
+        var heRecipe = isHe(cur.steps.map(function (x) { return x.text; }).join(' '));
+        screens.cook.dir = heRecipe ? 'rtl' : 'ltr';
+        screens.cook.lang = heRecipe ? 'he' : 'en';
         show('cook');
         $('cp-auto').checked = !!cur.auto;
         keepScreenOn();
@@ -251,7 +281,7 @@
         var cur = state.current;
         var s = cur.steps[cur.index];
         var total = cur.steps.length;
-        $('cp-count').textContent = 'שלב ' + (cur.index + 1) + ' מתוך ' + total;
+        $('cp-count').textContent = stepOf(cur.index + 1, total);
         $('cp-bar').style.width = ((cur.index + 1) / total * 100) + '%';
         setText('cp-section', s.section);
         var take = $('cp-take');
@@ -264,19 +294,19 @@
         $('cp-text-big').textContent = s.text;
         $('cp-text-big').classList.toggle('cp-text-long', s.text.length > 110);
         setText('cp-done', s.done ? '✓ ' + s.done : '');
-        setText('cp-warn', s.warn ? 'זהירות: ' + s.warn : '');
-        setText('cp-tip', s.tip ? 'טיפ: ' + s.tip : '');
+        setText('cp-warn', s.warn ? L('זהירות: ', 'Careful: ') + s.warn : '');
+        setText('cp-tip', s.tip ? L('טיפ: ', 'Tip: ') + s.tip : '');
 
         var tb = $('cp-timer-btn');
         var running = s.timer && cur.timers.filter(function (t) { return t.step === cur.index && !t.done; })[0];
         if (s.timer && !running) {
             tb.hidden = false;
-            tb.textContent = '⏱ הפעל טיימר ' + E.formatTime(s.timer.seconds);
+            tb.textContent = L('⏱ הפעל טיימר ', '⏱ Start a timer: ') + E.formatTime(s.timer.seconds);
         } else tb.hidden = true;
 
         var next = cur.steps[cur.index + 1];
-        $('cp-next-up').textContent = next ? 'הבא בתור: ' + shorten(next.text, 60) : 'זה השלב האחרון';
-        $('cp-next').textContent = next ? 'סיימתי, הבא' : 'סיימתי! בתאבון';
+        $('cp-next-up').textContent = next ? L('הבא בתור: ', 'Up next: ') + shorten(next.text, 60) : L('זה השלב האחרון', 'This is the last step');
+        $('cp-next').textContent = next ? L('סיימתי, הבא', 'Done, next') : L('סיימתי! בתאבון', 'Done! Enjoy');
         $('cp-prev').disabled = cur.index === 0;
         renderTimers();
         if (speakIt && cur.auto) speakStep();
@@ -340,7 +370,7 @@
         save();
         unlockAudio();
         renderCook(false);
-        if (s.timer.background) toast('הטיימר רץ ברקע. אפשר להמשיך לשלב הבא.');
+        if (s.timer.background) toast(L('הטיימר רץ ברקע. אפשר להמשיך לשלב הבא.', 'The timer keeps running in the background. You can go on to the next step.'));
     });
 
     function timeLeft(t) { return t.paused ? t.left : Math.max(0, Math.round((t.endAt - Date.now()) / 1000)); }
@@ -359,14 +389,14 @@
             lab.textContent = t.label;
             var time = document.createElement('span');
             time.className = 'cp-timer-time';
-            time.textContent = t.done ? 'נגמר!' : E.formatTime(timeLeft(t));
+            time.textContent = t.done ? L('נגמר!', 'Time\'s up!') : E.formatTime(timeLeft(t));
             chip.appendChild(time);
             chip.appendChild(lab);
             if (!t.done) {
                 var pause = document.createElement('button');
                 pause.type = 'button';
                 pause.className = 'cp-timer-btn-sm';
-                pause.textContent = t.paused ? 'המשך' : 'השהה';
+                pause.textContent = t.paused ? L('המשך', 'Resume') : L('השהה', 'Pause');
                 pause.addEventListener('click', function () {
                     if (t.paused) { t.endAt = Date.now() + t.left * 1000; t.paused = false; }
                     else { t.left = timeLeft(t); t.paused = true; }
@@ -377,7 +407,7 @@
             var x = document.createElement('button');
             x.type = 'button';
             x.className = 'cp-timer-btn-sm';
-            x.textContent = t.done ? 'סגור' : 'בטל';
+            x.textContent = t.done ? L('סגור', 'Close') : L('בטל', 'Cancel');
             x.addEventListener('click', function () {
                 cur.timers = cur.timers.filter(function (o) { return o !== t; });
                 save(); renderCook(false);
@@ -419,8 +449,8 @@
     function alarm(t) {
         beep(0); beep(0.5); beep(1);
         if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
-        toast('הטיימר נגמר: ' + t.label);
-        say('הטיימר נגמר. ' + t.label);
+        toast(L('הטיימר נגמר: ', 'Timer done: ') + t.label);
+        say(L('הטיימר נגמר. ', 'Timer done. ') + t.label);
     }
 
     var heVoice = null;
@@ -436,8 +466,10 @@
     function say(text) {
         if (!('speechSynthesis' in window)) return false;
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'he-IL';
-        if (heVoice) u.voice = heVoice;
+        if (isHe(text)) {
+            u.lang = 'he-IL';
+            if (heVoice) u.voice = heVoice;
+        } else u.lang = 'en-US';
         u.rate = 0.95;
         window.speechSynthesis.speak(u);
         return true;
@@ -447,13 +479,13 @@
         var s = state.current.steps[state.current.index];
         stopSpeaking();
         var parts = [];
-        if (s.take && s.take.length) parts.push('קח עכשיו: ' + s.take.join(', ') + '.');
+        if (s.take && s.take.length) parts.push(L('קח עכשיו: ', 'Take now: ') + s.take.join(', ') + '.');
         parts.push(s.text + '.');
         if (s.done) parts.push(s.done + '.');
-        if (s.warn) parts.push('זהירות: ' + s.warn);
+        if (s.warn) parts.push(L('זהירות: ', 'Careful: ') + s.warn);
         var ok = say(parts.join(' '));
-        if (!ok) toast('הדפדפן הזה לא יודע להקריא בקול.');
-        else if (!heVoice) toast('אם לא שומעים עברית, צריך להתקין קול עברי בהגדרות הטלפון.');
+        if (!ok) toast(L('הדפדפן הזה לא יודע להקריא בקול.', 'This browser can\'t read out loud.'));
+        else if (!heVoice && isHe(s.text)) toast(L('אם לא שומעים עברית, צריך להתקין קול עברי בהגדרות הטלפון.', 'If you can\'t hear Hebrew, add a Hebrew voice in your phone\'s settings.'));
     }
     $('cp-speak').addEventListener('click', function () { unlockAudio(); speakStep(); });
     $('cp-auto').addEventListener('change', function () {
