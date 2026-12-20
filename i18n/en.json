@@ -74,6 +74,8 @@
   "a11y.skip": "Skip to content",
   "recipe.aiImage": "Illustration image, created with AI",
   "nav.tips": "Tips",
+  "nav.cook": "Cook mode",
+  "nav.menu": "Menu",
   "recipe.cookMode": "Cook mode: one step at a time",
   "recipe.cookIngredients": "Ingredients",
   "recipe.cookExit": "Exit cook mode",
