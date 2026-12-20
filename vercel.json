@@ -364,6 +364,18 @@
       ],
       "destination": "/he/recipe/29-fettuccine-in-tomato-sauce-with-dark-chocolate.html",
       "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "30"
+        }
+      ],
+      "destination": "/he/recipe/30-homemade-torn-pasta-in-a-cream-lemon-white-wine-and-artichok.html",
+      "permanent": true
     }
   ],
   "headers": [

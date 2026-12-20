@@ -872,6 +872,39 @@ const recipeTranslations = {
             "Add the dark chocolate squares and the butter, and stir over low heat until they melt completely into the sauce (the chocolate cuts the acidity and adds depth, the butter adds creaminess). Taste and adjust the salt and pepper.",
             "Enjoy!!! (best served with parmesan)"
         ]
+    } },
+    30: { en: {
+        "title": "Homemade Torn Pasta in a Cream, Lemon, White Wine and Artichoke Sauce",
+        "description": "A delicate, tangy and creamy sauce that goes great with fish.",
+        "ingredients": [
+            "For the pasta:",
+            "300g fresh homemade torn pasta pieces",
+            "Salt for the cooking water",
+            "For the sauce:",
+            "200-250g artichoke hearts, cut into quarters (frozen and thawed, or canned and drained)",
+            "30g butter",
+            "1 tsp oil",
+            "3 garlic cloves, sliced",
+            "80ml white wine",
+            "250ml cooking cream",
+            "Zest of 1 lemon",
+            "1-2 tbsp lemon juice",
+            "2-3 green onion stalks, green part chopped",
+            "Salt",
+            "Coarsely ground black pepper"
+        ],
+        "instructions": [
+            "Dry the artichoke hearts well with paper towels (if they're canned, rinse off the liquid first, otherwise they taste too sour and are hard to sear).",
+            "Heat a wide pan with the oil and half the butter and sear the artichokes for 3-4 minutes, until golden at the edges. Take them out onto a plate.",
+            "Cook the torn pasta in well-salted boiling water for 2-3 minutes, until almost done. Save a cup of the cooking water (don't pour it out, it thickens the sauce and helps it cling to the pasta).",
+            "In the same pan, melt the rest of the butter over low heat and add the garlic for half a minute (just until fragrant, don't brown it or it'll turn bitter).",
+            "Add the white wine and scrape all the seared bits off the bottom of the pan. Reduce for about 2 minutes, until most of the alcohol smell is gone.",
+            "Add the cream and simmer gently for 3-4 minutes, until the sauce thickens a little. Return the artichokes to the pan.",
+            "Move the pasta straight from the pot into the sauce with a ladle of the cooking water and stir for about a minute, until the sauce coats all the pieces (if the sauce is too thick, add a little more cooking water, a bit at a time).",
+            "Take it off the heat and add the lemon zest, lemon juice, green onion, salt and black pepper (add the lemon only at the end and off the heat so the cream doesn't split, and start with one tablespoon because the artichokes are tangy too). Taste and adjust the salt and lemon.",
+            "This pasta goes really well with simple pan-fried tilapia, with salt, pepper and butter.",
+            "Enjoy!!!"
+        ]
     } }
 };
 
