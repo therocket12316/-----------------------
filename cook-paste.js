@@ -112,9 +112,20 @@
         });
     }
 
+    // Room for a full recipe, story and tips included (about 25 pages of text).
+    var MAX_CHARS = 60000;
+    // The box grows with the recipe, so a long paste is easy to read and fix.
+    function growBox() {
+        var box = $('cp-text');
+        box.style.height = 'auto';
+        box.style.height = Math.max(box.scrollHeight + 2, 0) + 'px';
+    }
+    $('cp-text').addEventListener('input', growBox);
+
     $('cp-sample').addEventListener('click', function () {
         $('cp-title').value = L(SAMPLE_TITLE_HE, SAMPLE_TITLE_EN);
         $('cp-text').value = L(SAMPLE_HE, SAMPLE_EN);
+        growBox();
         $('cp-text').focus();
     });
 
@@ -124,6 +135,10 @@
         var err = $('cp-error');
         if (text.replace(/\s/g, '').length < 20) {
             err.textContent = L('נראה שהמתכון קצר מדי. הדבק את המצרכים ואת שלבי ההכנה.', 'The recipe looks too short. Paste the ingredients and the steps.');
+            err.hidden = false; $('cp-text').focus(); return;
+        }
+        if (text.length > MAX_CHARS) {
+            err.textContent = L('המתכון ארוך מאוד (יותר מ־60,000 תווים). הדבק רק את המצרכים ואת שלבי ההכנה.', 'This recipe is very long (over 60,000 characters). Paste just the ingredients and the steps.');
             err.hidden = false; $('cp-text').focus(); return;
         }
         var r = E.parseRecipe(text, $('cp-title').value);

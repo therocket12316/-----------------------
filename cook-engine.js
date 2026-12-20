@@ -67,6 +67,9 @@
     function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     var HEB = /[\u0590-\u05FF]/;
     var BULLET = /^\s*(?:[-*•·▪●◦–—]+|\d{1,2}\s*[.)](?=\s)|[א-ת]\s*[.)](?=\s))\s*/;
+    // Emoji and pictures people put in front of lines ("🛒 מצרכים:", "▪️ 2 ביצים").
+    var PICT = /[\u2190-\u21FF\u2300-\u27BF\u2B00-\u2BFF\u25A0-\u25FF\uFE0F\u200D\u20E3]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]/g;
+    function stripPict(s) { return String(s).replace(PICT, ' ').replace(/\s+/g, ' ').trim(); }
     var FRACTIONS = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
     var NUM_WORDS = { 'חצי': 0.5, 'רבע': 0.25, 'שליש': 1 / 3, 'אחת': 1, 'אחד': 1, 'שתי': 2, 'שני': 2, 'שתיים': 2, 'שניים': 2, 'שלוש': 3, 'שלושה': 3, 'ארבע': 4, 'ארבעה': 4, 'חמש': 5, 'חמישה': 5, 'שש': 6, 'שישה': 6 };
     var UNITS = 'מיכלים|מיכל|גביעים|גביע|שקיות|שקית|בקבוקים|בקבוק|צנצנת|כוסות|כוס|כפות|כף|כפיות|כפית|גרם|גר\'|ג\'|ק"ג|קג|קילו|מ"ל|מל|ליטרים|ליטר|יחידות|יחידה|שיני|שן|קורט|חופן|חופנים|חבילות|חבילה|פחיות|פחית|קופסאות|קופסה|קופסת|צרורות|צרור|ענפי|ענף|פרוסות|פרוסה|ראשי|ראש|קוביות|קוביה|cups?|tbsp|tsp|tablespoons?|teaspoons?|grams?|g|kg|ml|liters?|l|pinch|cloves?';
@@ -349,12 +352,23 @@
         var ing = [], steps = [], tips = [], title = '';
         var mode = null, sawHeader = false;
         var section = '';
+        // A story or intro before the first header is not a cooking step.
+        function parkIntro() {
+            if (sawHeaderBefore) return;
+            sawHeaderBefore = true;
+            steps = steps.filter(function (st) { if (st.pre) { tips.push(st.line); return false; } return true; });
+        }
+        var sawHeaderBefore = false;
         lines.forEach(function (rawLine, idx) {
             var line = clean(rawLine);
             if (!line || SIGN_OFF.test(line)) return;
+            var hadPict = /^\s*(?:[\u25A0-\u25FF\u2022\u2705\u2714\u2611]|\uD83D[\uDD38-\uDD39\uDC49])/.test(line); // ▪️ • ✅ ✔ 🔸 👉 used as bullets
+            line = stripPict(line);
+            if (!line) return;
             var bare = line.replace(BULLET, '').replace(/[*_#]/g, '').trim();
-            if (HEADER_ING.test(bare)) { mode = 'ing'; sawHeader = true; section = ''; return; }
-            if (HEADER_STEPS.test(bare)) { mode = 'steps'; sawHeader = true; section = ''; return; }
+            if (!bare || SIGN_OFF.test(bare)) return;
+            if (HEADER_ING.test(bare)) { mode = 'ing'; sawHeader = true; section = ''; parkIntro(); return; }
+            if (HEADER_STEPS.test(bare)) { mode = 'steps'; sawHeader = true; section = ''; parkIntro(); return; }
             if (HEADER_OTHER.test(bare)) { mode = 'tips'; sawHeader = true; return; }
             var isSub = /:$/.test(bare) && bare.length <= 32 && !/\d/.test(bare);
             if (isSub) {
@@ -367,10 +381,10 @@
             if (mode === 'tips') { tips.push(bare); return; }
             // No header yet: guess.
             var looksIng = bare.length <= 60 && !hasVerbStart(bare) &&
-                (LEAD_QTY_RE.test(bare) && /^(?:\d|[½¼¾⅓⅔]|חצי|רבע|שליש|אחת|אחד|שתי|שני|שלוש|ארבע|חמש)/.test(bare) || BULLET.test(line) && bare.split(' ').length <= 6);
+                (LEAD_QTY_RE.test(bare) && /^(?:\d|[½¼¾⅓⅔]|חצי|רבע|שליש|אחת|אחד|שתי|שני|שלוש|ארבע|חמש)/.test(bare) || (BULLET.test(line) || hadPict) && bare.split(' ').length <= 6);
             if (!title && idx < 3 && !looksIng && bare.length <= 50 && !hasVerbStart(bare) && !/[.!?]$/.test(bare)) { title = bare; return; }
             if (looksIng) ing.push({ line: bare, section: section });
-            else if (bare.length > 0) steps.push({ line: bare, section: section });
+            else if (bare.length > 0) steps.push({ line: bare, section: section, pre: true });
         });
         return { ing: ing, steps: steps, tips: tips, title: title, sawHeader: sawHeader };
     }
@@ -379,7 +393,11 @@
         var lines = String(text || '').replace(/\r/g, '').split('\n');
         // A recipe pasted as one long paragraph: break it on numbered steps.
         if (lines.length <= 2 && String(text).length > 160) {
-            lines = String(text).replace(/\s(?=\d{1,2}[.)]\s)/g, '\n').split('\n');
+            lines = String(text)
+                .replace(/\s*((?:מצרכים|המצרכים|מרכיבים|אופן ההכנה|אופן הכנה|דרך ההכנה|ההכנה|הכנה|הוראות|טיפים|ingredients|instructions|method|directions|preparation|tips)\s*:)/gi, '\n$1\n')
+                .replace(/\s(?=[▪•●◦]\uFE0F?\s)/g, '\n')
+                .replace(/\s(?=\d{1,2}[.)]\s)/g, '\n')
+                .split('\n');
         }
         var c = classify(lines);
         var ingredients = c.ing.filter(function (x) { return x.line; }).map(function (x) {
