@@ -395,3 +395,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!pageId) updateStructuredData();
     document.addEventListener('i18n:ready', render);
 });
+
+// Cook buddy: a small chef animation that pops up on recipe pages (cook-buddy.js).
+(function () {
+    var s = document.createElement('script');
+    s.src = '/cook-buddy.js';
+    s.defer = true;
+    document.head.appendChild(s);
+})();

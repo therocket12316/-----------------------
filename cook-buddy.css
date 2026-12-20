@@ -1,0 +1,208 @@
+/* Cook buddy (see cook-buddy.js): a small dough chef floating over the
+   bottom corner of recipe pages. No background, fixed position, so the
+   page never moves under it. All motion is transform/opacity only. */
+.cb {
+    position: fixed;
+    left: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 890; /* under the shopping-list button, panel and cooking mode */
+    width: 136px;
+    height: 120px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    transform-origin: 35% 100%;
+    animation: cb-in .55s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.cb.cb-out { animation: cb-out .45s ease-in both; pointer-events: none; }
+.cb svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@media (min-width: 700px) {
+    .cb { left: 20px; bottom: 20px; width: 158px; height: 140px; }
+}
+@keyframes cb-in {
+    from { opacity: 0; transform: translateY(28px) scale(.55); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes cb-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(18px) scale(.7); }
+}
+
+/* Palette: the site's sage green, plus warm dough tones */
+.cb .cb-body, .cb .cb-limb { fill: #f8e7cb; stroke: #f8e7cb; }
+.cb .cb-body { stroke: #d6b583; stroke-width: 2.2; }
+.cb .cb-limb-o, .cb .cb-limb { stroke-linecap: round; fill: none; }
+.cb .cb-limb-o { stroke: #d6b583; stroke-width: 12.5; }
+.cb .cb-limb { stroke-width: 8; }
+.cb .cb-hat circle, .cb .cb-hat rect { fill: #fff; stroke: #c9dbd3; stroke-width: 2; }
+.cb .cb-band { fill: #74a18e; }
+.cb .cb-ink { fill: #3a3f3d; }
+.cb .cb-shine { fill: #fff; }
+.cb .cb-cheek { fill: #f4a9a0; opacity: .75; }
+.cb .cb-line { fill: none; stroke: #3a3f3d; stroke-width: 2.2; stroke-linecap: round; }
+.cb .cb-shadow { fill: #5d8272; opacity: .16; }
+.cb .cb-sage { fill: #74a18e; }
+.cb .cb-sage-d { fill: #5d8272; }
+.cb .cb-dark { fill: #4d5a55; }
+.cb .cb-white { fill: #fff; stroke: #c9dbd3; stroke-width: 2; }
+.cb .cb-wood { fill: #e8c99a; stroke: #c9a36b; stroke-width: 1.6; }
+.cb .cb-carrot { fill: #f29b4e; stroke: #dd7f2f; stroke-width: 1.2; }
+.cb .cb-blade { fill: #e6ecea; stroke: #a7b8b1; stroke-width: 1.4; }
+.cb .cb-steel { stroke: #8fa39b; stroke-width: 3; stroke-linecap: round; }
+.cb .cb-whisk { fill: none; stroke: #8fa39b; stroke-width: 2; }
+.cb .cb-spoon { stroke: #c9a36b; stroke-width: 4; stroke-linecap: round; }
+.cb .cb-spoon-b { fill: #e8c99a; stroke: #c9a36b; stroke-width: 1.6; }
+.cb .cb-cake { fill: #ecbd72; stroke: #d29a46; stroke-width: 1.6; }
+.cb .cb-dough-f { fill: #f8e7cb; stroke: #d6b583; stroke-width: 1.8; }
+.cb .cb-frost { fill: #fde4df; stroke: #f0b4aa; stroke-width: 1.8; }
+.cb .cb-cherry circle { fill: #e0565b; }
+.cb .cb-stem { fill: none; stroke: #5d8272; stroke-width: 2; stroke-linecap: round; }
+.cb .cb-stripe { fill: none; stroke: #5d8272; stroke-width: 1.6; }
+.cb .cb-steam path { fill: none; stroke: #b9cec5; stroke-width: 3; stroke-linecap: round; }
+.cb .cb-hearts path { fill: #f08f8a; }
+.cb .cb-sparks path { fill: #f2c14e; }
+.cb .cb-grains circle { fill: #6d5a45; }
+.cb .cb-drops circle { fill: #ecd6b0; }
+.cb .cb-flour circle { fill: #fff; stroke: #e4ebe8; stroke-width: 1; }
+
+/* Every moving part turns around a point given in the drawing's own units */
+.cb svg * { transform-box: view-box; }
+
+/* Always on: soft bounce and blinking */
+.cb .cb-bob { transform-origin: 58px 136px; animation: cb-bob 1.1s ease-in-out infinite; }
+.cb .cb-eyes { transform-origin: 58px 102px; animation: cb-blink 3.2s infinite; }
+@keyframes cb-bob { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .96); } }
+@keyframes cb-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+
+/* Stir */
+.cb .cb-m-stir { animation: cb-stir .9s linear infinite; }
+@keyframes cb-stir {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(5px, 2px); }
+    50% { transform: translate(0, 3.5px); }
+    75% { transform: translate(-5px, 2px); }
+}
+.cb .cb-steam path { opacity: 0; animation: cb-steam 1.6s ease-out infinite; }
+.cb .cb-steam path:nth-child(2) { animation-delay: .5s; }
+.cb .cb-steam path:nth-child(3) { animation-delay: 1s; }
+@keyframes cb-steam {
+    0% { opacity: 0; transform: translateY(6px); }
+    35% { opacity: .9; }
+    100% { opacity: 0; transform: translateY(-14px); }
+}
+
+/* Flip */
+.cb .cb-m-flip { transform-origin: 96px 122px; animation: cb-flick 1.6s ease-in-out infinite; }
+@keyframes cb-flick {
+    0%, 30%, 100% { transform: rotate(0); }
+    8% { transform: rotate(-9deg); }
+    70% { transform: rotate(2deg); }
+}
+.cb .cb-pancake { transform-origin: 127px 116px; animation: cb-pancake 1.6s cubic-bezier(.3, .6, .4, 1) infinite; }
+@keyframes cb-pancake {
+    0%, 6% { transform: translateY(0) rotate(0); }
+    40% { transform: translateY(-44px) rotate(180deg); }
+    72%, 100% { transform: translateY(0) rotate(360deg); }
+}
+
+/* Chop */
+.cb .cb-m-chop { animation: cb-chop .55s ease-in infinite; }
+@keyframes cb-chop {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(-11px); }
+    80% { transform: translateY(1px); }
+}
+.cb .cb-coins circle { opacity: 0; transform-origin: 116px 126px; animation: cb-coin 1.65s ease-out infinite; }
+.cb .cb-coins circle:nth-child(2) { animation-delay: .55s; }
+.cb .cb-coins circle:nth-child(3) { animation-delay: 1.1s; }
+@keyframes cb-coin {
+    0% { opacity: 0; transform: translate(0, 0) scale(.4); }
+    12% { opacity: 1; transform: translate(-6px, -7px) scale(1); }
+    40% { opacity: 1; transform: translate(-12px, 0) scale(1); }
+    85% { opacity: 1; transform: translate(-12px, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-12px, 0) scale(1); }
+}
+
+/* Taste */
+.cb .cb-m-taste { transform-origin: 96px 130px; animation: cb-nom .8s ease-in-out infinite; }
+@keyframes cb-nom { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg) translateY(1.5px); } }
+.cb .cb-hearts path { opacity: 0; animation: cb-heart 1.8s ease-out infinite; }
+.cb .cb-hearts path:nth-child(2) { animation-delay: .6s; }
+.cb .cb-hearts path:nth-child(3) { animation-delay: 1.2s; }
+@keyframes cb-heart {
+    0% { opacity: 0; transform: translateY(8px); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-16px); }
+}
+
+/* Sprinkle */
+.cb .cb-m-shake { transform-origin: 117px 86px; animation: cb-shake .45s ease-in-out infinite; }
+@keyframes cb-shake {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    30% { transform: translateY(-5px) rotate(-10deg); }
+    65% { transform: translateY(1px) rotate(8deg); }
+}
+.cb .cb-grains circle { opacity: 0; animation: cb-fall .9s ease-in infinite; }
+.cb .cb-grains circle:nth-child(2) { animation-delay: .22s; }
+.cb .cb-grains circle:nth-child(3) { animation-delay: .45s; }
+.cb .cb-grains circle:nth-child(4) { animation-delay: .67s; }
+@keyframes cb-fall {
+    0% { opacity: 0; transform: translate(0, 0); }
+    15% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { opacity: 0; transform: translate(4px, 18px); }
+}
+
+/* Whisk */
+.cb .cb-m-whisk { transform-origin: 110px 94px; animation: cb-whisk .36s ease-in-out infinite alternate; }
+@keyframes cb-whisk { from { transform: translateX(-5px) rotate(-6deg); } to { transform: translateX(5px) rotate(6deg); } }
+.cb .cb-drops circle { opacity: 0; animation: cb-drop 1.2s ease-out infinite; }
+.cb .cb-drops circle:nth-child(2) { animation-delay: .4s; }
+.cb .cb-drops circle:nth-child(3) { animation-delay: .8s; }
+@keyframes cb-drop {
+    0% { opacity: 0; transform: translateY(4px); }
+    30% { opacity: 1; transform: translateY(-9px); }
+    100% { opacity: 0; transform: translateY(2px); }
+}
+
+/* Roll dough */
+.cb .cb-m-roll { animation: cb-roll 1s ease-in-out infinite alternate; }
+@keyframes cb-roll { from { transform: translateX(-7px); } to { transform: translateX(8px); } }
+.cb .cb-dough { transform-origin: 127px 133px; animation: cb-dough 2s ease-in-out infinite; }
+@keyframes cb-dough { 0%, 100% { transform: scaleX(.82); } 50% { transform: scaleX(1.06); } }
+.cb .cb-flour circle { opacity: 0; animation: cb-puff 1s ease-out infinite; }
+.cb .cb-flour circle:nth-child(2) { animation-delay: 1s; }
+@keyframes cb-puff {
+    0% { opacity: 0; transform: translateY(0); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Bake: the cupcake rises, a cherry lands, the chef cheers */
+.cb .cb-rise { transform-origin: 129px 120px; animation: cb-rise 1.3s cubic-bezier(.34, 1.4, .64, 1) .3s both; }
+@keyframes cb-rise { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
+.cb .cb-cherry { animation: cb-cherry .5s cubic-bezier(.34, 1.56, .64, 1) 1.5s both; }
+@keyframes cb-cherry { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+.cb .cb-sparks path { opacity: 0; animation: cb-spark 1.2s ease-out 1.8s infinite; }
+.cb .cb-sparks path:nth-child(2) { animation-delay: 2.1s; }
+.cb .cb-sparks path:nth-child(3) { animation-delay: 2.4s; }
+@keyframes cb-spark {
+    0% { opacity: 0; transform: scale(.4); }
+    40% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.6); }
+}
+.cb .cb-sparks path:nth-child(1) { transform-origin: 108px 91px; }
+.cb .cb-sparks path:nth-child(2) { transform-origin: 150px 97.5px; }
+.cb .cb-sparks path:nth-child(3) { transform-origin: 140px 75px; }
+.cb .cb-m-cheer-r { transform-origin: 84px 100px; animation: cb-cheer-r .5s ease-in-out 1.6s infinite alternate; }
+.cb .cb-m-cheer-l { transform-origin: 34px 100px; animation: cb-cheer-l .5s ease-in-out 1.6s infinite alternate; }
+@keyframes cb-cheer-r { from { transform: rotate(0); } to { transform: rotate(-14deg); } }
+@keyframes cb-cheer-l { from { transform: rotate(0); } to { transform: rotate(14deg); } }
+
+/* Less motion asked for: the chef just appears and goes, no moving parts */
+@media (prefers-reduced-motion: reduce) {
+    .cb, .cb.cb-out, .cb svg * { animation: none !important; }
+    .cb .cb-steam path, .cb .cb-hearts path, .cb .cb-sparks path { opacity: .9; }
+    .cb .cb-cherry, .cb .cb-rise { opacity: 1; transform: none; }
+}
