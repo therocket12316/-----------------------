@@ -215,6 +215,7 @@
         out.en = true;
         out.phrase = out.short.toLowerCase();
         out.words = out.phrase.split(/[^a-z'-]+/).filter(function (w) { return w && !EN_STOP.test(w); });
+        if (!out.words.length) out.words = out.phrase.split(/[^a-z'-]+/).filter(function (w) { return w.length > 2 && !/^(?:cups?|tbsp|tsp|the|and|for)$/.test(w); }).slice(-1);
         // The last real word names the ingredient ("penne pasta" is pasta, "rice vinegar" is vinegar).
         out.head = out.words[out.words.length - 1] || '';
         out.lead = out.words.length > 1 ? out.words.slice(0, -1).join(' ') : '';
@@ -409,8 +410,28 @@
         var steps = [];
         var taken = {};
 
+        // "Mix with all the marinade ingredients": take the whole "for the marinade" group.
+        function sectionKey(sec) {
+            var w = clean(sec).replace(/[:.]/g, '').split(' ').pop() || '';
+            return w.replace(/^(?:ל|ה|לה)(?=[א-ת]{3})/, '').toLowerCase();
+        }
+        function takeSections(text, list) {
+            var done = {};
+            ingredients.forEach(function (ing, i) {
+                if (taken[i] || !ing.section) return;
+                var k = sectionKey(ing.section);
+                if (!k || k.length < 3) return;
+                // Only when the step says "all" of it: "כל מרכיבי המרינדה", "all the marinade ingredients".
+                if (done[k] === undefined) done[k] = HEB.test(k)
+                    ? new RegExp('(?:^|\\s)[וב]?כל\\s+(?:\\S+\\s+){0,2}[הלו]{0,2}' + escRe(k)).test(text)
+                    : new RegExp('\\ball\\s+(?:the\\s+)?(?:\\w+\\s+)?' + escRe(k), 'i').test(text);
+                if (done[k]) { taken[i] = true; list.push(clean((ing.amount ? ing.amount + ' ' : '') + ing.short)); }
+            });
+        }
+
         function takeFor(text) {
             var list = [];
+            takeSections(text, list);
             if (!HEB.test(text)) return takeForEn(text, list);
             ingredients.forEach(function (ing, i) {
                 if (taken[i]) return;
