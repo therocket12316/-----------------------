@@ -17,7 +17,18 @@
     animation: cb-in .6s cubic-bezier(.34, 1.56, .64, 1) both;
 }
 .cb.cb-out { animation: cb-out .7s cubic-bezier(.5, 0, .75, .3) both; pointer-events: none; }
-.cb svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 8px rgba(47, 74, 64, .18)); }
+.cb svg {
+    display: block; width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(0 8px 10px rgba(47, 74, 64, .22));
+    /* a gentle 3D turn left and right, like a little figure on a turntable */
+    transform: perspective(520px) rotateY(-11deg) rotateX(5deg);
+    animation: cb-turn3d 2.4s ease-in-out infinite alternate;
+    will-change: transform;
+}
+@keyframes cb-turn3d {
+    from { transform: perspective(520px) rotateY(-11deg) rotateX(5deg); }
+    to { transform: perspective(520px) rotateY(11deg) rotateX(3deg); }
+}
 @media (min-width: 700px) {
     .cb { width: 260px; height: 229px; }
 }
@@ -71,8 +82,13 @@
 .cb .cb-drops circle { fill: #ecd6b0; }
 .cb .cb-flour circle { fill: #fff; stroke: #e4ebe8; stroke-width: 1; }
 
-.cb .cb-gloss { fill: #fff; opacity: .6; }
-.cb .cb-shadow { fill: #3e5d51; opacity: .2; }
+.cb .cb-gloss { fill: #fff; opacity: .75; }
+.cb .cb-gloss2 { fill: #fff; opacity: .9; }
+.cb .cb-rim { fill: url(#cbg-rim); }
+.cb .cb-occl { fill: #a8743a; opacity: .2; }
+.cb .cb-gleam { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: .45; }
+.cb .cb-gleam-r { fill: #fff; opacity: .32; }
+.cb .cb-shadow { fill: #2f4a40; opacity: .24; }
 /* Parts of the extra moves */
 .cb .cb-pea { fill: url(#cbg-green); }
 .cb .cb-leafy { fill: url(#cbg-green); stroke: #4f8a39; stroke-width: 1; }
@@ -111,6 +127,13 @@
 
 /* Every moving part turns around a point given in the drawing's own units */
 .cb svg * { transform-box: view-box; }
+
+/* Depth: the ground shadow stretches as the chef squashes, and the props
+   drift a little against the turn, so they read as standing in front of him */
+.cb .cb-shadow { transform-box: fill-box; transform-origin: center; animation: cb-shadow 1.1s ease-in-out infinite; }
+@keyframes cb-shadow { 0%, 100% { transform: scale(1); opacity: .22; } 50% { transform: scale(1.1, 1.15); opacity: .3; } }
+.cb .cb-front { animation: cb-parallax 2.4s ease-in-out infinite alternate; }
+@keyframes cb-parallax { from { transform: translate(3px, 0); } to { transform: translate(-3px, 1px); } }
 
 /* Always on: soft bounce and blinking */
 .cb .cb-bob { transform-origin: 58px 136px; animation: cb-bob 1.1s ease-in-out infinite; }
@@ -336,7 +359,8 @@
 /* Less motion asked for (e.g. Android "remove animations" or battery saver):
    the chef still shows, standing still, and just fades in and out. */
 @media (prefers-reduced-motion: reduce) {
-    .cb svg * { animation: none !important; }
+    .cb svg, .cb svg * { animation: none !important; }
+    .cb svg { transform: none; }
     .cb { animation: cb-fade-in .6s ease-out both !important; }
     .cb.cb-out { animation: cb-fade-out .6s ease-in both !important; }
     .cb .cb-steam path, .cb .cb-hearts path, .cb .cb-sparks path { opacity: .9; }

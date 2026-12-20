@@ -20,6 +20,7 @@
     }
 
     var BOWL = '<path class="cb-sage" d="M100 120h52q-2 18-26 18t-26-18z"/>' +
+               '<path class="cb-gleam" d="M106 124q3 8 10 11"/>' +
                '<rect class="cb-sage-d" x="97" y="117" width="58" height="6" rx="3"/>';
 
     // Each move: back = drawn behind the body (the arm), front = in front of it.
@@ -29,6 +30,7 @@
             front:
                 '<g class="cb-steam"><path d="M114 100q-4-6 0-12t0-12"/><path d="M127 96q-4-6 0-12t0-12"/><path d="M140 100q-4-6 0-12t0-12"/></g>' +
                 '<rect class="cb-sage" x="100" y="114" width="52" height="24" rx="7"/>' +
+              '<rect class="cb-gleam-r" x="108" y="118" width="4" height="16" rx="2"/>' +
                 '<g class="cb-m-stir"><line class="cb-spoon" x1="101" y1="97" x2="128" y2="116"/></g>' +
                 '<rect class="cb-sage-d" x="96" y="109" width="60" height="8" rx="4"/>' +
                 '<rect class="cb-sage-d" x="154" y="118" width="7" height="5" rx="2.5"/>'
@@ -125,6 +127,7 @@
         return '<g style="--x:' + dx + 'px;--h:' + (-h) + 'px;animation-delay:' + d + 's">' + inner + '</g>';
     }
     var POT = '<rect class="cb-sage" x="100" y="114" width="52" height="24" rx="7"/>' +
+              '<rect class="cb-gleam-r" x="108" y="118" width="4" height="16" rx="2"/>' +
               '<rect class="cb-sage-d" x="96" y="109" width="60" height="8" rx="4"/>' +
               '<rect class="cb-sage-d" x="154" y="118" width="7" height="5" rx="2.5"/>';
     var PAN = '<rect class="cb-dark" x="148" y="121" width="16" height="5" rx="2.5"/>' +
@@ -257,6 +260,7 @@
             back: '<g class="cb-m-pour">' + arm(80, 100, 104, 84) + '</g>',
             front:
                 '<rect class="cb-sage" x="100" y="114" width="52" height="24" rx="7"/>' +
+              '<rect class="cb-gleam-r" x="108" y="118" width="4" height="16" rx="2"/>' +
                 '<line class="cb-stream" x1="121" y1="87" x2="123" y2="114"/>' +
                 '<rect class="cb-sage-d" x="96" y="109" width="60" height="8" rx="4"/>' +
                 '<g class="cb-m-pour"><path class="cb-jug" d="M102 74h16l2 4-2 2v12q0 4-4 4h-8q-4 0-4-4z"/>' +
@@ -338,12 +342,13 @@
             : arm(36, 108, 20, 120)) + '</g>';
         return '<svg xmlns="' + NS + '" viewBox="0 0 170 150" focusable="false" class="cb-scene cb-s-' + name + '">' +
             '<defs>' +
-                '<radialGradient id="cbg-body" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fffbf2"/><stop offset=".55" stop-color="#f8e5c6"/><stop offset="1" stop-color="#e6c592"/></radialGradient>' +
-                '<radialGradient id="cbg-hat" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f4f7f6"/><stop offset="1" stop-color="#d6e1dc"/></radialGradient>' +
-                '<linearGradient id="cbg-sage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#95bdab"/><stop offset=".5" stop-color="#74a18e"/><stop offset="1" stop-color="#557f6d"/></linearGradient>' +
-                '<linearGradient id="cbg-sage-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#759b8a"/><stop offset="1" stop-color="#4a6e5f"/></linearGradient>' +
-                '<linearGradient id="cbg-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#707d78"/><stop offset="1" stop-color="#353f3b"/></linearGradient>' +
-                '<linearGradient id="cbg-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dbb2"/><stop offset="1" stop-color="#d9b27a"/></linearGradient>' +
+                '<radialGradient id="cbg-body" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fffdf7"/><stop offset=".35" stop-color="#fbebd0"/><stop offset=".72" stop-color="#efcf9f"/><stop offset="1" stop-color="#cf9f62"/></radialGradient>' +
+                '<radialGradient id="cbg-rim" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#a8743a" stop-opacity="0"/><stop offset="1" stop-color="#a8743a" stop-opacity=".35"/></radialGradient>' +
+                '<radialGradient id="cbg-hat" cx=".32" cy=".28" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3f7f5"/><stop offset="1" stop-color="#bccdc5"/></radialGradient>' +
+                '<linearGradient id="cbg-sage" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f8b78"/><stop offset=".25" stop-color="#b3d4c5"/><stop offset=".5" stop-color="#7fab97"/><stop offset="1" stop-color="#3f6555"/></linearGradient>' +
+                '<linearGradient id="cbg-sage-d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4d7363"/><stop offset=".25" stop-color="#8fb5a4"/><stop offset=".55" stop-color="#5e8676"/><stop offset="1" stop-color="#36594b"/></linearGradient>' +
+                '<linearGradient id="cbg-dark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4541"/><stop offset=".3" stop-color="#8a9792"/><stop offset=".55" stop-color="#55625d"/><stop offset="1" stop-color="#262e2b"/></linearGradient>' +
+                '<linearGradient id="cbg-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe8c6"/><stop offset=".45" stop-color="#ebc993"/><stop offset="1" stop-color="#c49558"/></linearGradient>' +
                 '<radialGradient id="cbg-red" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a92"/><stop offset=".5" stop-color="#e2585c"/><stop offset="1" stop-color="#b23b41"/></radialGradient>' +
                 '<radialGradient id="cbg-orange" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc48a"/><stop offset=".5" stop-color="#f29b4e"/><stop offset="1" stop-color="#cf7428"/></radialGradient>' +
                 '<radialGradient id="cbg-gold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f9dca2"/><stop offset=".6" stop-color="#e5b46a"/><stop offset="1" stop-color="#c38a3e"/></radialGradient>' +
@@ -355,7 +360,10 @@
             '<g class="cb-bob">' +
                 leftArm + s.back +
                 '<ellipse class="cb-body" cx="58" cy="106" rx="34" ry="30"/>' +
-                '<ellipse class="cb-gloss" cx="43" cy="91" rx="10" ry="5.5" transform="rotate(-28 43 91)"/>' +
+                '<ellipse class="cb-rim" cx="58" cy="106" rx="34" ry="30"/>' +
+                '<ellipse class="cb-occl" cx="58" cy="81" rx="19" ry="3.5"/>' +
+                '<ellipse class="cb-gloss" cx="43" cy="92" rx="10" ry="5.5" transform="rotate(-28 43 92)"/>' +
+                '<circle class="cb-gloss2" cx="52" cy="88" r="2.2"/>' +
                 '<g class="cb-hat"><circle cx="46" cy="66" r="11"/><circle cx="58" cy="59" r="12.5"/><circle cx="70" cy="66" r="11"/>' +
                 '<rect x="42" y="68" width="32" height="12" rx="4"/></g>' +
                 '<rect class="cb-band" x="42" y="74" width="32" height="5" rx="2.5"/>' +
@@ -363,7 +371,7 @@
                 '<ellipse class="cb-cheek" cx="40" cy="111" rx="5.5" ry="3.2"/><ellipse class="cb-cheek" cx="76" cy="111" rx="5.5" ry="3.2"/>' +
                 '<path class="cb-line" d="M53 111q5 5 10 0"/>' +
             '</g>' +
-            s.front +
+            '<g class="cb-front">' + s.front + '</g>' +
             '</svg>';
     }
 
@@ -432,7 +440,7 @@
     function start() {
         var css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = '/cook-buddy.css?v=4';
+        css.href = '/cook-buddy.css?v=5';
         var started = false;
         function go() { if (started) return; started = true; setTimeout(function () { show(forced() || pickScene()); }, 300); }
         css.onload = go;
