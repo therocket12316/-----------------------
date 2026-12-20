@@ -67,7 +67,7 @@
             const items = g.items.filter((i) => !i.done).map((i) => `• ${i.text}`);
             return items.length ? `\n*${g.title}*\n${items.join('\n')}` : '';
         }).filter(Boolean).join('\n');
-        return `${head}\n${body}\n\nhttps://oriyastablekitchen.vercel.app`;
+        return `${head}\n${body}\n\nhttps://oriyastable.vercel.app`;
     }
 
     // ---------- UI ----------

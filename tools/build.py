@@ -20,7 +20,7 @@ import urllib.parse
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = 'https://oriyastablekitchen.vercel.app'
+SITE = 'https://oriyastable.vercel.app'
 TODAY = date.today().isoformat()
 
 # The brand in both languages, and every other way people may type it, so search engines
@@ -426,7 +426,7 @@ def build_redirects():
 <head>
     <meta charset="UTF-8">
     <meta name="robots" content="noindex">
-    <link rel="canonical" href="https://oriyastablekitchen.vercel.app/">
+    <link rel="canonical" href="https://oriyastable.vercel.app/">
     <meta http-equiv="refresh" content="0; url=/">
     <title>Oriya's Table</title>
     <script src="/redirect-home.js"></script>
@@ -444,7 +444,7 @@ def build_redirects():
         <p>The link may have changed. Go back to <a href="/">all the recipes</a> or read the <a href="/tips.html">cooking tips</a>.</p>
         </div>
         </div>''', "העמוד לא נמצא | Page not found – Oriya's Table", 'Page not found.', '404.html')
-    page = page.replace('<link rel="canonical" href="https://oriyastablekitchen.vercel.app/404.html">', '<meta name="robots" content="noindex">')
+    page = page.replace('<link rel="canonical" href="https://oriyastable.vercel.app/404.html">', '<meta name="robots" content="noindex">')
     write('404.html', page)
 
 

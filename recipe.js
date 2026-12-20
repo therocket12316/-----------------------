@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- Share ----------
-    const pageUrl = `https://oriyastablekitchen.vercel.app${recipePageUrl(recipe, siteLang())}`;
+    const pageUrl = `https://oriyastable.vercel.app${recipePageUrl(recipe, siteLang())}`;
     const shareWa = document.getElementById('share-wa');
     const shareMore = document.getElementById('share-more');
     const shareMoreLabel = document.getElementById('share-more-label');
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
             '@context': 'https://schema.org',
             '@type': 'Recipe',
             name: view.title,
-            image: [`https://oriyastablekitchen.vercel.app/${encodeURI(recipe.image || '')}`],
+            image: [`https://oriyastable.vercel.app/${encodeURI(recipe.image || '')}`],
             author: { '@type': 'Person', name: 'Oriya Peretz' },
             description: view.description || view.title,
             inLanguage: getRecipeLang(recipe),
