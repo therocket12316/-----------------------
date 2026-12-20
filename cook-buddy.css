@@ -34,33 +34,34 @@
 }
 
 /* Palette: the site's sage green, plus warm dough tones */
-.cb .cb-body, .cb .cb-limb { fill: #f8e7cb; stroke: #f8e7cb; }
+.cb .cb-body { fill: url(#cbg-body); }
+.cb .cb-limb { stroke: #f6e2c0; }
 .cb .cb-body { stroke: #d6b583; stroke-width: 2.2; }
 .cb .cb-limb-o, .cb .cb-limb { stroke-linecap: round; fill: none; }
 .cb .cb-limb-o { stroke: #d6b583; stroke-width: 12.5; }
 .cb .cb-limb { stroke-width: 8; }
-.cb .cb-hat circle, .cb .cb-hat rect { fill: #fff; stroke: #c9dbd3; stroke-width: 2; }
+.cb .cb-hat circle, .cb .cb-hat rect { fill: url(#cbg-hat); stroke: #c9dbd3; stroke-width: 2; }
 .cb .cb-band { fill: #74a18e; }
 .cb .cb-ink { fill: #3a3f3d; }
 .cb .cb-shine { fill: #fff; }
 .cb .cb-cheek { fill: #f4a9a0; opacity: .75; }
 .cb .cb-line { fill: none; stroke: #3a3f3d; stroke-width: 2.2; stroke-linecap: round; }
 .cb .cb-shadow { fill: #5d8272; opacity: .16; }
-.cb .cb-sage { fill: #74a18e; }
-.cb .cb-sage-d { fill: #5d8272; }
-.cb .cb-dark { fill: #4d5a55; }
-.cb .cb-white { fill: #fff; stroke: #c9dbd3; stroke-width: 2; }
-.cb .cb-wood { fill: #e8c99a; stroke: #c9a36b; stroke-width: 1.6; }
-.cb .cb-carrot { fill: #f29b4e; stroke: #dd7f2f; stroke-width: 1.2; }
+.cb .cb-sage { fill: url(#cbg-sage); }
+.cb .cb-sage-d { fill: url(#cbg-sage-d); }
+.cb .cb-dark { fill: url(#cbg-dark); }
+.cb .cb-white { fill: url(#cbg-white); stroke: #c9dbd3; stroke-width: 2; }
+.cb .cb-wood { fill: url(#cbg-wood); stroke: #c9a36b; stroke-width: 1.6; }
+.cb .cb-carrot { fill: url(#cbg-orange); stroke: #dd7f2f; stroke-width: 1.2; }
 .cb .cb-blade { fill: #e6ecea; stroke: #a7b8b1; stroke-width: 1.4; }
 .cb .cb-steel { stroke: #8fa39b; stroke-width: 3; stroke-linecap: round; }
 .cb .cb-whisk { fill: none; stroke: #8fa39b; stroke-width: 2; }
 .cb .cb-spoon { stroke: #c9a36b; stroke-width: 4; stroke-linecap: round; }
 .cb .cb-spoon-b { fill: #e8c99a; stroke: #c9a36b; stroke-width: 1.6; }
-.cb .cb-cake { fill: #ecbd72; stroke: #d29a46; stroke-width: 1.6; }
-.cb .cb-dough-f { fill: #f8e7cb; stroke: #d6b583; stroke-width: 1.8; }
+.cb .cb-cake { fill: url(#cbg-gold); stroke: #d29a46; stroke-width: 1.6; }
+.cb .cb-dough-f { fill: url(#cbg-body); stroke: #d6b583; stroke-width: 1.8; }
 .cb .cb-frost { fill: #fde4df; stroke: #f0b4aa; stroke-width: 1.8; }
-.cb .cb-cherry circle { fill: #e0565b; }
+.cb .cb-cherry circle { fill: url(#cbg-red); }
 .cb .cb-stem { fill: none; stroke: #5d8272; stroke-width: 2; stroke-linecap: round; }
 .cb .cb-stripe { fill: none; stroke: #5d8272; stroke-width: 1.6; }
 .cb .cb-steam path { fill: none; stroke: #b9cec5; stroke-width: 3; stroke-linecap: round; }
@@ -69,6 +70,44 @@
 .cb .cb-grains circle { fill: #6d5a45; }
 .cb .cb-drops circle { fill: #ecd6b0; }
 .cb .cb-flour circle { fill: #fff; stroke: #e4ebe8; stroke-width: 1; }
+
+.cb .cb-gloss { fill: #fff; opacity: .6; }
+.cb .cb-shadow { fill: #3e5d51; opacity: .2; }
+/* Parts of the extra moves */
+.cb .cb-pea { fill: url(#cbg-green); }
+.cb .cb-leafy { fill: url(#cbg-green); stroke: #4f8a39; stroke-width: 1; }
+.cb .cb-tomato { fill: url(#cbg-red); }
+.cb .cb-orange { fill: url(#cbg-orange); }
+.cb .cb-lemon { fill: url(#cbg-lemon); }
+.cb .cb-leaf { fill: none; stroke: #4f8a39; stroke-width: 2; stroke-linecap: round; }
+.cb .cb-sauce { fill: #e0765b; }
+.cb .cb-cheese { fill: #fff1b8; }
+.cb .cb-yolk { fill: #f6c445; stroke: #e0a520; stroke-width: 1; }
+.cb .cb-crack { fill: none; stroke: #b9c7c1; stroke-width: 1.4; stroke-linejoin: round; }
+.cb .cb-handle { fill: none; stroke: #c9dbd3; stroke-width: 3.5; }
+.cb .cb-cookie, .cb .cb-loaf { fill: url(#cbg-gold); stroke: #c38a3e; stroke-width: 1.2; }
+.cb .cb-chip { fill: #5e3f2b; }
+.cb .cb-mitt { fill: url(#cbg-red); }
+.cb .cb-star { fill: #f2c14e; }
+.cb .cb-heart { fill: #f08f8a; }
+.cb .cb-wisp { fill: none; stroke: #b9cec5; stroke-width: 3; stroke-linecap: round; }
+.cb .cb-ring { fill: none; stroke: #e0565b; stroke-width: 2.4; stroke-linecap: round; }
+.cb .cb-hand { stroke: #3a3f3d; stroke-width: 2; stroke-linecap: round; }
+.cb .cb-flame { fill: #f6a33b; stroke: #f2c14e; stroke-width: 1.5; }
+.cb .cb-meat { fill: #9b5a3c; stroke: #7a4128; stroke-width: 1; }
+.cb .cb-noodle { fill: none; stroke: #f0cf83; stroke-width: 3; stroke-linecap: round; }
+.cb .cb-stick { stroke: #c9a36b; stroke-width: 2.5; stroke-linecap: round; }
+.cb .cb-grain { fill: #4a3b2e; }
+.cb .cb-stream { stroke: #e0765b; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 5 4; opacity: 0; }
+.cb .cb-jug { fill: url(#cbg-white); stroke: #c9dbd3; stroke-width: 1.8; }
+.cb .cb-jug-t { stroke: #e0765b; stroke-width: 3; stroke-linecap: round; }
+.cb .cb-score { fill: none; stroke: #b77a33; stroke-width: 1.8; stroke-linecap: round; }
+.cb .cb-corn { fill: #fffaf0; stroke: #ecd59b; stroke-width: 1.2; }
+.cb .cb-dome { fill: url(#cbg-white); stroke: #b9c7c1; stroke-width: 1.8; }
+.cb .cb-cherry-c { fill: url(#cbg-red); }
+.cb .cb-mat { fill: #c8d6a2; stroke: #a9bb7c; stroke-width: 1; }
+.cb .cb-nori { fill: #2f4a3c; }
+.cb .cb-rice { fill: #fff; }
 
 /* Every moving part turns around a point given in the drawing's own units */
 .cb svg * { transform-box: view-box; }
@@ -203,6 +242,91 @@
 .cb .cb-m-cheer-l { transform-origin: 34px 100px; animation: cb-cheer-l .5s ease-in-out 1.6s infinite alternate; }
 @keyframes cb-cheer-r { from { transform: rotate(0); } to { transform: rotate(-14deg); } }
 @keyframes cb-cheer-l { from { transform: rotate(0); } to { transform: rotate(14deg); } }
+
+/* ---- Extra moves ---- */
+/* shared particles: rise and fade, twinkle, drop, pop up and land */
+.cb .cb-up > g { opacity: 0; animation: cb-steam 1.6s ease-out infinite; }
+.cb .cb-up > g:nth-child(2) { animation-delay: .5s; }
+.cb .cb-up > g:nth-child(3) { animation-delay: 1s; }
+.cb .cb-tw > g { opacity: 0; transform-box: fill-box; transform-origin: center; animation: cb-spark 1.2s ease-out infinite; }
+.cb .cb-tw > g:nth-child(2) { animation-delay: .4s; }
+.cb .cb-tw > g:nth-child(3) { animation-delay: .8s; }
+.cb .cb-tw > g:nth-child(4) { animation-delay: .2s; }
+.cb .cb-tw.cb-late > g { animation-delay: 1.6s; }
+.cb .cb-tw.cb-late > g:nth-child(2) { animation-delay: 1.9s; }
+.cb .cb-tw.cb-late > g:nth-child(3) { animation-delay: 2.2s; }
+.cb .cb-fall > g { opacity: 0; animation: cb-fall .9s ease-in infinite; }
+.cb .cb-fall > g:nth-child(2) { animation-delay: .22s; }
+.cb .cb-fall > g:nth-child(3) { animation-delay: .45s; }
+.cb .cb-fall > g:nth-child(4) { animation-delay: .67s; }
+.cb .cb-fall.cb-slow > g { animation-duration: 1.2s; animation-delay: .5s; }
+.cb .cb-pop > g { opacity: 0; animation: cb-pop 1.4s ease-out infinite; }
+@keyframes cb-pop {
+    0% { opacity: 0; transform: translate(0, 0); }
+    10% { opacity: 1; }
+    45% { transform: translate(var(--x), var(--h)); }
+    85% { opacity: 1; transform: translate(calc(var(--x) * 1.6), 0); }
+    100% { opacity: 0; transform: translate(calc(var(--x) * 1.6), 0); }
+}
+/* toss: veggies fly out of the wok */
+.cb .cb-toss > g { transform-box: fill-box; transform-origin: center; animation: cb-tossup 1.6s cubic-bezier(.3, .6, .4, 1) infinite; }
+.cb .cb-toss > g:nth-child(2) { animation-delay: .06s; }
+.cb .cb-toss > g:nth-child(3) { animation-delay: .12s; }
+@keyframes cb-tossup {
+    0%, 6% { transform: translateY(0) rotate(0); }
+    40% { transform: translateY(-40px) rotate(200deg); }
+    72%, 100% { transform: translateY(0) rotate(360deg); }
+}
+/* pizza: dough spins over the head */
+.cb .cb-pizza { transform-origin: 108px 64px; animation: cb-spin .45s ease-in-out infinite alternate; }
+@keyframes cb-spin { from { transform: scaleX(1) translateY(0); } to { transform: scaleX(.8) translateY(-4px) rotate(-5deg); } }
+/* egg: tilt to crack */
+.cb .cb-m-tilt { transform-origin: 108px 92px; animation: cb-tilt 1.2s ease-in-out infinite; }
+@keyframes cb-tilt { 0%, 100% { transform: rotate(0); } 40%, 60% { transform: rotate(28deg); } }
+/* cookies: show off the tray */
+.cb .cb-m-lift { animation: cb-lift 1.2s ease-in-out infinite; }
+@keyframes cb-lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+/* knead / bread: press and squash */
+.cb .cb-m-press { animation: cb-press .7s ease-in-out infinite alternate; }
+@keyframes cb-press { from { transform: translateY(0); } to { transform: translateY(7px); } }
+.cb .cb-squash { transform-box: fill-box; transform-origin: 50% 100%; animation: cb-squash .7s ease-in-out infinite alternate; }
+@keyframes cb-squash { from { transform: scale(1, 1); } to { transform: scale(1.1, .86); } }
+/* chef's kiss */
+.cb .cb-m-kiss { transform-origin: 94px 124px; animation: cb-kiss 1s ease-in-out infinite; }
+@keyframes cb-kiss { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, -6px) rotate(-10deg); } }
+/* timer rings */
+.cb .cb-buzz { transform-origin: 129px 110px; animation: cb-buzz .12s linear infinite alternate; }
+@keyframes cb-buzz { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+/* grill: skewer turns, flames flicker */
+.cb .cb-m-turn { animation: cb-turn .8s ease-in-out infinite alternate; }
+@keyframes cb-turn { from { transform: translateY(0) rotate(0); } to { transform: translateY(-2px) rotate(-2deg); } }
+.cb .cb-flames > g { transform-box: fill-box; transform-origin: 50% 100%; animation: cb-flicker .3s ease-in-out infinite alternate; }
+.cb .cb-flames > g:nth-child(2) { animation-delay: .1s; }
+.cb .cb-flames > g:nth-child(3) { animation-delay: .2s; }
+@keyframes cb-flicker { from { transform: scaleY(.8); } to { transform: scaleY(1.12) skewX(4deg); } }
+/* noodles wiggle on the way in */
+.cb .cb-slurp { animation: cb-slurp .5s ease-in-out infinite alternate; }
+@keyframes cb-slurp { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+/* pepper mill twists */
+.cb .cb-m-grind { transform-origin: 121px 84px; animation: cb-grind .35s ease-in-out infinite alternate; }
+@keyframes cb-grind { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+/* juggling */
+.cb .cb-orbit { transform-origin: 116px 78px; animation: cb-orbit 1.2s linear infinite; }
+.cb .cb-orbit.cb-o2 { animation-delay: -.4s; }
+.cb .cb-orbit.cb-o3 { animation-delay: -.8s; }
+@keyframes cb-orbit { to { transform: rotate(360deg); } }
+/* pour sauce into the pot */
+.cb .cb-m-pour { transform-origin: 104px 84px; animation: cb-pour 2s ease-in-out infinite; }
+@keyframes cb-pour { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(28deg); } }
+.cb .cb-stream { animation: cb-stream 2s linear infinite; }
+@keyframes cb-stream {
+    0%, 24%, 80%, 100% { opacity: 0; stroke-dashoffset: 0; }
+    30%, 72% { opacity: 1; }
+    75% { stroke-dashoffset: -40; }
+}
+/* ta-da: lift the lid */
+.cb .cb-lid { transform-origin: 104px 104px; animation: cb-lid .8s cubic-bezier(.34, 1.4, .64, 1) .9s both; }
+@keyframes cb-lid { from { transform: none; } to { transform: translate(2px, -22px) rotate(-16deg); } }
 
 /* Goodbye wave with the free hand */
 .cb .cb-arm-l { transform-origin: 36px 106px; transition: transform .25s ease-out; }
