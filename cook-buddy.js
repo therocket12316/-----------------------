@@ -1,7 +1,7 @@
-// Cook buddy: a little dough chef who pops up on every recipe page and does
+// Cook buddy: a little dough chef who pops up in the middle of every recipe page and does
 // one short cooking or baking move, a different one each visit.
 // Decorative only: no text, no background, never blocks the recipe.
-// Loaded by recipe.js. Tap it for another move.
+// Loaded by every recipe page. Tap it to send it off early.
 (function () {
     'use strict';
 
@@ -9,7 +9,7 @@
     window.__cookBuddy = true;
 
     var STORE_KEY = 'ot-buddy-last';
-    var SHOW_MS = 5200;        // how long one visit lasts
+    var SHOW_MS = 4600;        // how long one visit lasts
     var STILL_MS = 4500;       // visit length when the phone asks for less motion (no movement, just a fade)
     var NS = 'http://www.w3.org/2000/svg';
 
@@ -128,9 +128,9 @@
             ? '<path class="cb-line" d="M43 103q4-5 8 0M65 103q4-5 8 0"/>'
             : '<g class="cb-eyes"><circle class="cb-ink" cx="47" cy="102" r="3.6"/><circle class="cb-ink" cx="69" cy="102" r="3.6"/>' +
               '<circle class="cb-shine" cx="48.3" cy="100.7" r="1.2"/><circle class="cb-shine" cx="70.3" cy="100.7" r="1.2"/></g>';
-        var leftArm = s.cheer
+        var leftArm = '<g class="cb-arm-l">' + (s.cheer
             ? '<g class="cb-m-cheer-l">' + arm(36, 100, 16, 82) + '</g>'
-            : arm(36, 108, 20, 120);
+            : arm(36, 108, 20, 120)) + '</g>';
         return '<svg xmlns="' + NS + '" viewBox="0 0 170 150" focusable="false" class="cb-scene cb-s-' + name + '">' +
             '<ellipse class="cb-shadow" cx="62" cy="141" rx="32" ry="4"/>' +
             '<g class="cb-bob">' +
@@ -169,11 +169,16 @@
         document.removeEventListener('keydown', onKey);
     }
 
+    // Goodbye: a little wave, then a hop and it shrinks away.
     function leave() {
-        if (!box) return;
+        if (!box || box.classList.contains('cb-bye')) return;
         clearTimeout(timer);
-        box.classList.add('cb-out');
-        timer = setTimeout(remove, reducedMotion() ? 700 : 450);
+        box.classList.add('cb-bye');
+        timer = setTimeout(function () {
+            if (!box) return;
+            box.classList.add('cb-out');
+            timer = setTimeout(remove, 700);
+        }, reducedMotion() ? 0 : 750);
     }
 
     function onKey(event) {
@@ -187,14 +192,12 @@
             box = document.createElement('div');
             box.className = 'cb';
             box.setAttribute('aria-hidden', 'true');
-            box.addEventListener('click', function () {
-                // Another move on tap, never the same one twice in a row.
-                show(pickScene(current));
-            });
+            // Tap to say goodbye early (it sits over the recipe).
+            box.addEventListener('click', leave);
             document.body.appendChild(box);
             document.addEventListener('keydown', onKey);
         }
-        box.classList.remove('cb-out');
+        box.classList.remove('cb-out', 'cb-bye');
         box.innerHTML = svgFor(name);
         clearTimeout(timer);
         timer = setTimeout(leave, reducedMotion() ? STILL_MS : SHOW_MS);
@@ -203,7 +206,7 @@
     function start() {
         var css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = '/cook-buddy.css?v=2';
+        css.href = '/cook-buddy.css?v=3';
         var started = false;
         function go() { if (started) return; started = true; setTimeout(function () { show(pickScene()); }, 300); }
         css.onload = go;

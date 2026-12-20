@@ -1,32 +1,36 @@
-/* Cook buddy (see cook-buddy.js): a small dough chef floating over the
-   bottom corner of recipe pages. No background, fixed position, so the
-   page never moves under it. All motion is transform/opacity only. */
+/* Cook buddy (see cook-buddy.js): a small dough chef that pops up in the
+   middle of recipe pages for a few seconds. No background, fixed position,
+   so the page never moves under it. All motion is transform/opacity only. */
 .cb {
+    /* Centered in the screen, no background, then a cute goodbye */
     position: fixed;
-    left: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    z-index: 890; /* under the shopping-list button, panel and cooking mode */
-    width: 150px;
-    height: 132px;
+    inset: 0;
+    margin: auto;
+    z-index: 890; /* under the shopping-list panel and cooking mode */
+    width: 210px;
+    height: 185px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
     user-select: none;
-    transform-origin: 35% 100%;
-    animation: cb-in .55s cubic-bezier(.34, 1.56, .64, 1) both;
+    transform-origin: 40% 80%;
+    animation: cb-in .6s cubic-bezier(.34, 1.56, .64, 1) both;
 }
-.cb.cb-out { animation: cb-out .45s ease-in both; pointer-events: none; }
-.cb svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 5px rgba(47, 74, 64, .16)); }
+.cb.cb-out { animation: cb-out .7s cubic-bezier(.5, 0, .75, .3) both; pointer-events: none; }
+.cb svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 8px rgba(47, 74, 64, .18)); }
 @media (min-width: 700px) {
-    .cb { left: 20px; bottom: 20px; width: 172px; height: 152px; }
+    .cb { width: 260px; height: 229px; }
 }
 @keyframes cb-in {
-    from { opacity: 0; transform: translateY(28px) scale(.55); }
-    to { opacity: 1; transform: none; }
+    0% { opacity: 0; transform: translateY(24px) scale(.35); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
 }
+/* Goodbye: a happy hop, a little spin, then it shrinks away */
 @keyframes cb-out {
-    from { opacity: 1; transform: none; }
-    to { opacity: 0; transform: translateY(18px) scale(.7); }
+    0% { opacity: 1; transform: none; }
+    30% { opacity: 1; transform: translateY(-18px) scale(1.08) rotate(-4deg); }
+    100% { opacity: 0; transform: translateY(6px) scale(0) rotate(18deg); }
 }
 
 /* Palette: the site's sage green, plus warm dough tones */
@@ -199,6 +203,11 @@
 .cb .cb-m-cheer-l { transform-origin: 34px 100px; animation: cb-cheer-l .5s ease-in-out 1.6s infinite alternate; }
 @keyframes cb-cheer-r { from { transform: rotate(0); } to { transform: rotate(-14deg); } }
 @keyframes cb-cheer-l { from { transform: rotate(0); } to { transform: rotate(14deg); } }
+
+/* Goodbye wave with the free hand */
+.cb .cb-arm-l { transform-origin: 36px 106px; transition: transform .25s ease-out; }
+.cb.cb-bye svg:not(.cb-s-bake) .cb-arm-l { animation: cb-wave .25s ease-in-out infinite alternate; }
+@keyframes cb-wave { from { transform: rotate(88deg); } to { transform: rotate(135deg); } }
 
 /* Less motion asked for (e.g. Android "remove animations" or battery saver):
    the chef still shows, standing still, and just fades in and out. */
