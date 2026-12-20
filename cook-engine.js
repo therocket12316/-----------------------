@@ -72,7 +72,7 @@
     function stripPict(s) { return String(s).replace(PICT, ' ').replace(/\s+/g, ' ').trim(); }
     var FRACTIONS = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
     var NUM_WORDS = { 'חצי': 0.5, 'רבע': 0.25, 'שליש': 1 / 3, 'אחת': 1, 'אחד': 1, 'שתי': 2, 'שני': 2, 'שתיים': 2, 'שניים': 2, 'שלוש': 3, 'שלושה': 3, 'ארבע': 4, 'ארבעה': 4, 'חמש': 5, 'חמישה': 5, 'שש': 6, 'שישה': 6 };
-    var UNITS = 'מיכלים|מיכל|גביעים|גביע|שקיות|שקית|בקבוקים|בקבוק|צנצנת|כוסות|כוס|כפות|כף|כפיות|כפית|גרם|גר\'|ג\'|ק"ג|קג|קילו|מ"ל|מל|ליטרים|ליטר|יחידות|יחידה|שיני|שן|קורט|חופן|חופנים|חבילות|חבילה|פחיות|פחית|קופסאות|קופסה|קופסת|צרורות|צרור|ענפי|ענף|פרוסות|פרוסה|ראשי|ראש|קוביות|קוביה|cups?|tbsp|tsp|tablespoons?|teaspoons?|grams?|g|kg|ml|liters?|l|pinch|cloves?';
+    var UNITS = 'מיכלים|מיכל|גביעים|גביע|שקיות|שקית|בקבוקים|בקבוק|צנצנת|כוסות|כוס|כפות|כף|כפיות|כפית|גרם|גר\'|ג\'|ק"ג|קג|קילו|מ"ל|מל|ליטרים|ליטר|יחידות|יחידה|שיני|שן|קורט|חופן|חופנים|חבילות|חבילה|פחיות|פחית|קופסאות|קופסה|קופסת|צרורות|צרור|ענפי|ענף|פרוסות|פרוסה|ראשי|ראש|קוביות|קוביה|cups?|tbsp|tsp|tablespoons?|teaspoons?|grams?|g|kg|ml|liters?|l|pinch|cloves?|handfuls?|bunch(?:es)?|box(?:es)?|cans?|packages?|sprigs?|stalks?';
     var QTY = '(?:\\d+(?:[.,]\\d+)?(?:\\s*[-–]\\s*\\d+(?:[.,]\\d+)?)?(?:\\s*\\/\\s*\\d+)?\\s*[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛]|' + Object.keys(NUM_WORDS).join('|') + ')';
     var LEAD_QTY_RE = new RegExp('^(' + QTY + ')\\s*(?:(' + UNITS + ')(?=[\\s,.]|$))?\\s*(.*)$', 'i');
     var TRAIL_QTY_RE = new RegExp('^(.*?)\\s*[-–:]?\\s+(' + QTY + ')\\s*(' + UNITS + ')?\\s*$', 'i');
@@ -283,7 +283,7 @@
         if (m) return { done: 'סיימת כש' + clean(m[1]), text: keepIfShort(text, m[0]) };
         m = text.match(/,?\s*עד\s*ל(?:ה|כ)?(\S.*?)(?=[.;!]|$)/);
         if (m && !/\d/.test(m[1].slice(0, 6))) return { done: 'סיימת כשזה מגיע ל' + clean(m[1]).replace(/^ה?/, 'ה').replace(/^הה/, 'ה'), text: keepIfShort(text, m[0]) };
-        m = text.match(/,?\s*until\s+(.*?)(?=[.;!]|$)/i);
+        m = text.match(/,?\s*until\s+(.*?)(?=[.;!]|\s+and\s+(?:then\s+)?(?:move|transfer|set|put|remove|add|take|serve|let|leave|place)\b|$)/i);
         if (m) return { done: "You're done when " + clean(m[1]), text: clean(text.replace(m[0], '')) };
         return null;
     }
