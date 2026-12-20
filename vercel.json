@@ -2,14 +2,14 @@
   "cleanUrls": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "oriyastablekitchen.vercel.app"
         }
       ],
-      "destination": "https://oriyastable.vercel.app/:path*",
+      "destination": "https://oriyastable.vercel.app/$1",
       "permanent": true
     },
     {
