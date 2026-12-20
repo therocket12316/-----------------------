@@ -352,6 +352,18 @@
       ],
       "destination": "/he/recipe/28-basic-knafeh.html",
       "permanent": true
+    },
+    {
+      "source": "/recipe.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "29"
+        }
+      ],
+      "destination": "/he/recipe/29-fettuccine-in-tomato-sauce-with-dark-chocolate.html",
+      "permanent": true
     }
   ],
   "headers": [
