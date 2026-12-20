@@ -174,7 +174,15 @@ function switchSection(sectionId, push) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function renderRecipeCount() {
+    const el = document.getElementById('recipe-count');
+    if (!el || typeof recipes === 'undefined') return;
+    const n = recipes.length;
+    el.textContent = t('hero.count', '🍽️ {n} recipes on the site').replace('{n}', n);
+}
+
 function renderAll() {
+    renderRecipeCount();
     renderFilterDropdowns();
     renderRecipes();
     renderGallery();
