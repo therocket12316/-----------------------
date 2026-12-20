@@ -4,6 +4,7 @@
   "nav.gallery": "Gallery",
   "hero.title": "Oriya's Table",
   "hero.tagline": "Explore the flavors: simple, fresh and delicious savory & Asian inspired cooking",
+  "hero.count": "🍽️ {n} recipes on the site",
   "search.placeholder": "Search recipes (e.g. Thai, Salmon, Majadra)...",
   "filters.dietary": "Dietary",
   "filters.cuisine": "Cuisine",
